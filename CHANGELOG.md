@@ -6,6 +6,13 @@ reconstructed from the commit history.
 
 ## [Unreleased]
 
+## [2.9.0] - 2026-11-30
+
+### Added
+
+- **EventSchema:** `validFrom` (on the offer) and `performer.type` (`Person`, `Organization` or
+  `PerformingGroup`).
+
 ## [2.8.0] - 2026-11-28
 
 ### Added

@@ -31,6 +31,7 @@ const {
   price,
   priceCurrency,
   availability = 'InStock',
+  validFrom,
   organizer,
   performer,
 } = parseProps('EventSchema', eventZodSchema, Astro.props, page);
@@ -84,6 +85,7 @@ const eventSchema: Event = {
       price,
       priceCurrency,
       availability: `https://schema.org/${availability}`,
+      ...(validFrom && { validFrom }),
       url: url ?? pageUrl(page, getGlobalConfig().siteUrl),
     }
   }),
@@ -97,7 +99,7 @@ const eventSchema: Event = {
   }),
   ...(performer && {
     performer: {
-      '@type': 'Person',
+      '@type': performer.type ?? 'Person',
       ...(performer.id && { '@id': performer.id }),
       name: performer.name,
       ...(performer.url && { url: performer.url }),

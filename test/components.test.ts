@@ -521,6 +521,15 @@ describe('no fabricated or dropped data', () => {
     expect(scripts[0].data.offers).toMatchObject({ price: 0, priceCurrency: 'EUR', url: 'https://example.com/blog/post/' });
   });
 
+  test('Event offers carry validFrom and a performer can be an Organization', async () => {
+    const { scripts } = await render(C.EventSchema, {
+      ...event, price: 0, priceCurrency: 'EUR', validFrom: '2026-01-01T00:00:00+01:00',
+      performer: { name: 'Club', type: 'Organization' },
+    });
+    expect(scripts[0].data.offers.validFrom).toBe('2026-01-01T00:00:00+01:00');
+    expect(scripts[0].data.performer).toMatchObject({ '@type': 'Organization', name: 'Club' });
+  });
+
   test('Product keeps a rating of 0', async () => {
     const { scripts } = await render(C.ProductSchema, { ...product, ratingValue: 0, reviewCount: 1 });
     expect(scripts[0].data.aggregateRating).toMatchObject({ ratingValue: 0, reviewCount: 1 });

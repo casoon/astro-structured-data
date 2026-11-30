@@ -251,8 +251,9 @@ This example also shows a rescheduled event whose tickets are sold on another si
 | `price` | `number \| string` | No (recommended) | – | Ticket price; `0` for free events; a string must be numeric like `'249.00'` |
 | `priceCurrency` | `string` (ISO 4217) | No (recommended) | – | Currency, e.g. `'EUR'` |
 | `availability` | `'InStock' \| 'OutOfStock' \| 'PreOrder' \| 'OnlineOnly'` | No | `'InStock'` | Ticket availability; needs `price` |
+| `validFrom` | `Date \| string` | No | – | Date from which tickets are offered, output as `offers.validFrom`; needs `price` |
 | `organizer` | `{ name: string; url?: string; id?: string }` | No (recommended) | – | Organizer, output as `Organization`; `url` absolute; `id` output as `@id` |
-| `performer` | `{ name: string; url?: string; id?: string }` | No | – | Performer or speaker, output as `Person`; `url` absolute; `id` output as `@id` |
+| `performer` | `{ name: string; url?: string; id?: string; type?: 'Person' \| 'Organization' \| 'PerformingGroup' }` | No | – | Performer or speaker, output as `Person` unless `type` says otherwise; `url` absolute; `id` output as `@id` |
 | `superEvent` | `{ type?, id?, name?, headline?, url? }` | No | – | Reference by `id` or `url`; `type` is free text, default `'Event'` |
 | `subEvent` | `{ type?, id?, name?, headline?, url?, position? }[]` | No | – | Reference by `id` or `url`; `type` is free text, default `'Event'` |
 | `changefreq`, `priority` | sitemap hints | No | – | See [Meta tags and sitemap hints](../../guides/meta-tags/) |

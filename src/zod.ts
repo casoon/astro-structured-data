@@ -479,6 +479,7 @@ export const eventZodSchema = z.object({
   price: recommended(priceValue.optional(), 'offers'),
   priceCurrency: recommended(currency.optional(), 'offers'),
   availability: availability.optional(),
+  validFrom: dateOrStringSchema.optional(),
   organizer: recommended(z.strictObject({
     name: text,
     url: httpUrl.optional(),
@@ -488,6 +489,7 @@ export const eventZodSchema = z.object({
     name: text,
     url: httpUrl.optional(),
     id: text.optional(),
+    type: z.enum(['Person', 'Organization', 'PerformingGroup']).optional(),
   }).optional(),
   superEvent: reference.optional(),
   subEvent: partReferences,
