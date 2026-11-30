@@ -10,10 +10,39 @@ Search engines read [schema.org](https://schema.org) JSON-LD to understand a pag
 
 **Website and documentation:** [casoon.github.io/astro-structured-data](https://casoon.github.io/astro-structured-data/) · [npm](https://www.npmjs.com/package/@casoon/astro-structured-data)
 
-<p align="center">
-  <img src="site/captures/build.svg" width="562" alt="Terminal: a blog post page uses ArticleSchema with title, description, datePublished, author, image and publisher. astro build builds the page; its head now contains the canonical link, description, author, the Open Graph and Twitter tags, and a BlogPosting JSON-LD block. With datePublished changed to 01.10.2026 the build stops with: ArticleSchema on /blog/hello-astro/ received invalid props, Must be an ISO 8601 date, at datePublished.">
-</p>
-<p align="center"><sub>Recorded from real builds of the sample project in <a href="site/captures/"><code>site/captures/</code></a>.</sub></p>
+## What it does
+
+**1. You pass the page data to a component:**
+
+```astro
+<ArticleSchema
+  title="Hello, Astro"
+  description="Our first post."
+  datePublished="2026-10-01"
+  authorName="Ada Lovelace"
+  imageUrl="/img/hello.jpg"
+/>
+```
+
+**2. `astro build` writes JSON-LD (and, with `generateMeta`, canonical, Open Graph and Twitter tags) into the page's `<head>`:**
+
+```html
+<script type="application/ld+json">
+{ "@context": "https://schema.org", "@type": "BlogPosting",
+  "headline": "Hello, Astro", "datePublished": "2026-10-01",
+  "author": { "@type": "Person", "name": "Ada Lovelace" }, … }
+</script>
+```
+
+**3. Invalid data stops the build instead of being silently ignored:**
+
+```text
+[astro-structured-data] <ArticleSchema> on /blog/hello-astro/ received invalid props:
+✖ Must be an ISO 8601 date (YYYY-MM-DD) or date-time, or a Date
+  → at datePublished
+```
+
+<sub>Output taken from real builds of the sample project in <a href="site/captures/"><code>site/captures/</code></a>.</sub>
 
 ## Why
 
