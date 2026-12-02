@@ -6,6 +6,14 @@ reconstructed from the commit history.
 
 ## [Unreleased]
 
+## [2.10.0] - 2026-12-02
+
+### Added
+
+- **All components and `Schema`:** `meta={false}` keeps a schema out of `generateMeta`. An
+  `EventSchema` teaser on a start page no longer replaces the page's description, `og:title`
+  and `og:image`; the `WebPage` drives them instead. The JSON-LD is unchanged.
+
 ## [2.9.0] - 2026-11-30
 
 ### Added

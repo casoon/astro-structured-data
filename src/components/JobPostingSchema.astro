@@ -12,6 +12,7 @@ const page = Astro.url.pathname;
 const {
   id,
   changefreq,
+  meta,
   priority,
   title,
   description,
@@ -93,4 +94,4 @@ const jobSchema: JobPosting = {
   }),
 } as JobPosting;
 ---
-<Schema item={jobSchema} changefreq={changefreq} priority={priority} />
+<Schema item={jobSchema} changefreq={changefreq} priority={priority} meta={meta} />

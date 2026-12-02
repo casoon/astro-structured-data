@@ -12,6 +12,7 @@ type Props = WebPageProps;
 const page = Astro.url.pathname;
 const {
   changefreq,
+  meta,
   priority,
   schemaType = 'WebPage',
   title,
@@ -96,4 +97,4 @@ if (publisherName) {
   };
 }
 ---
-<Schema item={webpageSchema} changefreq={changefreq} priority={priority} />
+<Schema item={webpageSchema} changefreq={changefreq} priority={priority} meta={meta} />

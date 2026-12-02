@@ -12,6 +12,7 @@ type Props = OrganizationProps;
 const page = Astro.url.pathname;
 const {
   changefreq,
+  meta,
   priority,
   name,
   alternateName,
@@ -97,4 +98,4 @@ Object.assign(orgSchema, {
   ...(subOrganization && { subOrganization: buildReferences(subOrganization, 'Organization') }),
 });
 ---
-<Schema item={orgSchema} changefreq={changefreq} priority={priority} />
+<Schema item={orgSchema} changefreq={changefreq} priority={priority} meta={meta} />

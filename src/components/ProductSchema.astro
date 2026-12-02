@@ -10,9 +10,9 @@ import { buildProduct } from '../builders/product';
 type Props = ProductProps;
 
 const page = Astro.url.pathname;
-const { changefreq, priority, ...props } = parseProps('ProductSchema', productZodSchema, Astro.props, page);
+const { changefreq, meta, priority, ...props } = parseProps('ProductSchema', productZodSchema, Astro.props, page);
 
 const globalConfig = getGlobalConfig();
 const productSchema = buildProduct(props, { url: pageUrl(page, globalConfig.siteUrl), config: globalConfig });
 ---
-<Schema item={productSchema} changefreq={changefreq} priority={priority} />
+<Schema item={productSchema} changefreq={changefreq} priority={priority} meta={meta} />

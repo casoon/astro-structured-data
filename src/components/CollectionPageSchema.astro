@@ -11,7 +11,7 @@ import { pageUrl } from '../utils/meta';
 type Props = CollectionPageProps;
 
 const page = Astro.url.pathname;
-const { id, isPartOf, hasPart, changefreq, priority, name, description, products } = parseProps('CollectionPageSchema', collectionPageZodSchema, Astro.props, page);
+const { id, isPartOf, hasPart, changefreq, meta, priority, name, description, products } = parseProps('CollectionPageSchema', collectionPageZodSchema, Astro.props, page);
 
 const collectionSchema: CollectionPage = {
   '@type': 'CollectionPage',
@@ -47,4 +47,4 @@ Object.assign(collectionSchema, {
   ...(hasPart && { hasPart: hasPart.map((part) => buildReference(part, 'CreativeWork')) }),
 });
 ---
-<Schema item={collectionSchema} changefreq={changefreq} priority={priority} />
+<Schema item={collectionSchema} changefreq={changefreq} priority={priority} meta={meta} />

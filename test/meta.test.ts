@@ -50,6 +50,13 @@ test('prefers the page schema over a global LocalBusiness/WebSite', () => {
   assert.equal(findPrimaryItem([business, site, page]), page);
 });
 
+test('skips schemas with meta: false', () => {
+  const page = { '@type': 'WebPage', name: 'Home', url: 'https://example.com/' };
+  const event = { '@type': 'Event', name: 'Teaser', meta: false };
+  assert.equal(findPrimaryItem([site, page, event]), page);
+  assert.equal(findPrimaryItem([event]), undefined);
+});
+
 test('picks Event and JobPosting over site-wide schemas', () => {
   const event = { '@type': 'Event', name: 'Meetup' };
   const job = { '@type': 'JobPosting', title: 'Dev' };

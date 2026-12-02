@@ -10,9 +10,9 @@ import { buildArticle } from '../builders/article';
 type Props = ArticleProps;
 
 const page = Astro.url.pathname;
-const { changefreq, priority, ...props } = parseProps('ArticleSchema', articleZodSchema, Astro.props, page);
+const { changefreq, meta, priority, ...props } = parseProps('ArticleSchema', articleZodSchema, Astro.props, page);
 
 const globalConfig = getGlobalConfig();
 const articleSchema = buildArticle(props, { url: pageUrl(page, globalConfig.siteUrl), page, config: globalConfig });
 ---
-<Schema item={articleSchema} changefreq={changefreq} priority={priority} />
+<Schema item={articleSchema} changefreq={changefreq} priority={priority} meta={meta} />

@@ -16,6 +16,7 @@ const {
   superEvent,
   subEvent,
   changefreq,
+  meta,
   priority,
   name,
   startDate,
@@ -111,4 +112,4 @@ Object.assign(eventSchema, {
   ...(subEvent && { subEvent: subEvent.map((part) => buildReference(part, 'Event')) }),
 });
 ---
-<Schema item={eventSchema} changefreq={changefreq} priority={priority} />
+<Schema item={eventSchema} changefreq={changefreq} priority={priority} meta={meta} />

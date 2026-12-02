@@ -248,8 +248,11 @@ const IMAGE_DETAIL_FIELDS = ['imageWidth', 'imageHeight', 'imageFormat', 'imageC
 // Component schemas
 // ---------------------------------------------------------------------------
 
-// Sitemap hints accepted by every component (encoded as data-attributes, not JSON-LD).
+// Page-level hints accepted by every component (sitemap data-attributes and `meta`, never JSON-LD).
 export const sitemapShape = {
+  // `false` keeps the schema out of generateMeta: it never drives the page's description, title
+  // or Open Graph tags (e.g. an event teaser on a start page). Default: eligible.
+  meta: z.boolean().optional(),
   changefreq: z.enum(['always', 'hourly', 'daily', 'weekly', 'monthly', 'yearly', 'never']).optional(),
   priority: z.number().min(0).max(1).optional(),
 };

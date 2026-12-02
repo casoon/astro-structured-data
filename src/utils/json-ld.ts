@@ -3,7 +3,7 @@ import { sitemapShape } from '../zod.js';
 // Page-level hints (sitemap, robots, hreflang, reading time) travel on the schema item so
 // they reach sitemap attributes and meta tags, but they are not schema.org properties and
 // must not end up in the JSON-LD output.
-const NON_SCHEMA_KEYS = new Set(['changefreq', 'priority', 'robots', 'noindex', 'nofollow', 'alternates', 'readingTime']);
+const NON_SCHEMA_KEYS = new Set(['changefreq', 'priority', 'robots', 'noindex', 'nofollow', 'alternates', 'readingTime', 'meta']);
 
 // `<`, `>`, `&` plus U+2028/U+2029 (line/paragraph separators).
 const UNSAFE_CHARS_RE = new RegExp(`[<>&${String.fromCharCode(0x2028, 0x2029)}]`, 'g');

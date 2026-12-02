@@ -6,7 +6,7 @@ import { parseProps } from '../utils/validate';
 
 type Props = BreadcrumbProps;
 
-const { id, changefreq, priority, items } = parseProps('BreadcrumbSchema', breadcrumbZodSchema, Astro.props, Astro.url.pathname);
+const { id, changefreq, meta, priority, items } = parseProps('BreadcrumbSchema', breadcrumbZodSchema, Astro.props, Astro.url.pathname);
 
 const breadcrumbSchema: BreadcrumbList = {
   '@type': 'BreadcrumbList',
@@ -19,4 +19,4 @@ const breadcrumbSchema: BreadcrumbList = {
   })),
 };
 ---
-<Schema item={breadcrumbSchema} changefreq={changefreq} priority={priority} />
+<Schema item={breadcrumbSchema} changefreq={changefreq} priority={priority} meta={meta} />

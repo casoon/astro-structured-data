@@ -113,4 +113,4 @@ Object.assign(localBusinessSchema, {
   ...(subOrganization && { subOrganization: buildReferences(subOrganization, 'Organization') }),
 });
 ---
-<Schema item={localBusinessSchema} changefreq={props.changefreq} priority={props.priority} />
+<Schema item={localBusinessSchema} changefreq={props.changefreq} priority={props.priority} meta={props.meta} />

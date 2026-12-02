@@ -45,8 +45,9 @@ export function typesOf(item: Record<string, any>): string[] {
 const hasType = (item: Record<string, any>, ...types: string[]) => typesOf(item).some((t) => types.includes(t));
 
 export function findPrimaryItem(items: Record<string, any>[]): Record<string, any> | undefined {
+  const candidates = items.filter((it) => it.meta !== false); // `meta: false` opts a schema out
   for (const type of PRIMARY_META_TYPES) {
-    const item = items.find((it) => hasType(it, type));
+    const item = candidates.find((it) => hasType(it, type));
     if (item) return item;
   }
   return undefined;

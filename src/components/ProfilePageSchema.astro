@@ -9,6 +9,7 @@ type Props = ProfilePageProps;
 
 const {
   changefreq,
+  meta,
   priority,
   name,
   id,
@@ -51,4 +52,4 @@ const profileSchema: Record<string, any> = {
   mainEntity,
 };
 ---
-<Schema item={profileSchema as ProfilePage} changefreq={changefreq} priority={priority} />
+<Schema item={profileSchema as ProfilePage} changefreq={changefreq} priority={priority} meta={meta} />

@@ -12,6 +12,7 @@ const {
   isPartOf,
   hasPart,
   changefreq,
+  meta,
   priority,
   name,
   description,
@@ -52,4 +53,4 @@ Object.assign(appSchema, {
   ...(hasPart && { hasPart: hasPart.map((part) => buildReference(part, 'CreativeWork')) }),
 });
 ---
-<Schema item={appSchema} changefreq={changefreq} priority={priority} />
+<Schema item={appSchema} changefreq={changefreq} priority={priority} meta={meta} />

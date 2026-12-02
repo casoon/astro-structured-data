@@ -10,6 +10,7 @@ type Props = AutoBreadcrumbProps;
 
 const {
   changefreq,
+  meta,
   priority,
   labels = {},
   homeLabel = 'Home',
@@ -79,4 +80,4 @@ const breadcrumbSchema: BreadcrumbList = {
   })),
 };
 ---
-<Schema item={breadcrumbSchema} changefreq={changefreq} priority={priority} />
+<Schema item={breadcrumbSchema} changefreq={changefreq} priority={priority} meta={meta} />

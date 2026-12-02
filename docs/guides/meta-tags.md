@@ -16,6 +16,10 @@ components are placed, including components that await data first.
   site-wide LocalBusiness and WebSite schemas. It drives title, description, image and
   `og:type`. An `@type` array such as `['BlogPosting', 'LearningResource']` matches by each of
   its types.
+- **Secondary schemas:** a schema that only describes part of the page, such as an event teaser
+  on a start page, takes `meta={false}` (every component and `Schema`). It stays in the JSON-LD
+  but never drives title, description or image, so the `WebPage` does:
+  `<EventSchema name="Christmas tree sale" … meta={false} />`.
 - **Page schemas:** page-level tags (`robots`, `hreflang` alternates, the canonical URL) come
   from the schemas describing the page itself, `WebPageSchema` and its variants, whichever
   content schema is primary. With several of them, such as a FAQPage and a WebPage, settings

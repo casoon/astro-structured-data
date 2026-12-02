@@ -16,13 +16,17 @@ const propsSchema = z.object({
 });
 
 const page = Astro.url.pathname;
-const { item: rawItem, changefreq, priority } = parseProps('Schema', propsSchema, Astro.props, page);
+const { item: rawItem, changefreq, priority, meta } = parseProps('Schema', propsSchema, Astro.props, page);
 const config = getGlobalConfig();
 
 // Sitemap hints ride along on the item (for the graph and the middleware) and are
 // stripped from the JSON-LD output. Hints on the item and as props must agree.
 const hints = collectSitemapHints([rawItem, { changefreq, priority }]);
-const item: Record<string, any> = { ...resolveSchemaUrls(rawItem, config.siteUrl), ...hints };
+const item: Record<string, any> = {
+  ...resolveSchemaUrls(rawItem, config.siteUrl),
+  ...hints,
+  ...(meta === false && { meta: false }),
+};
 registerSchema(Astro.locals, item, page);
 
 const useGraph = config.useGraph ?? false;

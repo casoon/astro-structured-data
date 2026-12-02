@@ -11,6 +11,7 @@ const {
   isPartOf,
   hasPart,
   changefreq,
+  meta,
   priority,
   name,
   description,
@@ -62,4 +63,4 @@ Object.assign(videoSchema, {
   ...(hasPart && { hasPart: hasPart.map((part) => buildReference(part, 'CreativeWork')) }),
 });
 ---
-<Schema item={videoSchema} changefreq={changefreq} priority={priority} />
+<Schema item={videoSchema} changefreq={changefreq} priority={priority} meta={meta} />
