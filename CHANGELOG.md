@@ -8,7 +8,7 @@ reconstructed from the commit history.
 
 ### Changed
 
-- **Pages:** the project site uses the current shared theme (0.22.0).
+- **Pages:** the project site uses the current shared theme (0.22.1).
 
 
 ## [2.10.0] - 2026-12-02
