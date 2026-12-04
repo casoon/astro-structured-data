@@ -153,21 +153,21 @@ const alternates = [
               <span aria-hidden="true">→</span>
               <span>{p.type}</span>
             </a>
-            <div class="result" lang="en">
+            <div class="result">
               <p class="path">{p.path}</p>
-              <p class="title">{p.title}</p>
+              <p class="title">{local.title}</p>
               {'rating' in local && local.rating && (
-                <p class="rating" lang={lang}>
+                <p class="rating">
                   <span class="stars" aria-hidden="true">★★★★☆</span>
                   <span>{local.rating}</span>
                 </p>
               )}
-              <p class="meta" lang={lang}>
+              <p class="meta">
                 {local.meta.map((m) => (
                   <span>{m}</span>
                 ))}
               </p>
-              <p class="text">{p.text}</p>
+              <p class="text">{local.text}</p>
             </div>
           </li>
         ))
@@ -245,7 +245,19 @@ const alternates = [
     </ol>
   </section>
 
-  {latestRelease && <ReleaseHighlights lang={lang} release={latestRelease} />}
+  {
+    latestRelease &&
+      (s.release ? (
+        <section class="section release">
+          <p>
+            {s.release(latestRelease.version, latestRelease.date ?? '')}{' '}
+            <a href={url('changelog/')}>{s.releaseLink}</a>
+          </p>
+        </section>
+      ) : (
+        <ReleaseHighlights lang={lang} release={latestRelease} />
+      ))
+  }
 
   <Faq lang={lang} items={s.faq} />
 
@@ -466,6 +478,18 @@ const alternates = [
     .pagetypes .kind {
       grid-row: auto;
     }
+  }
+
+  .release p {
+    margin: 0;
+    padding: 16px 18px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+  }
+  .release a {
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
 
   /* Reading path into the documentation */

@@ -99,31 +99,26 @@ const pageTypes = [
   ['WebPageSchema', 'webpage'],
   ['Schema', 'schema'],
 ] as const;
-// Title and text are the data of examples/blog-post.astro, product.astro and online-event.astro.
+// The pages of examples/blog-post.astro, product.astro and online-event.astro; title and text are
+// their data (translated on the German page).
 const previews = [
   {
     component: 'ArticleSchema',
     type: 'BlogPosting',
     doc: 'docs/components/article/',
     path: 'example.com › blog',
-    title: 'Structured data for Astro sites',
-    text: 'How JSON-LD is generated from typed, validated component props.',
   },
   {
     component: 'ProductSchema',
     type: 'Product',
     doc: 'docs/components/product/',
     path: 'example.com › shop',
-    title: 'Super Gadget – Gadget Co',
-    text: 'The best gadget ever',
   },
   {
     component: 'EventSchema',
     type: 'Event',
     doc: 'docs/components/event/',
     path: 'example.com › events',
-    title: 'Astro Live Webinar',
-    text: 'Structured data in Astro, live with Q&A.',
   },
 ] as const;
 const docsPath = [
@@ -208,9 +203,22 @@ const en = {
   resultsIntro:
     'Three pages from the examples, with the data their components write. This is what a search engine can show when it understands the page instead of only its text.',
   previews: zip(previews, [
-    { meta: ['Sep 10, 2026', 'Jane Doe', '4 min read'] },
-    { meta: ['€29.99', 'In stock'], rating: '4.5 (128 reviews)' },
-    { meta: ['Tue, Oct 20, 17:00', 'Online', 'Free'] },
+    {
+      title: 'Structured data for Astro sites',
+      meta: ['Sep 10, 2026', 'Jane Doe', '4 min read'],
+      text: 'How JSON-LD is generated from typed, validated component props.',
+    },
+    {
+      title: 'Super Gadget – Gadget Co',
+      rating: '4.5 (128 reviews)',
+      meta: ['€29.99', 'In stock'],
+      text: 'The best gadget ever',
+    },
+    {
+      title: 'Astro Live Webinar',
+      meta: ['Tue, Oct 20, 17:00', 'Online', 'Free'],
+      text: 'Structured data in Astro, live with Q&A.',
+    },
   ]),
   resultsNote:
     'Illustration with the data of three examples from the <a href="{showcase}">showcase</a>. Whether and how a rich result appears is decided by the search engine.',
@@ -265,6 +273,8 @@ const en = {
     ['Setups by kind of site', 'Which components go where on a blog, a shop, a local business, an event page or a job board.'],
     ['All components', 'Every component with the schema.org type it writes and its required props.'],
   ]),
+  release: undefined as ((version: string, date: string) => string) | undefined,
+  releaseLink: '',
   faq: [
     {
       q: 'What happens if a component gets invalid data?',
@@ -361,12 +371,25 @@ const de: StartPageText = {
   resultsIntro:
     'Drei Seiten aus den Beispielen, mit den Daten, die ihre Komponenten schreiben. So kann eine Suchmaschine sie zeigen, wenn sie die Seite versteht und nicht nur ihren Text.',
   previews: zip(previews, [
-    { meta: ['10.09.2026', 'Jane Doe', '4 Min. Lesezeit'] },
-    { meta: ['29,99 €', 'Auf Lager'], rating: '4,5 (128 Rezensionen)' },
-    { meta: ['Di., 20. Okt., 17:00', 'Online', 'Kostenlos'] },
+    {
+      title: 'Strukturierte Daten für Astro-Websites',
+      meta: ['10.09.2026', 'Jane Doe', '4 Min. Lesezeit'],
+      text: 'Wie JSON-LD aus typisierten, geprüften Komponenten-Props entsteht.',
+    },
+    {
+      title: 'Super Gadget – Gadget Co',
+      rating: '4,5 (128 Rezensionen)',
+      meta: ['29,99 €', 'Auf Lager'],
+      text: 'Das beste Gadget überhaupt',
+    },
+    {
+      title: 'Astro Live-Webinar',
+      meta: ['Di., 20. Okt., 17:00', 'Online', 'Kostenlos'],
+      text: 'Strukturierte Daten in Astro, live mit Fragerunde.',
+    },
   ]),
   resultsNote:
-    'Illustration mit den Daten von drei Einträgen aus den <a href="{showcase}">Beispielen</a>; Titel und Text sind die englischen Beispieldaten. Ob und wie ein erweitertes Ergebnis erscheint, entscheidet die Suchmaschine.',
+    'Illustration mit den Daten von drei <a href="{showcase}">Beispielen</a>, Titel und Text übersetzt. Ob und wie ein erweitertes Ergebnis erscheint, entscheidet die Suchmaschine.',
   stats: [
     'Astro-Komponenten, eine je Schema-Typ plus generisch und Graph',
     'Zod-Schemas für Content Collections und Formulare',
@@ -419,6 +442,10 @@ const de: StartPageText = {
     ['Setups je Art von Website', 'Welche Komponenten wohin gehören, bei Blog, Shop, lokalem Betrieb, Veranstaltung oder Jobbörse.'],
     ['Alle Komponenten', 'Jede Komponente mit dem schema.org-Typ, den sie schreibt, und ihren Pflicht-Props.'],
   ]),
+  // The changelog is English: the German page names the release and links to it.
+  release: (version, date) =>
+    `Aktuelle Version: ${version} vom ${date.split('-').reverse().join('.')}.`,
+  releaseLink: 'Alle Änderungen (englisch)',
   faq: [
     {
       q: 'Was passiert, wenn eine Komponente ungültige Daten bekommt?',
