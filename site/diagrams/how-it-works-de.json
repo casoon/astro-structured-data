@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "type": "flow",
+  "title": "Wie aus Props JSON-LD und Meta-Tags werden",
+  "description": "Die Daten gehen als Props an eine Schema-Komponente; Optionen der Integration wie die URL der Website, ein Standard-Herausgeber oder eine Marke ergänzen den Rest. Jede Komponente prüft ihre Props gegen ihr Zod-Schema. Ungültige Daten stoppen den Build mit Komponente, Seite und Feld. Gültige Daten werden zu schema.org-JSON-LD, ein Script je Schema. Nach dem Rendern der Seite führt eine Middleware alle Schemas zu einem @graph-Block zusammen, wenn useGraph aktiv ist, und leitet Canonical-, Open-Graph- und Twitter-Tags ab, wenn generateMeta aktiv ist. Nach astro build wird jeder JSON-LD-Block auf gültiges JSON und fehlende empfohlene Felder geprüft.",
+  "source": "src/components/*.astro, src/zod.ts, src/middleware.ts, src/index.ts",
+  "width": 1084,
+  "height": 836,
+  "flow": {
+    "lanes": [
+      {
+        "id": "project",
+        "label": "Projekt"
+      },
+      {
+        "id": "lib",
+        "label": "Integration"
+      },
+      {
+        "id": "page",
+        "label": "Seite"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "props",
+        "label": "Props",
+        "sublabel": "<ArticleSchema …>",
+        "lane": "project",
+        "kind": "start"
+      },
+      {
+        "id": "options",
+        "label": "Optionen",
+        "sublabel": "site, publisher, brand",
+        "lane": "project"
+      },
+      {
+        "id": "valid",
+        "label": "Gültig?",
+        "sublabel": "Zod-Schema",
+        "lane": "lib",
+        "kind": "decision"
+      },
+      {
+        "id": "stop",
+        "label": "Build bricht ab",
+        "sublabel": "Seite, Feld",
+        "lane": "project",
+        "kind": "end"
+      },
+      {
+        "id": "jsonld",
+        "label": "JSON-LD",
+        "lane": "lib"
+      },
+      {
+        "id": "middleware",
+        "label": "Middleware",
+        "sublabel": "nach dem Rendern",
+        "lane": "lib"
+      },
+      {
+        "id": "script",
+        "label": "JSON-LD-Script",
+        "sublabel": "oder ein @graph",
+        "lane": "page",
+        "kind": "end"
+      },
+      {
+        "id": "meta",
+        "label": "Meta-Tags",
+        "sublabel": "canonical, OG, Twitter",
+        "lane": "page",
+        "kind": "end"
+      },
+      {
+        "id": "check",
+        "label": "Build-Prüfung",
+        "sublabel": "JSON, empfohlen",
+        "lane": "lib"
+      }
+    ],
+    "edges": [
+      {
+        "from": "props",
+        "to": "valid"
+      },
+      {
+        "from": "options",
+        "to": "valid"
+      },
+      {
+        "from": "valid",
+        "to": "stop",
+        "label": "nein"
+      },
+      {
+        "from": "valid",
+        "to": "jsonld",
+        "label": "ja"
+      },
+      {
+        "from": "jsonld",
+        "to": "script"
+      },
+      {
+        "from": "jsonld",
+        "to": "middleware"
+      },
+      {
+        "from": "middleware",
+        "to": "meta",
+        "label": "generateMeta"
+      },
+      {
+        "from": "middleware",
+        "to": "script",
+        "label": "useGraph",
+        "dash": "dashed"
+      },
+      {
+        "from": "script",
+        "to": "check",
+        "label": "astro build",
+        "dash": "dashed"
+      }
+    ],
+    "mainPath": [
+      "props",
+      "valid",
+      "jsonld",
+      "script"
+    ]
+  }
+}

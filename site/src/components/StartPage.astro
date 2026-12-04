@@ -1,0 +1,506 @@
+---
+// The start page, once for both languages: src/pages/index.astro (en) and src/pages/de/index.astro
+// (de) render it with their `lang`. Wording comes from ../start-page.ts, figures from the package.
+import {
+  Badge,
+  Badges,
+  Button,
+  CodeBlock,
+  ElementList,
+  Features,
+  Faq,
+  Hero,
+  Install,
+  Quickstart,
+  ReleaseHighlights,
+  SectionIntro,
+  Split,
+  StatBand,
+  Tradeoffs,
+} from '@casoon/pages-theme/components';
+import Base from '@casoon/pages-theme/layouts/Base.astro';
+import config from 'virtual:casoon-pages/config';
+import { url } from '@casoon/pages-theme/url';
+// Animated SVGs built with castwright from captures/build*.terminal.yaml (real builds, see
+// capture.sh). The narrow scene (54 columns, without the meta tags) keeps the text readable on phones.
+import buildNarrowSvg from '../../captures/build-narrow.svg?url';
+import buildSvg from '../../captures/build.svg?url';
+import Diagram from './Diagram.astro';
+import {
+  astroMajors,
+  collectionCode,
+  componentCount,
+  configCode,
+  invalidError,
+  invalidSource,
+  latestRelease,
+  pageCode,
+  text,
+  type Lang,
+  zodCount,
+} from '../start-page';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const s = text[lang];
+// Docs, examples and changelog stay English; links to them say so on the German page.
+const docs = (label: string) => `${label}${s.docsSuffix}`;
+const alternates = [
+  { lang: 'en' as const, href: url() },
+  { lang: 'de' as const, href: url('de/') },
+];
+---
+
+<Base lang={lang} alternates={alternates} description={s.description}>
+  <Hero lang={lang} title={s.heroTitle} lead={s.heroLead}>
+    <Install
+      label={s.installLabel}
+      commands={[
+        { label: 'npm', command: 'npm install @casoon/astro-structured-data' },
+        { label: 'pnpm', command: 'pnpm add @casoon/astro-structured-data' },
+        { label: 'yarn', command: 'yarn add @casoon/astro-structured-data' },
+      ]}
+    />
+    <Badges>
+      <Badge>MIT</Badge>
+      <Badge>npm {config.version}</Badge>
+      <Badge>Astro {astroMajors.join(' · ')}</Badge>
+      <Badge>{s.noClientJs}</Badge>
+    </Badges>
+    <picture slot="output">
+      <source media="(max-width: 640px)" srcset={buildNarrowSvg} width="477.6" height="584" />
+      <img class="terminal-demo" src={buildSvg} width="561.6" height="530" alt={s.heroAlt} />
+    </picture>
+  </Hero>
+
+  <Features heading={s.purposeHeading} items={s.purpose} />
+
+  <section class="section" aria-labelledby="coverage-heading">
+    <p class="cp-label">{s.coverageLabel}</p>
+    <h2 id="coverage-heading">{s.coverageHeading}</h2>
+    <p class="intro">{s.coverageIntro}</p>
+
+    <div class="layer">
+      <h3>{s.siteWideHeading}</h3>
+      <ul class="sitewide">
+        {
+          s.siteWide.map(([[name, slug, type], body]) => (
+            <li>
+              <a href={url(`docs/components/${slug}/`)}>
+                <code>&lt;{name}&gt;</code>
+                <span class="type">{type}</span>
+              </a>
+              <p>{body}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="layer">
+      <h3>{s.pageTypesHeading}</h3>
+      <ul class="pagetypes">
+        {
+          s.pageTypes.map(([[name, slug], [kind, body]]) => (
+            <li>
+              <span class="kind">{kind}</span>
+              <a href={url(`docs/components/${slug}/`)}><code>&lt;{name}&gt;</code></a>
+              <span class="what">{body}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <Split
+    title={s.setupTitle}
+    lead={s.setupLead}
+    links={[
+      { label: docs(s.setupLinks[0]), href: url('docs/guides/site-setups/') },
+      { label: docs(s.setupLinks[1]), href: url('docs/getting-started/quickstart/') },
+    ]}
+  >
+    <CodeBlock code={s.layoutCode} lang="astro" title="src/layouts/Base.astro" label={s.siteLabel} />
+    <CodeBlock code={pageCode} lang="astro" title="src/layouts/Post.astro" label={s.pageLabel} />
+  </Split>
+
+  <section class="section" aria-labelledby="how-heading">
+    <p class="cp-label">{s.howLabel}</p>
+    <h2 id="how-heading">{s.howHeading}</h2>
+    <p class="intro" set:html={s.howIntro} />
+    <Diagram name={s.howDiagram} format="svg" narrow={{ width: 420, height: 1000 }} />
+    <div class="links">
+      <Button href={url('docs/guides/validation/')} variant="secondary">{docs(s.howLinks[0])}</Button>
+      <Button href={url('docs/guides/meta-tags/')} variant="secondary">{docs(s.howLinks[1])}</Button>
+      <Button href={url('docs/guides/graph-mode/')} variant="secondary">{docs(s.howLinks[2])}</Button>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="results-heading">
+    <p class="cp-label">{s.resultsLabel}</p>
+    <h2 id="results-heading">{s.resultsHeading}</h2>
+    <p class="intro">{s.resultsIntro}</p>
+    <ul class="previews">
+      {
+        s.previews.map(([p, local]) => (
+          <li class="preview">
+            <a class="source" href={url(p.doc)}>
+              <code>&lt;{p.component}&gt;</code>
+              <span aria-hidden="true">→</span>
+              <span>{p.type}</span>
+            </a>
+            <div class="result" lang="en">
+              <p class="path">{p.path}</p>
+              <p class="title">{p.title}</p>
+              {'rating' in local && local.rating && (
+                <p class="rating" lang={lang}>
+                  <span class="stars" aria-hidden="true">★★★★☆</span>
+                  <span>{local.rating}</span>
+                </p>
+              )}
+              <p class="meta" lang={lang}>
+                {local.meta.map((m) => (
+                  <span>{m}</span>
+                ))}
+              </p>
+              <p class="text">{p.text}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="note" set:html={s.resultsNote.replace('{showcase}', url('showcase/'))} />
+  </section>
+
+  <StatBand
+    lang={lang}
+    items={[
+      { value: String(componentCount), label: s.stats[0] },
+      { value: String(zodCount), label: s.stats[1] },
+      { value: astroMajors.join(' · '), label: s.stats[2] },
+      { value: '0 kB', label: s.stats[3] },
+    ]}
+  />
+
+  <SectionIntro title={s.checkTitle} lead={s.checkLead} />
+
+  <Split
+    index="01"
+    title={s.errorTitle}
+    lead={s.errorLead}
+    note={s.errorNote}
+    links={[{ label: docs(s.howLinks[0]), href: url('docs/guides/validation/') }]}
+  >
+    <CodeBlock code={invalidSource} lang="astro" title="src/pages/events/meetup.astro" label={s.pageLabel} />
+    <CodeBlock code={invalidError} lang="text" title="astro build" label={s.errorLabel} />
+  </Split>
+
+  <Split
+    index="02"
+    reverse
+    title={s.metaTitle}
+    lead={s.metaLead}
+    links={[{ label: docs(s.howLinks[1]), href: url('docs/guides/meta-tags/') }]}
+  >
+    <ElementList
+      items={['canonical', 'og:*', 'article:*', 'twitter:*'].map((term, i) => ({
+        term,
+        body: s.metaItems[i],
+      }))}
+    />
+  </Split>
+
+  <Split
+    index="03"
+    title={s.zodTitle}
+    lead={s.zodLead}
+    links={[{ label: docs(s.zodLink), href: url('docs/guides/content-collections/') }]}
+  >
+    <CodeBlock code={collectionCode} lang="ts" title="src/content.config.ts" label="Config" />
+  </Split>
+
+  <Tradeoffs title={s.tradeoffsTitle} lead={s.tradeoffsLead} items={s.tradeoffs} />
+
+  <Quickstart lang={lang} lead={s.quickstartLead} steps={s.quickstartSteps}>
+    <CodeBlock code={configCode} lang="js" title="astro.config.mjs" label="Config" />
+  </Quickstart>
+
+  <section class="section" aria-labelledby="docs-heading">
+    <p class="cp-label">{s.docsLabel}</p>
+    <h2 id="docs-heading">{s.docsHeading}</h2>
+    <p class="intro">{s.docsIntro}</p>
+    <ol class="docs-path">
+      {
+        s.docsPath.map(([href, [title, body]]) => (
+          <li>
+            <a href={url(href)}>{title}</a>
+            <p>{body}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  {latestRelease && <ReleaseHighlights lang={lang} release={latestRelease} />}
+
+  <Faq lang={lang} items={s.faq} />
+
+</Base>
+
+<style>
+  /* Never scale the SVG beyond a readable terminal size. */
+  .terminal-demo {
+    display: block;
+    width: 100%;
+    max-width: 720px;
+    height: auto;
+    margin: 0 auto;
+  }
+  .section {
+    max-width: var(--max);
+    margin: 0 auto;
+    padding: 0 24px 96px;
+  }
+  h2 {
+    max-width: 28ch;
+    text-wrap: balance;
+    margin: 10px 0 14px;
+    color: var(--heading);
+    font-size: clamp(26px, 4vw, 34px);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+  .intro {
+    max-width: 62ch;
+    margin: 0 0 32px;
+    font-size: 16.5px;
+  }
+  .note {
+    margin: 20px 0 0;
+    color: var(--muted);
+    font-size: 13.5px;
+  }
+  .note :global(a),
+  .intro :global(a) {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  /* Search result illustrations */
+  .previews {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+    gap: 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .preview {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+    overflow: hidden;
+  }
+  .source {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    text-decoration: none;
+  }
+  .source code {
+    color: var(--accent);
+    background: none;
+    padding: 0;
+    font-size: inherit;
+  }
+  .source:hover span:last-child {
+    color: var(--heading);
+  }
+  .result {
+    padding: 18px 18px 22px;
+  }
+  .result p {
+    margin: 0;
+  }
+  .path {
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .title {
+    margin: 4px 0 8px !important;
+    color: var(--accent);
+    font-size: 19px;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 0;
+    color: var(--muted);
+    font-size: 13.5px;
+  }
+  .meta > span + span::before {
+    content: '·';
+    margin: 0 8px;
+  }
+  .rating {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 2px !important;
+    color: var(--muted);
+    font-size: 13.5px;
+  }
+  .stars {
+    color: var(--brand);
+    letter-spacing: 1px;
+  }
+  .text {
+    margin-top: 8px !important;
+    font-size: 14.5px;
+  }
+
+  /* Coverage: site-wide layer and page types */
+  .layer + .layer {
+    margin-top: 40px;
+  }
+  .layer h3 {
+    margin: 0 0 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    color: var(--heading);
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .sitewide {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .sitewide li {
+    padding: 16px 18px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+  }
+  .sitewide a {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+    text-decoration: none;
+  }
+  .sitewide code,
+  .pagetypes code {
+    color: var(--accent);
+    background: none;
+    padding: 0;
+    font-size: 13px;
+  }
+  .sitewide .type {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+  .sitewide p {
+    margin: 8px 0 0;
+    font-size: 14.5px;
+  }
+  .pagetypes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
+    gap: 0 32px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pagetypes li {
+    display: grid;
+    grid-template-columns: 11rem 1fr;
+    gap: 2px 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14.5px;
+  }
+  .pagetypes .kind {
+    grid-row: span 2;
+    color: var(--heading);
+    font-weight: 500;
+  }
+  .pagetypes a {
+    text-decoration: none;
+  }
+  .pagetypes a:hover code {
+    text-decoration: underline;
+  }
+  .pagetypes .what {
+    color: var(--muted);
+    font-size: 13.5px;
+  }
+  @media (max-width: 480px) {
+    .pagetypes li {
+      grid-template-columns: 1fr;
+    }
+    .pagetypes .kind {
+      grid-row: auto;
+    }
+  }
+
+  /* Reading path into the documentation */
+  .docs-path {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+  .docs-path li {
+    counter-increment: step;
+    padding: 16px 18px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+  }
+  .docs-path li::before {
+    content: counter(step, decimal-leading-zero);
+    display: block;
+    margin-bottom: 6px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+  .docs-path a {
+    color: var(--heading);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .docs-path p {
+    margin: 8px 0 0;
+    font-size: 14.5px;
+  }
+</style>

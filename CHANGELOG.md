@@ -6,9 +6,16 @@ reconstructed from the commit history.
 
 ## [Unreleased]
 
+### Added
+
+- **Pages:** German start page at [`/de/`](https://casoon.github.io/astro-structured-data/de/),
+  with a language switch in the header; docs, examples and changelog stay English.
+- **Pages:** the start page ends with a reading path into the documentation (installation,
+  quickstart, setups by kind of site, all components).
+
 ### Changed
 
-- **Pages:** the project site uses the current shared theme (0.22.1).
+- **Pages:** the project site uses the current shared theme (0.23.0).
 
 
 ## [2.10.0] - 2026-12-02
