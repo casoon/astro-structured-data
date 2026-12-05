@@ -24,3 +24,6 @@ plan/
 
 # Claude Code
 .claude/
+
+# Serena
+.serena/
