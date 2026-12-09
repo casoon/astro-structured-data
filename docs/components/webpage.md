@@ -191,6 +191,7 @@ hints](../../guides/meta-tags/#robots-and-alternates).
 
 | Prop | Type | Required | Default/fallback | Description |
 | --- | --- | --- | --- | --- |
+| `schemaType` | `'WebPage' \| 'AboutPage' \| 'ContactPage' \| 'ItemPage' \| 'SearchResultsPage' \| 'FAQPage' \| 'ProfilePage' \| 'CollectionPage'` | No | `'WebPage'` | Output as `@type`. |
 | `title` | `string` | Yes | – | Page title, output as `name`. |
 | `description` | `string` | No (recommended) | – | Page description. |
 | `url` | `string` (absolute http(s) URL) | No | page URL from `siteUrl` and the current path | URL of the page, also output as its `@id` (the node `ArticleSchema` references as `mainEntityOfPage`). With `generateMeta`, also the canonical URL. |
@@ -205,10 +206,12 @@ hints](../../guides/meta-tags/#robots-and-alternates).
 | `imageCaption` | `string` | No | – | Output as `caption`; also `og:image:alt`. |
 | `author` | `{ name: string; url?: string; id?: string; type?: 'Person' \| 'Organization' }` | No (recommended) | `type`: `'Person'` | Author of the page. `url` may be absolute or root-relative; `id` becomes `@id`. |
 | `publisher` | `{ name: string; url?: string; logo?: string; id?: string }` | No | `defaultArticlePublisher` for name, logo and id, `siteUrl` for `url` | Publisher, output as an `Organization`. `url` must be absolute; `logo` may be root-relative; `id` is output as `@id`. The configured id is only used without the `publisher` prop. |
+| `breadcrumb` | `{ type?, id?, name?, headline?, url? }` | No | – | Reference to the page's breadcrumb trail by `id` or `url`; `type` is free text, default `'BreadcrumbList'`. |
 | `robots` | `string` (e.g. `'noindex, nofollow'`) | No | – | Robots directives for `<meta name="robots">`. Not part of the JSON-LD. |
 | `alternates` | `{ href: string; hreflang: string }[]` | No | – | Language versions for `<link rel="alternate" hreflang>`. Not part of the JSON-LD. |
 | `isPartOf` | `{ type?, id?, name?, headline?, url? }` or an array | No | – | Reference by `id` or `url`; `type` is free text, default `'WebSite'` |
 | `hasPart` | `{ type?, id?, name?, headline?, url?, position? }[]` | No | – | Reference by `id` or `url`; `type` is free text, default `'WebPage'` |
+| `meta` | `boolean` | No | `true` | `false` keeps this schema out of `generateMeta`: it never drives title, description or image. The JSON-LD is unchanged. See [Meta tags](../../guides/meta-tags/). |
 | `changefreq` | `'always' \| 'hourly' \| 'daily' \| 'weekly' \| 'monthly' \| 'yearly' \| 'never'` | No | – | Sitemap hint, see [Sitemap hints](../../guides/meta-tags/#sitemap-hints). |
 | `priority` | `number` (0–1) | No | – | Sitemap hint. |
 

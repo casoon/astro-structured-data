@@ -192,6 +192,7 @@ and `applicantLocationRequirements` together.
 | `directApply` | `boolean` | No (recommended) | – | `true` when applicants can apply directly on the page |
 | `jobLocationType` | `'TELECOMMUTE'` | No | – | Marks a remote position |
 | `applicantLocationRequirements` | `string \| string[]` | Remote only | – | Countries or regions remote applicants must be in, output as `Country` |
+| `meta` | `boolean` | No | `true` | `false` keeps this schema out of `generateMeta`: it never drives title, description or image. The JSON-LD is unchanged. See [Meta tags](../../guides/meta-tags/). |
 | `changefreq`, `priority` | sitemap hints | No | – | See [Meta tags and sitemap hints](../../guides/meta-tags/) |
 
 "URL or `/path`" means an absolute `http(s)` URL or a root-relative path. `jobLocation`,

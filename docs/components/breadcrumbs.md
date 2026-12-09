@@ -73,6 +73,7 @@ root-relative paths stay relative. Pass absolute URLs if you want them absolute 
 | --- | --- | --- | --- | --- |
 | `id` | `string` | No | – | Output as the breadcrumb list's `@id`, so other nodes can reference it |
 | `items` | `{ name: string; url: string }[]` | Yes | – | The trail from the top level down to the current page. `url` is an absolute `http(s)` URL or a root-relative path. |
+| `meta` | `boolean` | No | `true` | `false` keeps this schema out of `generateMeta`: it never drives title, description or image. The JSON-LD is unchanged. See [Meta tags](../../guides/meta-tags/). |
 | `changefreq` | `'always' \| 'hourly' \| 'daily' \| 'weekly' \| 'monthly' \| 'yearly' \| 'never'` | No | – | Sitemap hint, see [Sitemap hints](../../guides/meta-tags/#sitemap-hints). |
 | `priority` | `number` (0–1) | No | – | Sitemap hint. |
 
@@ -221,6 +222,7 @@ Percent-encoded segments are decoded for names, `labels` and `ignoreSegments`: o
 | `ignoreSegments` | `string[]` | No | `[]` | Path segments that get no item, e.g. language prefixes like `['de', 'en']`. Matched case-insensitively. |
 | `prependBreadcrumbs` | `{ name: string; url: string }[]` | No | `[]` | Items inserted after the home item, before the generated ones. |
 | `appendBreadcrumbs` | `{ name: string; url: string }[]` | No | `[]` | Items added after the generated ones. |
+| `meta` | `boolean` | No | `true` | `false` keeps this schema out of `generateMeta`: it never drives title, description or image. The JSON-LD is unchanged. See [Meta tags](../../guides/meta-tags/). |
 | `changefreq` | `'always' \| 'hourly' \| 'daily' \| 'weekly' \| 'monthly' \| 'yearly' \| 'never'` | No | – | Sitemap hint, see [Sitemap hints](../../guides/meta-tags/#sitemap-hints). |
 | `priority` | `number` (0–1) | No | – | Sitemap hint. |
 

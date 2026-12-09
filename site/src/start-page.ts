@@ -15,7 +15,6 @@ export const zodCount =
   (await readFile('../src/zod.ts', 'utf8')).match(/^export const \w+ZodSchema\b/gm)?.length ?? 0;
 const pkg = JSON.parse(await readFile('../package.json', 'utf8'));
 export const astroMajors = [...pkg.peerDependencies.astro.matchAll(/\^(\d+)/g)].map((m) => m[1]);
-export const nodeMin = pkg.engines.node.replace(/^>=/, '');
 
 // Skip "Unreleased": it has no version to show as "New in v…" yet.
 export const latestRelease = config.changelog
@@ -294,7 +293,7 @@ const en = {
     },
     {
       q: 'Which Astro and Node versions are supported?',
-      a: `Astro ${majors}, with Node ${nodeMin} or later. The compatibility table in the README lists which package version matches which Astro range.`,
+      a: `Astro ${majors}; the Node minimum follows the Astro version. The compatibility table in the README lists which package version matches which Astro range.`,
     },
   ],
 };
@@ -465,7 +464,7 @@ const de: StartPageText = {
     },
     {
       q: 'Welche Astro- und Node-Versionen werden unterstützt?',
-      a: `Astro ${majorsDe}, mit Node ${nodeMin} oder neuer. Die Kompatibilitätstabelle im README zeigt, welche Paketversion zu welchem Astro-Bereich passt.`,
+      a: `Astro ${majorsDe}; das Node-Minimum richtet sich nach der Astro-Version. Die Kompatibilitätstabelle im README zeigt, welche Paketversion zu welchem Astro-Bereich passt.`,
     },
   ],
 };

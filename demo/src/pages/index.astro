@@ -10,7 +10,7 @@ import {
   RecipeSchema,
   SchemaGraph,
   VideoSchema,
-} from 'astro-structured-data/components';
+} from '@casoon/astro-structured-data/components';
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -19,7 +19,7 @@ import {
   <meta name="viewport" content="width=device-width" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <title>Playground | Structured Data</title>
-  <meta name="description" content="All schema components on one page, for trying out the integration and its dev toolbar." />
+  <meta name="description" content="Most schema components on one page, for trying out the integration and its dev toolbar." />
 
   <!-- LocalBusiness comes from defaultLocalBusiness in astro.config.mjs -->
   <LocalBusinessSchema />
@@ -98,7 +98,7 @@ import {
 <body>
   <h1>Structured Data playground</h1>
   <p>
-    Every schema component is on this page. Open the Astro dev toolbar and its Structured Data app
+    Most schema components are on this page. Open the Astro dev toolbar and its Structured Data app
     to see the preview and warnings, or read the generated JSON-LD below.
   </p>
   <pre id="json-ld">Loading …</pre>

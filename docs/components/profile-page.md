@@ -1,17 +1,18 @@
 ---
 title: ProfilePageSchema
-description: Outputs a ProfilePage whose main entity is a Person, for author and team member pages.
+description: Outputs a ProfilePage whose main entity is a Person or Organization, for author and team member pages.
 order: 13
 ---
 
 `ProfilePageSchema` produces a [`ProfilePage`](https://schema.org/ProfilePage) whose
-`mainEntity` is a [`Person`](https://schema.org/Person). Use it on pages about one person,
+`mainEntity` is a [`Person`](https://schema.org/Person) (or, with `mainEntityType`, an
+[`Organization`](https://schema.org/Organization)). Use it on pages about one person,
 such as author pages on a blog or team member pages. Google uses profile pages to understand
 the creators behind content; see [Google: Profile
 page](https://developers.google.com/search/docs/appearance/structured-data/profile-page).
 
-The main entity is always a `Person`. For an organization, use
-[`OrganizationSchema`](../organization/).
+The main entity is a `Person` unless `mainEntityType` is `'Organization'`. To describe an
+organization outside a profile page, use [`OrganizationSchema`](../organization/).
 
 ## Example
 
@@ -51,6 +52,7 @@ profile links:
 {
   "@context": "https://schema.org",
   "@type": "ProfilePage",
+  "publishingPrinciples": "/editorial-guidelines/",
   "mainEntity": {
     "@type": "Person",
     "name": "Ada Lovelace",
@@ -59,25 +61,35 @@ profile links:
     "sameAs": [
       "https://github.com/ada",
       "https://mastodon.social/@ada"
-    ],
-    "publishingPrinciples": "/editorial-guidelines/"
+    ]
   }
 }
 ```
 
-All props describe the person and end up on `mainEntity`; the ProfilePage itself has no
-further properties. URLs are output as given.
+`dateCreated`, `dateModified` and `publishingPrinciples` describe the profile page and are
+output on the ProfilePage; all other props describe the person and end up on `mainEntity`.
+URLs are output as given.
 
 ## Props
 
 | Prop | Type | Required | Default/fallback | Description |
 | --- | --- | --- | --- | --- |
 | `name` | `string` | Yes | – | Name of the person. |
+| `mainEntityType` | `'Person' \| 'Organization'` | No | `'Person'` | `@type` of `mainEntity`. |
 | `id` | `string` | No | – | Output as the person's `@id`, the target for `authorId` / `author.id` in other schemas. |
 | `description` | `string` | No (recommended) | – | Short bio, output as `mainEntity.description`. |
 | `imageUrl` | `string` (absolute URL or `/path`) | No (recommended) | – | Photo of the person, output as `mainEntity.image`. |
 | `sameAs` | `string[]` (absolute http(s) URLs) | No (recommended) | – | Profiles of the person elsewhere, output as `mainEntity.sameAs`. |
+| `url` | `string` (absolute URL or `/path`) | No | – | URL of the person, output as `mainEntity.url`. |
+| `alternateName` | `string` | No | – | Other name, e.g. a handle. |
+| `identifier` | `string` | No | – | Stable identifier, e.g. an internal user ID. |
+| `jobTitle` | `string` | No | – | Job title. |
+| `worksFor` | `string` or `{ type?, id?, name?, headline?, url? }` | No | – | Employer: a name (output as an `Organization`) or a reference by `id` or `url`, default type `'Organization'`. |
+| `knowsAbout` | `string \| string[]` | No | – | Topics the person is competent in. |
+| `dateCreated` | `string \| Date` (ISO 8601) | No | – | Creation date of the profile page. |
+| `dateModified` | `string \| Date` (ISO 8601) | No | – | Last modification of the profile page. |
 | `publishingPrinciples` | `string` (absolute URL or `/path`) | No | – | Page with the person's editorial or publishing guidelines. |
+| `meta` | `boolean` | No | `true` | `false` keeps this schema out of `generateMeta`: it never drives title, description or image. The JSON-LD is unchanged. See [Meta tags](../../guides/meta-tags/). |
 | `changefreq` | `'always' \| 'hourly' \| 'daily' \| 'weekly' \| 'monthly' \| 'yearly' \| 'never'` | No | – | Sitemap hint, see [Sitemap hints](../../guides/meta-tags/#sitemap-hints). |
 | `priority` | `number` (0–1) | No | – | Sitemap hint. |
 

@@ -36,8 +36,6 @@ export const LOCAL_BUSINESS_TYPES = [
   'Winery',
 ] as const;
 
-export type LocalBusinessType = (typeof LOCAL_BUSINESS_TYPES)[number];
-
 const subtypes = new Set<string>(LOCAL_BUSINESS_TYPES);
 
 /** The types plus `LocalBusiness` when one of them is a subtype, so subtypes are handled like it. */

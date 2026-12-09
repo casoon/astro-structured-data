@@ -1,6 +1,6 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
-import structuredData from 'astro-structured-data';
+import structuredData from '@casoon/astro-structured-data';
 
 // https://astro.build/config
 export default defineConfig({

@@ -4,6 +4,7 @@ import Schema from './Schema.astro';
 // @ts-ignore
 import { getGlobalConfig } from 'virtual:astro-structured-data/config';
 import { jobPostingZodSchema, type JobPostingProps } from '../zod';
+import { buildPostalAddress } from '../utils/reference';
 import { fail, parseProps } from '../utils/validate';
 
 type Props = JobPostingProps;
@@ -57,14 +58,7 @@ const jobSchema: JobPosting = {
   ...(jobLocation && {
     jobLocation: {
       '@type': 'Place',
-      address: {
-        '@type': 'PostalAddress',
-        streetAddress: jobLocation.streetAddress,
-        addressLocality: jobLocation.addressLocality,
-        ...(jobLocation.addressRegion && { addressRegion: jobLocation.addressRegion }),
-        postalCode: jobLocation.postalCode,
-        addressCountry: jobLocation.addressCountry,
-      }
+      address: buildPostalAddress(jobLocation)
     }
   }),
   ...(baseSalary && {

@@ -5,7 +5,7 @@ import Schema from './Schema.astro';
 import { getGlobalConfig } from 'virtual:astro-structured-data/config';
 import { eventZodSchema, type EventProps } from '../zod';
 import { parseProps } from '../utils/validate';
-import { buildReference } from '../utils/reference';
+import { buildReference, buildPostalAddress } from '../utils/reference';
 import { pageUrl } from '../utils/meta';
 
 type Props = EventProps;
@@ -55,14 +55,7 @@ const place = locationName && locationAddress
   ? {
       '@type': 'Place',
       name: locationName,
-      address: {
-        '@type': 'PostalAddress',
-        streetAddress: locationAddress.streetAddress,
-        addressLocality: locationAddress.addressLocality,
-        ...(locationAddress.addressRegion && { addressRegion: locationAddress.addressRegion }),
-        postalCode: locationAddress.postalCode,
-        addressCountry: locationAddress.addressCountry,
-      },
+      address: buildPostalAddress(locationAddress),
     }
   : undefined;
 const virtualLocation = onlineUrl ? { '@type': 'VirtualLocation', url: onlineUrl } : undefined;

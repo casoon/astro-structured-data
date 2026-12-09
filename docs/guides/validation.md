@@ -56,7 +56,7 @@ JSON fails the build. Arrays and `@graph` blocks are checked item by item. With 
 per missing recommended field and type, nested properties as dot paths:
 
 ```
-[structured-data] Organization is missing recommended field "sameAs" — add it for richer search results.
+[structured-data] Organization is missing recommended field "sameAs" — add it for richer search results. Disable with warnOnMissingRecommended: false
 ```
 
 Recommended fields are optional props that Google's rich result guidelines list as beneficial;

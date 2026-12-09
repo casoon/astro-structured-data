@@ -18,7 +18,7 @@ export function pageUrl(pathname: string, siteUrl: string): string {
 // Schema types that may drive page-level meta tags, most page-specific first. Site-wide
 // types (LocalBusiness, WebSite) come last so a global business/site schema in the layout
 // never wins over the schema describing the actual page.
-export const PRIMARY_META_TYPES = [
+const PRIMARY_META_TYPES = [
   'Article', 'BlogPosting', 'NewsArticle',
   'Product', 'ProductGroup',
   'Recipe',
@@ -35,7 +35,7 @@ export const PRIMARY_META_TYPES = [
 ];
 
 /** `@type` may be a single type or a list of types. */
-export function typesOf(item: Record<string, any>): string[] {
+function typesOf(item: Record<string, any>): string[] {
   const type = item['@type'];
   // LocalBusiness subtypes (Bakery, Physiotherapy, …) count as LocalBusiness.
   if (Array.isArray(type)) return withLocalBusiness(type.filter((t): t is string => typeof t === 'string'));
@@ -71,7 +71,7 @@ export function findPageItems(items: Record<string, any>[]): Record<string, any>
  * prop) or else `defaultUrl`, the page's URL on the site. It is the WebPage's `@id` and the
  * node an article's `mainEntityOfPage` refers to.
  */
-export function resolvePageId(pageItems: Record<string, any>[], defaultUrl: string): string {
+function resolvePageId(pageItems: Record<string, any>[], defaultUrl: string): string {
   return pageItems.find((page) => typeof page.url === 'string')?.url ?? defaultUrl;
 }
 
@@ -98,17 +98,6 @@ function toPlainText(value: string): string {
     .replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (entity) => ENTITIES[entity])
     .replace(/\s+/g, ' ')
     .trim();
-}
-
-function getFirstString(val: any): string | undefined {
-  if (typeof val === 'string') return val;
-  if (Array.isArray(val)) {
-    const first = val[0];
-    if (typeof first === 'string') return first;
-    if (first && typeof first === 'object' && first.url) return first.url;
-  }
-  if (val && typeof val === 'object' && val.url) return val.url;
-  return undefined;
 }
 
 function getImageObject(val: any): { url: string; width?: number; height?: number; type?: string; alt?: string } | undefined {

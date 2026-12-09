@@ -16,6 +16,16 @@ reconstructed from the commit history.
 ### Changed
 
 - **Pages:** the project site uses the current shared theme (0.23.2).
+- **Docs:** the compatibility table lists the Astro range per package version; the Node.js
+  minimum follows the Astro version, as the start page now says too.
+
+### Fixed
+
+- **Docs:** the component pages list every prop, including those added in 2.8.0–2.10.0 and
+  `meta` on every component. See
+  [Components](https://casoon.github.io/astro-structured-data/docs/reference/components/).
+- **Docs:** the ProfilePage output shows `publishingPrinciples`, `dateCreated` and
+  `dateModified` on the ProfilePage, not on `mainEntity`.
 
 
 ## [2.10.0] - 2026-12-02

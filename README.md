@@ -109,7 +109,7 @@ Imported from `@casoon/astro-structured-data/components`. Each page has an examp
 | [`LocalBusinessSchema`](https://casoon.github.io/astro-structured-data/docs/components/local-business/) | Address, phone, opening hours and service area of a business, as `LocalBusiness` or a subtype such as `Bakery` |
 | [`EventSchema`](https://casoon.github.io/astro-structured-data/docs/components/event/) | On-site, online and hybrid events |
 | [`OrganizationSchema`](https://casoon.github.io/astro-structured-data/docs/components/organization/) | The organization behind the site |
-| [`WebSiteSchema`](https://casoon.github.io/astro-structured-data/docs/components/website/) | The site itself, optionally with a site search action |
+| [`WebSiteSchema`](https://casoon.github.io/astro-structured-data/docs/components/website/) | The site itself: name, alternate names, language, publisher |
 | [`WebPageSchema`](https://casoon.github.io/astro-structured-data/docs/components/webpage/) | Generic pages, plus `robots` and `hreflang` alternates |
 | [`ProfilePageSchema`](https://casoon.github.io/astro-structured-data/docs/components/profile-page/) | Author and person profiles |
 | [`CollectionPageSchema`](https://casoon.github.io/astro-structured-data/docs/components/collection-page/) | Category, listing and archive pages |
@@ -133,13 +133,13 @@ Zod schemas for every component, `validateRecommended` and `calculateReadingTime
 
 ## Compatibility
 
-| Package version | Astro | Node.js |
-|---|---|---|
-| **2.4.x – 2.10.x** | 5.x · 6.x · 7.x | ≥ 18 |
-| 2.1.x – 2.3.x | 5.x · 6.x · 7.x | ≥ 18 |
-| 2.0.x | 5.x · 6.x · 7.x | ≥ 18 |
-| 1.5.x | 5.x · 6.x · 7.x | ≥ 18 |
-| 1.4.x | 5.x · 6.x | ≥ 18 |
+| Package version | Astro |
+|---|---|
+| **2.4.x – 2.10.x** | 5.x · 6.x · 7.x |
+| 2.1.x – 2.3.x | 5.x · 6.x · 7.x |
+| 2.0.x | 5.x · 6.x · 7.x |
+| 1.5.x | 5.x · 6.x · 7.x |
+| 1.4.x | 5.x · 6.x |
 
 The Node.js minimum is the one of your Astro version (its `engines` field): Astro 5 needs 18.20.8, 20.3 or 22+, Astro 6 needs 22.12+, Astro 7.4 needs 22.23.4+.
 

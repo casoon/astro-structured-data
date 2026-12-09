@@ -60,9 +60,14 @@ Without `searchQueryInput`, only `@type`, `name` and `url` are output.
 | Prop | Type | Required | Default/fallback | Description |
 | --- | --- | --- | --- | --- |
 | `name` | `string` | Yes | – | Name of the site. |
+| `alternateName` | `string \| string[]` | No | – | Other names of the site; Google uses them for site names in search results. |
+| `description` | `string` | No | – | Short description of the site. |
+| `inLanguage` | `string` (BCP 47 tag, e.g. `en`, `de-DE`) | No | – | Language of the site. |
+| `publisher` | `{ type?, id?, name?, headline?, url? }` | No | – | Reference by `id` or `url`; `type` is free text, default `'Organization'`. |
 | `url` | `string` (absolute http(s) URL) | No | `siteUrl` | URL of the site. Also the base of the search URL template. |
 | `id` | `string` | No | – | Output as `@id`, e.g. `https://example.com/#website`, so other items can reference the site. |
-| `searchQueryInput` | `string` | No | – | Name of the query parameter of the site search, e.g. `q`. Adds the `SearchAction`. |
+| `searchQueryInput` | `string` | No | – | Deprecated: Google no longer shows the sitelinks search box. Name of the query parameter of the site search, e.g. `q`. Adds the `SearchAction`. |
+| `meta` | `boolean` | No | `true` | `false` keeps this schema out of `generateMeta`: it never drives title, description or image. The JSON-LD is unchanged. See [Meta tags](../../guides/meta-tags/). |
 | `changefreq` | `'always' \| 'hourly' \| 'daily' \| 'weekly' \| 'monthly' \| 'yearly' \| 'never'` | No | – | Sitemap hint, see [Sitemap hints](../../guides/meta-tags/#sitemap-hints). |
 | `priority` | `number` (0–1) | No | – | Sitemap hint. |
 

@@ -5,7 +5,7 @@ import Schema from './Schema.astro';
 import { getGlobalConfig } from 'virtual:astro-structured-data/config';
 import { organizationZodSchema, type OrganizationProps } from '../zod';
 import { fail, parseProps } from '../utils/validate';
-import { buildReference, buildReferences } from '../utils/reference';
+import { buildReference, buildReferences, buildPostalAddress, buildServedAreas } from '../utils/reference';
 
 type Props = OrganizationProps;
 
@@ -66,23 +66,9 @@ const orgSchema = {
   ...(telephone && { telephone }),
   ...(email && { email }),
   ...(address && {
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: address.streetAddress,
-      addressLocality: address.addressLocality,
-      ...(address.addressRegion && { addressRegion: address.addressRegion }),
-      postalCode: address.postalCode,
-      addressCountry: address.addressCountry,
-    }
+    address: buildPostalAddress(address)
   })
 } satisfies Organization;
-type ServedArea = string | { type?: string; name: string; id?: string; url?: string };
-const buildServedArea = (area: ServedArea) => typeof area === 'string' ? area : {
-  '@type': area.type ?? 'Place',
-  ...(area.id && { '@id': area.id }),
-  name: area.name,
-  ...(area.url && { url: area.url }),
-};
 const buildContactPoint = (cp: any) => ({
   '@type': 'ContactPoint',
   contactType: cp.contactType,
@@ -92,7 +78,7 @@ const buildContactPoint = (cp: any) => ({
   ...(cp.areaServed && { areaServed: cp.areaServed }),
 });
 Object.assign(orgSchema, {
-  ...(areaServed && { areaServed: Array.isArray(areaServed) ? areaServed.map(buildServedArea) : buildServedArea(areaServed) }),
+  ...(areaServed && { areaServed: buildServedAreas(areaServed) }),
   ...(contactPoint && { contactPoint: Array.isArray(contactPoint) ? contactPoint.map(buildContactPoint) : buildContactPoint(contactPoint) }),
   ...(parentOrganization && { parentOrganization: buildReference(parentOrganization, 'Organization') }),
   ...(subOrganization && { subOrganization: buildReferences(subOrganization, 'Organization') }),

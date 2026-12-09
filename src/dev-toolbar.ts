@@ -5,7 +5,7 @@ import { renderGooglePreview } from './toolbar/preview.js';
 import { styles } from './toolbar/styles.js';
 
 export default defineToolbarApp({
-  init(canvas, app, server) {
+  init(canvas, app) {
     // Inject stylesheet
     const styleElement = document.createElement('style');
     styleElement.textContent = styles;

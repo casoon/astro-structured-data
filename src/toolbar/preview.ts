@@ -8,6 +8,48 @@ function labeledRow(label: string, value: string): HTMLDivElement {
   return row;
 }
 
+/** Uppercase caption above a card-style preview. */
+function appendCardLabel(container: HTMLDivElement, label: string): void {
+  const titleLabel = document.createElement('div');
+  titleLabel.style.fontWeight = 'bold';
+  titleLabel.style.marginBottom = '6px';
+  titleLabel.style.fontSize = '12px';
+  titleLabel.style.color = '#5f6368';
+  titleLabel.innerText = label;
+  container.appendChild(titleLabel);
+}
+
+function appendThumbnail(container: HTMLDivElement, imageUrl: string): void {
+  if (!imageUrl) return;
+  const img = document.createElement('img');
+  img.className = 'asd-google-thumbnail';
+  img.src = imageUrl;
+  container.appendChild(img);
+}
+
+function appendSnippet(container: HTMLDivElement, text: string): void {
+  appendSnippet(container, text);
+}
+
+function readAggregateRating(data: any): { ratingValue: number; reviewCount: number } {
+  return {
+    ratingValue: Number(data.aggregateRating?.ratingValue) || 0,
+    reviewCount: Number(data.aggregateRating?.reviewCount) || 0,
+  };
+}
+
+/** Stars plus a rating caption, followed by a separator; nothing when there is no rating. */
+function appendStars(metaRow: HTMLDivElement, ratingValue: number, caption: string, halfStars = true): void {
+  if (ratingValue <= 0) return;
+  const fullStars = Math.floor(ratingValue);
+  const half = halfStars && ratingValue % 1 >= 0.5;
+  metaRow.append(
+    textEl('span', 'asd-google-stars', '★'.repeat(fullStars) + (half ? '½' : '') + '☆'.repeat(5 - fullStars - (half ? 1 : 0))),
+    textEl('span', '', caption),
+    ' · ',
+  );
+}
+
 interface PreviewContext {
   data: any;
   headline: string;
@@ -18,13 +60,7 @@ interface PreviewContext {
 
 function renderArticle(container: HTMLDivElement, ctx: PreviewContext): void {
   const { description, imageUrl, formattedDate } = ctx;
-  // Thumbnail if image is set
-  if (imageUrl) {
-    const img = document.createElement('img');
-    img.className = 'asd-google-thumbnail';
-    img.src = imageUrl;
-    container.appendChild(img);
-  }
+  appendThumbnail(container, imageUrl);
 
   const snippet = document.createElement('p');
   snippet.className = 'asd-google-snippet';
@@ -33,12 +69,9 @@ function renderArticle(container: HTMLDivElement, ctx: PreviewContext): void {
 }
 
 function renderFaq(container: HTMLDivElement, ctx: PreviewContext): void {
-  const { data, headline } = ctx;
-  const snippet = document.createElement('p');
-  snippet.className = 'asd-google-snippet';
+  const { data } = ctx;
   // Google retired FAQ rich results on 2026-05-07; FAQPage stays valid schema.org markup.
-  snippet.innerText = 'Google no longer shows FAQ rich results (retired May 2026). Content check only:';
-  container.appendChild(snippet);
+  appendSnippet(container, 'Google no longer shows FAQ rich results (retired May 2026). Content check only:');
 
   const mainEntity = data.mainEntity;
   if (Array.isArray(mainEntity) && mainEntity.length > 0) {
@@ -131,22 +164,7 @@ function renderProduct(container: HTMLDivElement, ctx: PreviewContext): void {
   const metaRow = document.createElement('div');
   metaRow.className = 'asd-google-product-meta';
 
-  if (ratingValue > 0) {
-    const fullStars = Math.floor(ratingValue);
-    const halfStar = ratingValue % 1 >= 0.5 ? '½' : '';
-    const starText = '★'.repeat(fullStars) + (halfStar ? '½' : '') + '☆'.repeat(5 - fullStars - (halfStar ? 1 : 0));
-    
-    const starsSpan = document.createElement('span');
-    starsSpan.className = 'asd-google-stars';
-    starsSpan.innerText = starText;
-    
-    const ratingText = document.createElement('span');
-    ratingText.innerText = ` Rating: ${ratingValue} · ‎${reviewCount} reviews`;
-    
-    metaRow.appendChild(starsSpan);
-    metaRow.appendChild(ratingText);
-    metaRow.appendChild(document.createTextNode(' · '));
-  }
+  appendStars(metaRow, ratingValue, ` Rating: ${ratingValue} · ‎${reviewCount} reviews`);
 
   if (priceText) {
     const priceSpan = document.createElement('span');
@@ -163,18 +181,9 @@ function renderProduct(container: HTMLDivElement, ctx: PreviewContext): void {
 
   container.appendChild(metaRow);
 
-  // Thumbnail if image is set
-  if (imageUrl) {
-    const img = document.createElement('img');
-    img.className = 'asd-google-thumbnail';
-    img.src = imageUrl;
-    container.appendChild(img);
-  }
+  appendThumbnail(container, imageUrl);
 
-  const snippet = document.createElement('p');
-  snippet.className = 'asd-google-snippet';
-  snippet.innerText = description;
-  container.appendChild(snippet);
+  appendSnippet(container, description);
 }
 
 function renderBreadcrumbs(container: HTMLDivElement, ctx: PreviewContext): void {
@@ -183,13 +192,7 @@ function renderBreadcrumbs(container: HTMLDivElement, ctx: PreviewContext): void
   if (Array.isArray(itemList) && itemList.length > 0) {
     container.innerHTML = '';
     
-    const titleLabel = document.createElement('div');
-    titleLabel.style.fontWeight = 'bold';
-    titleLabel.style.marginBottom = '6px';
-    titleLabel.style.fontSize = '12px';
-    titleLabel.style.color = '#5f6368';
-    titleLabel.innerText = 'BREADCRUMB PREVIEW';
-    container.appendChild(titleLabel);
+    appendCardLabel(container, 'BREADCRUMB PREVIEW');
 
     const trail = document.createElement('div');
     trail.style.color = '#1a0dab';
@@ -207,10 +210,7 @@ function renderBreadcrumbs(container: HTMLDivElement, ctx: PreviewContext): void
 
 function renderEvent(container: HTMLDivElement, ctx: PreviewContext): void {
   const { data, headline, description } = ctx;
-  const snippet = document.createElement('p');
-  snippet.className = 'asd-google-snippet';
-  snippet.innerText = description || 'Event preview details below.';
-  container.appendChild(snippet);
+  appendSnippet(container, description || 'Event preview details below.');
 
   let monthStr = 'EVT';
   let dayStr = '??';
@@ -285,13 +285,7 @@ function renderJobPosting(container: HTMLDivElement, ctx: PreviewContext): void 
   const { data, headline } = ctx;
   container.innerHTML = '';
   
-  const titleLabel = document.createElement('div');
-  titleLabel.style.fontWeight = 'bold';
-  titleLabel.style.marginBottom = '6px';
-  titleLabel.style.fontSize = '12px';
-  titleLabel.style.color = '#5f6368';
-  titleLabel.innerText = 'GOOGLE JOBS CARD PREVIEW';
-  container.appendChild(titleLabel);
+  appendCardLabel(container, 'GOOGLE JOBS CARD PREVIEW');
 
   const jobCard = document.createElement('div');
   jobCard.className = 'asd-google-job-card';
@@ -346,13 +340,7 @@ function renderLocalBusiness(container: HTMLDivElement, ctx: PreviewContext): vo
   const { data, headline } = ctx;
   container.innerHTML = '';
   
-  const titleLabel = document.createElement('div');
-  titleLabel.style.fontWeight = 'bold';
-  titleLabel.style.marginBottom = '6px';
-  titleLabel.style.fontSize = '12px';
-  titleLabel.style.color = '#5f6368';
-  titleLabel.innerText = 'LOCAL BUSINESS SNIPPET PREVIEW';
-  container.appendChild(titleLabel);
+  appendCardLabel(container, 'LOCAL BUSINESS SNIPPET PREVIEW');
 
   const bizCard = document.createElement('div');
   bizCard.className = 'asd-google-business-card';
@@ -382,31 +370,12 @@ function renderLocalBusiness(container: HTMLDivElement, ctx: PreviewContext): vo
 
 function renderSoftwareApplication(container: HTMLDivElement, ctx: PreviewContext): void {
   const { data, description } = ctx;
-  let ratingValue = 0;
-  let reviewCount = 0;
-  if (data.aggregateRating) {
-    ratingValue = Number(data.aggregateRating.ratingValue) || 0;
-    reviewCount = Number(data.aggregateRating.reviewCount) || 0;
-  }
+  const { ratingValue, reviewCount } = readAggregateRating(data);
 
   const metaRow = document.createElement('div');
   metaRow.className = 'asd-google-product-meta';
 
-  if (ratingValue > 0) {
-    const fullStars = Math.floor(ratingValue);
-    const starText = '★'.repeat(fullStars) + '☆'.repeat(5 - fullStars);
-    
-    const starsSpan = document.createElement('span');
-    starsSpan.className = 'asd-google-stars';
-    starsSpan.innerText = starText;
-    
-    const ratingText = document.createElement('span');
-    ratingText.innerText = ` Rating: ${ratingValue} · ‎${reviewCount} votes`;
-    
-    metaRow.appendChild(starsSpan);
-    metaRow.appendChild(ratingText);
-    metaRow.appendChild(document.createTextNode(' · '));
-  }
+  appendStars(metaRow, ratingValue, ` Rating: ${ratingValue} · ‎${reviewCount} votes`, false);
 
   if (data.operatingSystem) {
     const osSpan = document.createElement('span');
@@ -423,40 +392,17 @@ function renderSoftwareApplication(container: HTMLDivElement, ctx: PreviewContex
 
   container.appendChild(metaRow);
 
-  const snippet = document.createElement('p');
-  snippet.className = 'asd-google-snippet';
-  snippet.innerText = description;
-  container.appendChild(snippet);
+  appendSnippet(container, description);
 }
 
 function renderRecipe(container: HTMLDivElement, ctx: PreviewContext): void {
   const { data, description, imageUrl } = ctx;
-  let ratingValue = 0;
-  let reviewCount = 0;
-  if (data.aggregateRating) {
-    ratingValue = Number(data.aggregateRating.ratingValue) || 0;
-    reviewCount = Number(data.aggregateRating.reviewCount) || 0;
-  }
+  const { ratingValue, reviewCount } = readAggregateRating(data);
 
   const metaRow = document.createElement('div');
   metaRow.className = 'asd-google-product-meta';
 
-  if (ratingValue > 0) {
-    const fullStars = Math.floor(ratingValue);
-    const halfStar = ratingValue % 1 >= 0.5 ? '½' : '';
-    const starText = '★'.repeat(fullStars) + (halfStar ? '½' : '') + '☆'.repeat(5 - fullStars - (halfStar ? 1 : 0));
-    
-    const starsSpan = document.createElement('span');
-    starsSpan.className = 'asd-google-stars';
-    starsSpan.innerText = starText;
-    
-    const ratingText = document.createElement('span');
-    ratingText.innerText = ` ${ratingValue} (${reviewCount})`;
-    
-    metaRow.appendChild(starsSpan);
-    metaRow.appendChild(ratingText);
-    metaRow.appendChild(document.createTextNode(' · '));
-  }
+  appendStars(metaRow, ratingValue, ` ${ratingValue} (${reviewCount})`);
 
   const formatDuration = (dur: string) => {
     if (!dur) return '';
@@ -486,17 +432,9 @@ function renderRecipe(container: HTMLDivElement, ctx: PreviewContext): void {
 
   container.appendChild(metaRow);
 
-  if (imageUrl) {
-    const img = document.createElement('img');
-    img.className = 'asd-google-thumbnail';
-    img.src = imageUrl;
-    container.appendChild(img);
-  }
+  appendThumbnail(container, imageUrl);
 
-  const snippet = document.createElement('p');
-  snippet.className = 'asd-google-snippet';
-  snippet.innerText = description;
-  container.appendChild(snippet);
+  appendSnippet(container, description);
 
   if (Array.isArray(data.recipeIngredient)) {
     const ingrTitle = document.createElement('div');
@@ -519,13 +457,7 @@ function renderVideo(container: HTMLDivElement, ctx: PreviewContext): void {
   const { data, headline, description, imageUrl } = ctx;
   container.innerHTML = '';
   
-  const titleLabel = document.createElement('div');
-  titleLabel.style.fontWeight = 'bold';
-  titleLabel.style.marginBottom = '6px';
-  titleLabel.style.fontSize = '12px';
-  titleLabel.style.color = '#5f6368';
-  titleLabel.innerText = 'GOOGLE VIDEO PREVIEW';
-  container.appendChild(titleLabel);
+  appendCardLabel(container, 'GOOGLE VIDEO PREVIEW');
 
   const videoCard = document.createElement('div');
   videoCard.style.display = 'flex';
@@ -634,10 +566,7 @@ function renderVideo(container: HTMLDivElement, ctx: PreviewContext): void {
 
 function renderFallback(container: HTMLDivElement, ctx: PreviewContext): void {
   const { description } = ctx;
-  const snippet = document.createElement('p');
-  snippet.className = 'asd-google-snippet';
-  snippet.innerText = description || 'No preview description available.';
-  container.appendChild(snippet);
+  appendSnippet(container, description || 'No preview description available.');
 }
 
 const RENDERERS: Record<string, (container: HTMLDivElement, ctx: PreviewContext) => void> = {

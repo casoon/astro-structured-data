@@ -110,15 +110,25 @@ structuredData({
 | Prop | Type | Required | Default/fallback | Description |
 | --- | --- | --- | --- | --- |
 | `name` | `string` | Yes, unless configured | `defaultArticlePublisher.name` | Name of the organization. |
+| `alternateName` | `string \| string[]` | No | – | Other names, e.g. a short form or former name. |
+| `legalName` | `string` | No | – | Registered legal name. |
+| `description` | `string` | No | – | Short description of the organization. |
 | `id` | `string` | No | `defaultArticlePublisher.id`, unless `name` is set | Output as `@id`, e.g. `https://example.com/#organization`, so other items can reference this organization. |
 | `url` | `string` (absolute http(s) URL) | No | `siteUrl` | Website of the organization. |
 | `logoUrl` | `string` (absolute URL or `/path`) | No | `defaultArticlePublisher.logo.url`; omitted if neither is set | Logo, output as an `ImageObject`. |
+| `foundingDate` | `string \| Date` (ISO 8601) | No | – | Founding date. |
+| `vatID` | `string` | No | – | VAT identification number. |
+| `taxID` | `string` | No | – | Tax number. |
+| `knowsAbout` | `string \| string[]` | No | – | Topics the organization is competent in. |
+| `areaServed` | `string`, `{ type?, name, id?, url? }` or an array of both | No | – | Area the organization serves: a place name as text, or a place with `type` `'Place'` (default), `'AdministrativeArea'`, `'City'`, `'State'` or `'Country'`. |
+| `contactPoint` | `{ contactType, telephone?, email?, availableLanguage?, areaServed? }` or an array | No | – | Contact points, output as `ContactPoint`, e.g. `contactType: 'customer service'`. `availableLanguage` and `areaServed` take a string or a list. |
 | `sameAs` | `string[]` (absolute http(s) URLs) | No (recommended) | – | Profiles of the same organization elsewhere (social networks, Wikipedia, GitHub). |
 | `telephone` | `string` | No (recommended) | – | Phone number, e.g. `+49 30 1234567`. |
 | `email` | `string` (email address) | No (recommended) | – | Contact email address. |
 | `address` | `{ streetAddress, addressLocality, addressRegion?, postalCode, addressCountry }` (all `string`) | No (recommended) | – | Postal address, output as a `PostalAddress`. |
 | `parentOrganization` | `{ type?, id?, name?, headline?, url? }` | No | – | Reference by `id` or `url`; `type` is free text, default `'Organization'` |
 | `subOrganization` | `{ type?, id?, name?, headline?, url? }` or an array | No | – | Reference by `id` or `url`; `type` is free text, default `'Organization'` |
+| `meta` | `boolean` | No | `true` | `false` keeps this schema out of `generateMeta`: it never drives title, description or image. The JSON-LD is unchanged. See [Meta tags](../../guides/meta-tags/). |
 | `changefreq` | `'always' \| 'hourly' \| 'daily' \| 'weekly' \| 'monthly' \| 'yearly' \| 'never'` | No | – | Sitemap hint, see [Sitemap hints](../../guides/meta-tags/#sitemap-hints). |
 | `priority` | `number` (0–1) | No | – | Sitemap hint. |
 

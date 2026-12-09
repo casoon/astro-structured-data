@@ -256,6 +256,7 @@ This example also shows a rescheduled event whose tickets are sold on another si
 | `performer` | `{ name: string; url?: string; id?: string; type?: 'Person' \| 'Organization' \| 'PerformingGroup' }` | No | – | Performer or speaker, output as `Person` unless `type` says otherwise; `url` absolute; `id` output as `@id` |
 | `superEvent` | `{ type?, id?, name?, headline?, url? }` | No | – | Reference by `id` or `url`; `type` is free text, default `'Event'` |
 | `subEvent` | `{ type?, id?, name?, headline?, url?, position? }[]` | No | – | Reference by `id` or `url`; `type` is free text, default `'Event'` |
+| `meta` | `boolean` | No | `true` | `false` keeps this schema out of `generateMeta`: it never drives title, description or image. The JSON-LD is unchanged. See [Meta tags](../../guides/meta-tags/). |
 | `changefreq`, `priority` | sitemap hints | No | – | See [Meta tags and sitemap hints](../../guides/meta-tags/) |
 
 "URL or `/path`" means an absolute `http(s)` URL or a root-relative path. In

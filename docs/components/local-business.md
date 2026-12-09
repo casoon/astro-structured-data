@@ -239,6 +239,7 @@ A city page can pass its own `areaServed` and keep everything else from the defa
 | `address` | `PostalAddress` | No (recommended) | `defaultLocalBusiness.address` | `{ streetAddress, addressLocality, addressRegion?, postalCode, addressCountry }` |
 | `geo` | `{ latitude: number; longitude: number }` | No (recommended) | `defaultLocalBusiness.geo` | Coordinates; latitude −90 to 90, longitude −180 to 180 |
 | `openingHours` | `string[]` | No (recommended) | `defaultLocalBusiness.openingHours` | Opening hours in schema.org format, at least one entry |
+| `openingHoursSpecification` | `{ dayOfWeek, opens, closes }[]` | No | `defaultLocalBusiness.openingHoursSpecification` | Opening hours as `OpeningHoursSpecification`: `dayOfWeek` is `'Monday'` … `'Sunday'` or a list of them, `opens` / `closes` are `HH:MM` (24h). Also satisfies the recommended `openingHours` |
 | `sameAs` | `string[]` (absolute URLs) | No (recommended) | `defaultLocalBusiness.sameAs` | Profiles of the business elsewhere (Google Business Profile, social media), at least one entry |
 | `areaServed` | `string`, `{ type?, name, id?, url? }` or an array of both | No | `defaultLocalBusiness.areaServed` | Area the business serves: a place name as text, or a place with `type` `'Place'` (default), `'AdministrativeArea'`, `'City'`, `'State'` or `'Country'` |
 | `founder` | `{ type?, id?, name?, headline?, url? }` or an array | No | `defaultLocalBusiness.founder` | Reference by `id` or `url`; `type` is free text, default `'Person'` |
@@ -247,6 +248,7 @@ A city page can pass its own `areaServed` and keep everything else from the defa
 | `offerCatalog` | `{ name, items: { name, description?, url?, type? }[] }` | No | `defaultLocalBusiness.offerCatalog` | Services or products as `hasOfferCatalog`; `type` is `'Service'` (default) or `'Product'`, at least one item |
 | `parentOrganization` | `{ type?, id?, name?, headline?, url? }` | No | – | Reference by `id` or `url`; `type` is free text, default `'Organization'` |
 | `subOrganization` | `{ type?, id?, name?, headline?, url? }` or an array | No | – | Reference by `id` or `url`; `type` is free text, default `'Organization'` |
+| `meta` | `boolean` | No | `true` | `false` keeps this schema out of `generateMeta`: it never drives title, description or image. The JSON-LD is unchanged. See [Meta tags](../../guides/meta-tags/). |
 | `changefreq`, `priority` | sitemap hints | No | – | See [Meta tags and sitemap hints](../../guides/meta-tags/) |
 
 "URL or `/path`" means an absolute `http(s)` URL or a root-relative path. In `address`, all

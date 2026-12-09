@@ -12,17 +12,17 @@ import { ArticleSchema, FAQSchema } from '@casoon/astro-structured-data/componen
 
 | Component | schema.org type | Required props |
 | --- | --- | --- |
-| [`ArticleSchema`](../../components/article/) | `BlogPosting` (default), `Article`, `NewsArticle` | `title`, `description`, `datePublished`, `authorName` |
+| [`ArticleSchema`](../../components/article/) | `BlogPosting` (default), `Article`, `NewsArticle` | `title`, `description`, `datePublished`, `authorName` or `authors` |
 | [`FAQSchema`](../../components/faq/) | `FAQPage` | `questions` |
 | [`ProductSchema`](../../components/product/) | `Product` | `name`, `description`, `imageUrl` |
 | [`LocalBusinessSchema`](../../components/local-business/) | `LocalBusiness` or a subtype | `name` (or `defaultLocalBusiness.name`) |
 | [`EventSchema`](../../components/event/) | `Event` | `name`, `startDate`; venue and/or `onlineUrl` by `attendanceMode` |
 | [`OrganizationSchema`](../../components/organization/) | `Organization` | `name` (or `defaultArticlePublisher.name`) |
 | [`WebSiteSchema`](../../components/website/) | `WebSite` | `name` |
-| [`WebPageSchema`](../../components/webpage/) | `WebPage` | `title` |
+| [`WebPageSchema`](../../components/webpage/) | `WebPage` or a variant via `schemaType` | `title` |
 | [`ProfilePageSchema`](../../components/profile-page/) | `ProfilePage` | `name` |
 | [`CollectionPageSchema`](../../components/collection-page/) | `CollectionPage` | `name`, `description`, `products` |
-| [`JobPostingSchema`](../../components/job-posting/) | `JobPosting` | `title`, `description`, `datePosted`, `hiringOrganizationName`; `jobLocation` unless remote |
+| [`JobPostingSchema`](../../components/job-posting/) | `JobPosting` | `title`, `description`, `datePosted`, `hiringOrganizationName` (or `defaultArticlePublisher.name`); `jobLocation` unless remote |
 | [`SoftwareAppSchema`](../../components/software-app/) | `SoftwareApplication` | `name` |
 | [`RecipeSchema`](../../components/recipe/) | `Recipe` | `name`, `description`, `imageUrl`, `authorName`, `ingredients`, `instructions` |
 | [`VideoSchema`](../../components/video/) | `VideoObject` | `name`, `description`, `thumbnailUrl`, `uploadDate`; `contentUrl` or `embedUrl` |
@@ -31,8 +31,8 @@ import { ArticleSchema, FAQSchema } from '@casoon/astro-structured-data/componen
 | [`Schema`](../../components/schema/) | any, from `item['@type']` | `item` |
 | [`SchemaGraph`](../../components/schema/) | the page's `@graph` in graph mode | – |
 
-Every component also accepts the sitemap hints `changefreq` and `priority`
-(see [Meta tags and sitemap hints](../../guides/meta-tags/)).
+Every component also accepts `meta` (`false` keeps it out of `generateMeta`) and the sitemap
+hints `changefreq` and `priority` (see [Meta tags and sitemap hints](../../guides/meta-tags/)).
 
 Each component has its own page with an example, the JSON-LD it produces, the complete prop
 table with types and defaults, and links to its schema.org type and Google's rich result

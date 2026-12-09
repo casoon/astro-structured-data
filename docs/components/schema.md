@@ -61,6 +61,7 @@ for the type are met, is up to you.
 | Prop | Type | Required | Default/fallback | Description |
 | --- | --- | --- | --- | --- |
 | `item` | `{ '@type': string \| string[]; [key: string]: unknown }` | Yes | – | The schema.org object. |
+| `meta` | `boolean` | No | `true` | `false` keeps this schema out of `generateMeta`: it never drives title, description or image. The JSON-LD is unchanged. See [Meta tags](../../guides/meta-tags/). |
 | `changefreq` | `'always' \| 'hourly' \| 'daily' \| 'weekly' \| 'monthly' \| 'yearly' \| 'never'` | No | – | Sitemap hint, see [Sitemap hints](../../guides/meta-tags/#sitemap-hints). |
 | `priority` | `number` (0–1) | No | – | Sitemap hint. |
 
@@ -68,7 +69,7 @@ for the type are met, is up to you.
 
 - `item['@type']` is required: a non-empty string or a non-empty list of non-empty strings,
   such as `['Book', 'Product']`. Other keys of `item` are not checked.
-- Unknown props next to `item`, `changefreq` and `priority` are rejected.
+- Unknown props next to `item`, `meta`, `changefreq` and `priority` are rejected.
 - Keys that only carry page-level hints are removed from the JSON-LD output: `changefreq`,
   `priority`, `robots`, `noindex`, `nofollow`, `alternates` and `readingTime`. The sitemap
   hints may be set as props or on `item`; if both are set they must agree, otherwise the build
