@@ -2,7 +2,7 @@
 import Schema from './Schema.astro';
 import { recipeZodSchema, type RecipeProps } from '../zod';
 import { parseProps } from '../utils/validate';
-import { buildReference, buildReferences } from '../utils/reference';
+import { applyReferences, buildReference, buildReferences } from '../utils/reference';
 
 type Props = RecipeProps;
 
@@ -10,6 +10,9 @@ const {
   id,
   isPartOf,
   hasPart,
+  about,
+  creator,
+  publisher,
   changefreq,
   meta,
   priority,
@@ -95,5 +98,6 @@ Object.assign(recipeSchema, {
   ...(isPartOf && { isPartOf: buildReferences(isPartOf, 'CreativeWork') }),
   ...(hasPart && { hasPart: hasPart.map((part) => buildReference(part, 'CreativeWork')) }),
 });
+applyReferences(recipeSchema, { about, creator, publisher }, { about: 'Thing', creator: 'Person', publisher: 'Organization' });
 ---
 <Schema item={recipeSchema} changefreq={changefreq} priority={priority} meta={meta} />

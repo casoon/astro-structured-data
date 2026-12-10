@@ -3,7 +3,7 @@ import type { SoftwareApplication } from 'schema-dts';
 import Schema from './Schema.astro';
 import { softwareAppZodSchema, type SoftwareAppProps } from '../zod';
 import { parseProps } from '../utils/validate';
-import { buildReference, buildReferences } from '../utils/reference';
+import { applyReferences, buildReference, buildReferences } from '../utils/reference';
 
 type Props = SoftwareAppProps;
 
@@ -11,6 +11,10 @@ const {
   id,
   isPartOf,
   hasPart,
+  about,
+  author,
+  creator,
+  publisher,
   changefreq,
   meta,
   priority,
@@ -52,5 +56,6 @@ Object.assign(appSchema, {
   ...(isPartOf && { isPartOf: buildReferences(isPartOf, 'CreativeWork') }),
   ...(hasPart && { hasPart: hasPart.map((part) => buildReference(part, 'CreativeWork')) }),
 });
+applyReferences(appSchema, { about, author, creator, publisher }, { about: 'Thing', author: 'Person', creator: 'Person', publisher: 'Organization' });
 ---
 <Schema item={appSchema} changefreq={changefreq} priority={priority} meta={meta} />

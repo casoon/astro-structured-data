@@ -5,7 +5,7 @@ import { getGlobalConfig } from 'virtual:astro-structured-data/config';
 import { webPageZodSchema, type WebPageProps } from '../zod';
 import { parseProps } from '../utils/validate';
 import { pageUrl } from '../utils/meta';
-import { buildReference, buildReferences } from '../utils/reference';
+import { applyReferences, buildReference, buildReferences } from '../utils/reference';
 
 type Props = WebPageProps;
 
@@ -34,6 +34,9 @@ const {
   alternates,
   isPartOf,
   hasPart,
+  mainEntity,
+  about,
+  creator,
 } = parseProps('WebPageSchema', webPageZodSchema, Astro.props, page);
 
 const globalConfig = getGlobalConfig();
@@ -96,5 +99,6 @@ if (publisherName) {
     ...(publisherLogo ? { logo: { '@type': 'ImageObject', url: publisherLogo } } : {}),
   };
 }
+applyReferences(webpageSchema, { mainEntity, about, creator }, { mainEntity: 'Thing', about: 'Thing', creator: 'Person' });
 ---
 <Schema item={webpageSchema} changefreq={changefreq} priority={priority} meta={meta} />

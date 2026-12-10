@@ -3,7 +3,7 @@ import type { ProfilePage } from 'schema-dts';
 import Schema from './Schema.astro';
 import { profilePageZodSchema, type ProfilePageProps } from '../zod';
 import { parseProps } from '../utils/validate';
-import { buildReference } from '../utils/reference';
+import { applyReferences, buildReference } from '../utils/reference';
 
 type Props = ProfilePageProps;
 
@@ -26,6 +26,8 @@ const {
   imageUrl,
   sameAs,
   publishingPrinciples,
+  isPartOf,
+  about,
 } = parseProps('ProfilePageSchema', profilePageZodSchema, Astro.props, Astro.url.pathname);
 
 const mainEntity: Record<string, any> = {
@@ -51,5 +53,6 @@ const profileSchema: Record<string, any> = {
   ...(publishingPrinciples && { publishingPrinciples }),
   mainEntity,
 };
+applyReferences(profileSchema, { isPartOf, about }, { isPartOf: 'WebSite', about: 'Thing' });
 ---
 <Schema item={profileSchema as ProfilePage} changefreq={changefreq} priority={priority} meta={meta} />

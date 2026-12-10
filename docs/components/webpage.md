@@ -133,6 +133,24 @@ lists parts of the page. `type` is free text and defaults to `WebSite` for `isPa
 
 With `name`, the reference also gives the page's `og:site_name` when `generateMeta` is on.
 
+## Page types and the main entity
+
+`schemaType` turns the page node into a variant such as `AboutPage` or `ContactPage`;
+`mainEntity` points to the node the page is about, by `id`:
+
+```astro
+<WebPageSchema
+  title="Contact"
+  schemaType="ContactPage"
+  mainEntity={{ type: 'Organization', id: 'https://example.com/#organization' }}
+/>
+```
+
+```json
+"@type": "ContactPage",
+"mainEntity": { "@type": "Organization", "@id": "https://example.com/#organization" }
+```
+
 ## Language versions (hreflang)
 
 `alternates` lists the language versions of the page. It is not part of the JSON-LD; it only
@@ -211,6 +229,9 @@ hints](../../guides/meta-tags/#robots-and-alternates).
 | `alternates` | `{ href: string; hreflang: string }[]` | No | – | Language versions for `<link rel="alternate" hreflang>`. Not part of the JSON-LD. |
 | `isPartOf` | `{ type?, id?, name?, headline?, url? }` or an array | No | – | Reference by `id` or `url`; `type` is free text, default `'WebSite'` |
 | `hasPart` | `{ type?, id?, name?, headline?, url?, position? }[]` | No | – | Reference by `id` or `url`; `type` is free text, default `'WebPage'` |
+| `mainEntity` | `{ type?, id?, name?, headline?, url? }` or an array | No | – | Primary entity the page is about, e.g. a `Person` or `Service` node (`type` falls back to `Thing`); needs `id` or `url` |
+| `about` | `{ type?, id?, name?, headline?, url? }` or an array | No | – | Topic of the page (`type` falls back to `Thing`); needs `id` or `url` |
+| `creator` | `{ type?, id?, name?, headline?, url? }` or an array | No | – | Creator of the page (`type` falls back to `Person`); needs `id` or `url` |
 | `meta` | `boolean` | No | `true` | `false` keeps this schema out of `generateMeta`: it never drives title, description or image. The JSON-LD is unchanged. See [Meta tags](../../guides/meta-tags/). |
 | `changefreq` | `'always' \| 'hourly' \| 'daily' \| 'weekly' \| 'monthly' \| 'yearly' \| 'never'` | No | – | Sitemap hint, see [Sitemap hints](../../guides/meta-tags/#sitemap-hints). |
 | `priority` | `number` (0–1) | No | – | Sitemap hint. |

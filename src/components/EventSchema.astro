@@ -5,7 +5,7 @@ import Schema from './Schema.astro';
 import { getGlobalConfig } from 'virtual:astro-structured-data/config';
 import { eventZodSchema, type EventProps } from '../zod';
 import { parseProps } from '../utils/validate';
-import { buildReference, buildPostalAddress } from '../utils/reference';
+import { applyReferences, buildReference, buildPostalAddress } from '../utils/reference';
 import { pageUrl } from '../utils/meta';
 
 type Props = EventProps;
@@ -15,6 +15,7 @@ const {
   id,
   superEvent,
   subEvent,
+  about,
   changefreq,
   meta,
   priority,
@@ -104,5 +105,6 @@ Object.assign(eventSchema, {
   ...(superEvent && { superEvent: buildReference(superEvent, 'Event') }),
   ...(subEvent && { subEvent: subEvent.map((part) => buildReference(part, 'Event')) }),
 });
+applyReferences(eventSchema, { about }, { about: 'Thing' });
 ---
 <Schema item={eventSchema} changefreq={changefreq} priority={priority} meta={meta} />

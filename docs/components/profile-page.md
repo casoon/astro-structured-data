@@ -70,6 +70,9 @@ profile links:
 output on the ProfilePage; all other props describe the person and end up on `mainEntity`.
 URLs are output as given.
 
+`ProfilePageSchema` describes the person inside the page. A person that other nodes refer to
+as author or founder is better output once with [`PersonSchema`](../person/) and its fixed `id`.
+
 ## Props
 
 | Prop | Type | Required | Default/fallback | Description |
@@ -89,6 +92,8 @@ URLs are output as given.
 | `dateCreated` | `string \| Date` (ISO 8601) | No | – | Creation date of the profile page. |
 | `dateModified` | `string \| Date` (ISO 8601) | No | – | Last modification of the profile page. |
 | `publishingPrinciples` | `string` (absolute URL or `/path`) | No | – | Page with the person's editorial or publishing guidelines. |
+| `isPartOf` | `{ type?, id?, name?, headline?, url? }` or an array | No | – | Website the profile page belongs to (`type` falls back to `WebSite`); needs `id` or `url` |
+| `about` | `{ type?, id?, name?, headline?, url? }` or an array | No | – | Topic of the page, in addition to the person in `mainEntity` (`type` falls back to `Thing`); needs `id` or `url` |
 | `meta` | `boolean` | No | `true` | `false` keeps this schema out of `generateMeta`: it never drives title, description or image. The JSON-LD is unchanged. See [Meta tags](../../guides/meta-tags/). |
 | `changefreq` | `'always' \| 'hourly' \| 'daily' \| 'weekly' \| 'monthly' \| 'yearly' \| 'never'` | No | – | Sitemap hint, see [Sitemap hints](../../guides/meta-tags/#sitemap-hints). |
 | `priority` | `number` (0–1) | No | – | Sitemap hint. |

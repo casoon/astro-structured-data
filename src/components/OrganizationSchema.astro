@@ -5,7 +5,7 @@ import Schema from './Schema.astro';
 import { getGlobalConfig } from 'virtual:astro-structured-data/config';
 import { organizationZodSchema, type OrganizationProps } from '../zod';
 import { fail, parseProps } from '../utils/validate';
-import { buildReference, buildReferences, buildPostalAddress, buildServedAreas } from '../utils/reference';
+import { applyReferences, buildReference, buildReferences, buildContactPoints, buildLogo, buildPostalAddress, buildServedAreas } from '../utils/reference';
 
 type Props = OrganizationProps;
 
@@ -31,6 +31,7 @@ const {
   telephone,
   email,
   address,
+  founder,
   parentOrganization,
   subOrganization,
 } = parseProps('OrganizationSchema', organizationZodSchema, Astro.props, page);
@@ -52,12 +53,7 @@ const orgSchema = {
   ...(description && { description }),
   ...(resolvedId && { '@id': resolvedId }),
   url: url ?? globalConfig.siteUrl,
-  ...(resolvedLogo && {
-    logo: {
-      '@type': 'ImageObject',
-      url: resolvedLogo,
-    },
-  }),
+  ...(resolvedLogo && { logo: buildLogo(resolvedLogo) }),
   ...(foundingDate && { foundingDate }),
   ...(vatID && { vatID }),
   ...(taxID && { taxID }),
@@ -69,19 +65,12 @@ const orgSchema = {
     address: buildPostalAddress(address)
   })
 } satisfies Organization;
-const buildContactPoint = (cp: any) => ({
-  '@type': 'ContactPoint',
-  contactType: cp.contactType,
-  ...(cp.telephone && { telephone: cp.telephone }),
-  ...(cp.email && { email: cp.email }),
-  ...(cp.availableLanguage && { availableLanguage: cp.availableLanguage }),
-  ...(cp.areaServed && { areaServed: cp.areaServed }),
-});
 Object.assign(orgSchema, {
   ...(areaServed && { areaServed: buildServedAreas(areaServed) }),
-  ...(contactPoint && { contactPoint: Array.isArray(contactPoint) ? contactPoint.map(buildContactPoint) : buildContactPoint(contactPoint) }),
+  ...(contactPoint && { contactPoint: buildContactPoints(contactPoint) }),
   ...(parentOrganization && { parentOrganization: buildReference(parentOrganization, 'Organization') }),
   ...(subOrganization && { subOrganization: buildReferences(subOrganization, 'Organization') }),
 });
+applyReferences(orgSchema, { founder }, { founder: 'Person' });
 ---
 <Schema item={orgSchema} changefreq={changefreq} priority={priority} meta={meta} />
