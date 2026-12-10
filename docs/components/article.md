@@ -316,6 +316,30 @@ for example a project described on its own page. Both take the same references a
 }
 ```
 
+## Linking author and publisher
+
+When the author and the publisher are nodes of their own, for example a
+[`PersonSchema`](../person/) and an [`OrganizationSchema`](../organization/) with a fixed `id`,
+the article points to them by `id` instead of repeating their data:
+
+```astro
+<ArticleSchema
+  title="Astro SEO"
+  description="…"
+  datePublished="2026-03-02"
+  author={{ id: 'https://example.com/ada/#person' }}
+  publisher={{ id: 'https://example.com/#organization' }}
+/>
+```
+
+```json
+"author": { "@type": "Person", "@id": "https://example.com/ada/#person" },
+"publisher": { "@type": "Organization", "@id": "https://example.com/#organization" }
+```
+
+`authorName`, `authors` and `author` are alternatives. `authorName` with `authorId` keeps
+working as before.
+
 ## Props
 
 | Prop | Type | Required | Default / fallback | Description |
@@ -325,8 +349,8 @@ for example a project described on its own page. Both take the same references a
 | `description` | `string` | Yes | – | Short summary |
 | `datePublished` | `string \| Date` | Yes | – | Publication date, ISO 8601 date or date-time |
 | `dateModified` | `string \| Date` | No (recommended) | `datePublished` | Last modification; not before `datePublished` |
-| `authorName` | `string \| string[]` | Yes, unless `authors` | – | One author name or several; not together with `authors` |
-| `authors` | `{ name, type?, url?, id?, jobTitle?, sameAs? }[]` | Yes, unless `authorName` | – | Structured authors, each with its own `type` (default `'Person'`), `url` (URL or `/path`), `@id`, `jobTitle` and `sameAs` (absolute URLs); not together with `authorName` |
+| `authorName` | `string \| string[]` | Yes, unless `authors` or `author` | – | One author name or several; not together with `authors` or `author` |
+| `authors` | `{ name, type?, url?, id?, jobTitle?, sameAs? }[]` | Yes, unless `authorName` or `author` | – | Structured authors, each with its own `type` (default `'Person'`), `url` (URL or `/path`), `@id`, `jobTitle` and `sameAs` (absolute URLs); not together with `authorName` |
 | `authorType` | `'Person' \| 'Organization'` | No | `'Person'` | `@type` of every author |
 | `authorUrl` | `string` (URL or `/path`) | No | – | Author profile URL; single author only |
 | `authorId` | `string` | No | – | Output as the author's `@id`, to link to a `Person` described elsewhere; single author only |
@@ -353,6 +377,9 @@ for example a project described on its own page. Both take the same references a
 | `hasPart` | `{ type?, id?, name?, headline?, url?, position? }[]` | No | – | Parts of a series (at least one entry, each with `id` or `url`) |
 | `about` | `{ type?, id?, name?, headline?, url? }` or an array | No | – | Topic of the article, e.g. a project or product (`type` falls back to `Thing`); needs `id` or `url` |
 | `mentions` | `{ type?, id?, name?, headline?, url? }` or an array | No | – | Things the article refers to (`type` falls back to `Thing`); needs `id` or `url` |
+| `author` | `{ type?, id?, name?, headline?, url? }` or an array | No | – | Author described elsewhere, e.g. by a `PersonSchema`; replaces `authorName` / `authors` (`type` falls back to `Person`); needs `id` or `url` |
+| `publisher` | `{ type?, id?, name?, headline?, url? }` | No | – | Publisher described elsewhere; replaces `publisherName`, `publisherLogo`, `publisherId` and the default publisher (`type` falls back to `Organization`); needs `id` or `url` |
+| `creator` | `{ type?, id?, name?, headline?, url? }` or an array | No | – | Creator of the article (`type` falls back to `Person`); needs `id` or `url` |
 | `meta` | `boolean` | No | `true` | `false` keeps this schema out of `generateMeta`: it never drives title, description or image. The JSON-LD is unchanged. See [Meta tags](../../guides/meta-tags/). |
 | `changefreq`, `priority` | sitemap hints | No | – | See [Meta tags and sitemap hints](../../guides/meta-tags/) |
 
@@ -370,7 +397,10 @@ Violations fail the build (see [Validation](../../guides/validation/)):
 - `isPartOfHeadline` and `isPartOfUrl` are set together or not at all. `isPartOf` replaces them
   and is not allowed together with `isPartOfUrl`. `seriesPosition` needs `isPartOf` or
   `isPartOfUrl`.
-- `isPartOf`, `about`, `mentions` and every `hasPart` entry need `id` or `url`.
+- `isPartOf`, `about`, `mentions`, `author`, `publisher`, `creator` and every `hasPart` entry
+  need `id` or `url`.
+- One of `authorName`, `authors` or `author` is required, and only one of them may be set. `publisher` replaces
+  `publisherName`, `publisherLogo` and `publisherId`; it is not allowed together with them.
 - `authorUrl` and `authorId` are not supported when `authorName` is an array.
 - A publisher logo needs a publisher name: `publisherLogo` (or `defaultArticlePublisher.logo`)
   without `publisherName` or `defaultArticlePublisher.name` fails the build. The same applies to

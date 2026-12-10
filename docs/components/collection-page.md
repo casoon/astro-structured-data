@@ -121,6 +121,9 @@ On `/shop/lamps/`, for three products of which the last has no image and no pric
 | `products` | `Product[]` | Yes | – | Listed products, at least one |
 | `isPartOf` | `{ type?, id?, name?, headline?, url? }` or an array | No | – | Reference by `id` or `url`; `type` is free text, default `'CreativeWork'` |
 | `hasPart` | `{ type?, id?, name?, headline?, url?, position? }[]` | No | – | Reference by `id` or `url`; `type` is free text, default `'CreativeWork'` |
+| `about` | `{ type?, id?, name?, headline?, url? }` or an array | No | – | Topic of the page (`type` falls back to `Thing`); needs `id` or `url` |
+| `creator` | `{ type?, id?, name?, headline?, url? }` or an array | No | – | Creator of the page (`type` falls back to `Person`); needs `id` or `url` |
+| `publisher` | `{ type?, id?, name?, headline?, url? }` | No | – | Publisher described elsewhere (`type` falls back to `Organization`); needs `id` or `url` |
 | `meta` | `boolean` | No | `true` | `false` keeps this schema out of `generateMeta`: it never drives title, description or image. The JSON-LD is unchanged. See [Meta tags](../../guides/meta-tags/). |
 | `changefreq`, `priority` | sitemap hints | No | – | See [Meta tags and sitemap hints](../../guides/meta-tags/) |
 

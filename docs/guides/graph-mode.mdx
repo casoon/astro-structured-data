@@ -46,12 +46,21 @@ Nodes in the graph refer to each other by `@id`. Give the entities others point 
 (`WebSiteSchema`, `OrganizationSchema`, `LocalBusinessSchema`, ...) and the main entity of a
 page one too (`ArticleSchema`, `ProductSchema`, `EventSchema`, `RecipeSchema`, `VideoSchema`,
 `SoftwareAppSchema`, `JobPostingSchema`, `CollectionPageSchema`, `FAQSchema`,
-`BreadcrumbSchema`). The relations take a reference with `id` or `url` and a free `type`:
+`BreadcrumbSchema`, `ServiceSchema`, `PersonSchema`). The relations take a reference with `id` or `url` and a free `type`:
 
 | Component | Props |
 | --- | --- |
 | `ArticleSchema`, `RecipeSchema`, `VideoSchema`, `SoftwareAppSchema`, `CollectionPageSchema`, `WebPageSchema` | `isPartOf`, `hasPart` |
-| `ArticleSchema` | `about`, `mentions` |
+| `ProfilePageSchema` | `isPartOf` |
+| `ArticleSchema`, `RecipeSchema`, `VideoSchema`, `SoftwareAppSchema`, `CollectionPageSchema`, `WebPageSchema`, `ProfilePageSchema`, `EventSchema` | `about` |
+| `ArticleSchema` | `mentions` |
+| `ArticleSchema`, `VideoSchema`, `SoftwareAppSchema` | `author` |
+| `ArticleSchema`, `RecipeSchema`, `VideoSchema`, `SoftwareAppSchema`, `CollectionPageSchema`, `WebPageSchema` | `creator` |
+| `ArticleSchema`, `RecipeSchema`, `SoftwareAppSchema`, `CollectionPageSchema` | `publisher` |
+| `WebPageSchema` | `mainEntity` |
+| `ServiceSchema` | `provider`, `mainEntityOfPage` |
+| `PersonSchema` | `worksFor` |
+| `OrganizationSchema`, `LocalBusinessSchema` | `founder` |
 | `ProductSchema` | `isVariantOf`, `hasVariant`, `isRelatedTo`, `isSimilarTo`, `isAccessoryOrSparePartFor`, `isConsumableFor` |
 | `OrganizationSchema`, `LocalBusinessSchema` | `parentOrganization`, `subOrganization` |
 | `EventSchema` | `superEvent`, `subEvent` |

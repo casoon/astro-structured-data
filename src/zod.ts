@@ -287,6 +287,24 @@ const partReferences = z.array(
   z.strictObject({ ...referenceShape, position: positiveInt.optional() }).refine(hasIdOrUrl, idOrUrlMessage)
 ).min(1).optional();
 
+const contactPointSchema = z.strictObject({
+  contactType: text,
+  telephone: text.optional(),
+  email: z.email().optional(),
+  availableLanguage: oneOrMore(text).optional(),
+  areaServed: oneOrMore(text).optional(),
+});
+// Identity data of an organization, shared by OrganizationSchema and LocalBusinessSchema.
+const organizationIdentityShape = {
+  alternateName: oneOrMore(text).optional(),
+  legalName: text.optional(),
+  logoUrl: link.optional(),
+  vatID: text.optional(),
+  taxID: text.optional(),
+  knowsAbout: oneOrMore(text).optional(),
+  contactPoint: oneOrMore(contactPointSchema).optional(),
+};
+
 // 1. Article
 const structuredAuthor = z.strictObject({
   name: text,
@@ -331,11 +349,16 @@ export const articleZodSchema = z.object({
   hasPart: partReferences,
   about: references,
   mentions: references,
+  // Links to nodes defined elsewhere (e.g. a PersonSchema or OrganizationSchema with a fixed id).
+  author: references,
+  publisher: producesRecommended(reference.optional(), 'publisher'),
+  creator: references,
 }).superRefine((data, ctx) => {
-  if (data.authorName === undefined && data.authors === undefined) {
-    ctx.addIssue({ code: 'custom', path: ['authorName'], message: 'Either "authorName" or "authors" is required' });
+  if (data.authorName === undefined && data.authors === undefined && data.author === undefined) {
+    ctx.addIssue({ code: 'custom', path: ['authorName'], message: 'One of "authorName", "authors" or "author" is required' });
   }
-  atMostOne(data, ctx, ['authorName', 'authors']);
+  atMostOne(data, ctx, ['authorName', 'authors', 'author']);
+  for (const field of ['publisherName', 'publisherLogo', 'publisherId']) atMostOne(data, ctx, ['publisher', field]);
   requireWith(data, ctx, 'imageUrl', IMAGE_DETAIL_FIELDS);
   requireTogether(data, ctx, ['isPartOfHeadline', 'isPartOfUrl']);
   atMostOne(data, ctx, ['isPartOf', 'isPartOfUrl']);
@@ -432,6 +455,7 @@ const openingHoursSpecificationEntry = z.strictObject({
 export const localBusinessZodSchema = z.object({
   type: z.enum(LOCAL_BUSINESS_TYPES).optional(),
   name: text.optional(),
+  ...organizationIdentityShape,
   id: text.optional(),
   url: recommended(httpUrl.optional(), 'url'),
   description: text.optional(),
@@ -498,6 +522,7 @@ export const eventZodSchema = z.object({
   }).optional(),
   superEvent: reference.optional(),
   subEvent: partReferences,
+  about: references,
 }).superRefine((data, ctx) => {
   // Offline events need a Place, Online events a VirtualLocation, Mixed events both.
   const mode = data.attendanceMode ?? 'Offline';
@@ -523,32 +548,19 @@ export const eventZodSchema = z.object({
 });
 
 // 6. Organization (name falls back to `defaultArticlePublisher.name`)
-const contactPointSchema = z.strictObject({
-  contactType: text,
-  telephone: text.optional(),
-  email: z.email().optional(),
-  availableLanguage: oneOrMore(text).optional(),
-  areaServed: oneOrMore(text).optional(),
-});
-
 export const organizationZodSchema = z.object({
   name: text.optional(),
-  alternateName: oneOrMore(text).optional(),
-  legalName: text.optional(),
+  ...organizationIdentityShape,
   description: text.optional(),
   id: text.optional(),
   url: httpUrl.optional(),
-  logoUrl: link.optional(),
   foundingDate: dateOrStringSchema.optional(),
-  vatID: text.optional(),
-  taxID: text.optional(),
-  knowsAbout: oneOrMore(text).optional(),
   areaServed: oneOrMore(servedArea).optional(),
-  contactPoint: oneOrMore(contactPointSchema).optional(),
   sameAs: recommended(z.array(httpUrl).min(1).optional(), 'sameAs'),
   telephone: recommended(text.optional(), 'telephone'),
   email: recommended(z.email().optional(), 'email'),
   address: recommended(postalAddress.optional(), 'address'),
+  founder: references,
   parentOrganization: reference.optional(),
   subOrganization: references,
 });
@@ -591,6 +603,9 @@ export const webPageZodSchema = z.object({
   })).min(1).optional(),
   isPartOf: references,
   hasPart: partReferences,
+  mainEntity: references,
+  about: references,
+  creator: references,
 }).superRefine((data, ctx) => {
   requireWith(data, ctx, 'image', IMAGE_DETAIL_FIELDS);
   notBefore(data, ctx, 'datePublished', 'dateModified');
@@ -626,6 +641,8 @@ export const profilePageZodSchema = z.object({
   imageUrl: recommended(link.optional(), 'mainEntity.image'),
   sameAs: recommended(z.array(httpUrl).min(1).optional(), 'mainEntity.sameAs'),
   publishingPrinciples: link.optional(),
+  isPartOf: references,
+  about: references,
 });
 
 // 10. JobPosting (hiring organization falls back to `defaultArticlePublisher`)
@@ -685,6 +702,10 @@ export const softwareAppZodSchema = z.object({
   reviewCount: recommended(positiveInt.optional(), 'aggregateRating'),
   isPartOf: references,
   hasPart: partReferences,
+  about: references,
+  author: references,
+  creator: references,
+  publisher: reference.optional(),
 }).superRefine((data, ctx) => {
   requireTogether(data, ctx, ['price', 'priceCurrency']);
   requireTogether(data, ctx, ['ratingValue', 'reviewCount']);
@@ -705,6 +726,9 @@ export const collectionPageZodSchema = z.object({
     .min(1, 'At least one product is required'),
   isPartOf: references,
   hasPart: partReferences,
+  about: references,
+  creator: references,
+  publisher: reference.optional(),
 });
 
 // 13. Breadcrumb
@@ -764,6 +788,9 @@ export const recipeZodSchema = z.object({
   datePublished: dateOrStringSchema.optional(),
   isPartOf: references,
   hasPart: partReferences,
+  about: references,
+  creator: references,
+  publisher: reference.optional(),
 }).superRefine((data, ctx) => {
   requireTogether(data, ctx, ['ratingValue', 'reviewCount']);
   if (Array.isArray(data.authorName) && data.authorId !== undefined) {
@@ -793,11 +820,80 @@ export const videoZodSchema = z.object({
   }).optional(), 'publisher'),
   isPartOf: references,
   hasPart: partReferences,
+  about: references,
+  author: references,
+  creator: references,
 }).superRefine((data, ctx) => {
   if (!data.contentUrl && !data.embedUrl) {
     ctx.addIssue({ code: 'custom', path: ['contentUrl'], message: 'Either contentUrl or embedUrl is required for Google video indexing' });
   }
   notBefore(data, ctx, 'uploadDate', 'expires');
+});
+
+// 17. Service
+const servicePriceSpecification = withType(z.looseObject({
+  '@type': z.enum(['PriceSpecification', 'UnitPriceSpecification']).optional(),
+  price: priceValue.optional(),
+  minPrice: priceValue.optional(),
+  maxPrice: priceValue.optional(),
+  priceCurrency: currency,
+  valueAddedTaxIncluded: z.boolean().optional(),
+}).superRefine((spec, ctx) => {
+  if (spec.price === undefined && spec.minPrice === undefined) {
+    ctx.addIssue({ code: 'custom', path: ['price'], message: 'Requires "price" or "minPrice"' });
+  }
+  atMostOne(spec, ctx, ['price', 'minPrice']);
+  if (spec.maxPrice !== undefined && spec.price !== undefined) {
+    ctx.addIssue({ code: 'custom', path: ['maxPrice'], message: 'Only allowed together with "minPrice"' });
+  }
+  if (spec.minPrice !== undefined && spec.maxPrice !== undefined && Number(spec.minPrice) > Number(spec.maxPrice)) {
+    ctx.addIssue({ code: 'custom', path: ['minPrice'], message: 'minPrice must not exceed maxPrice' });
+  }
+}), 'PriceSpecification');
+
+// A service offer may state a price range via `priceSpecification` and needs no price at all.
+const serviceOffer = withType(z.looseObject({
+  '@type': typeTag('Offer'),
+  price: priceValue.optional(),
+  priceCurrency: currency.optional(),
+  priceSpecification: oneOrMore(servicePriceSpecification).optional(),
+  ...offerCommon,
+}).superRefine((offer, ctx) => requireTogether(offer, ctx, ['price', 'priceCurrency'])), 'Offer');
+
+export const serviceZodSchema = z.object({
+  id: text.optional(),
+  name: text,
+  description: text.optional(),
+  url: httpUrl.optional(),
+  serviceType: text.optional(),
+  provider: reference.optional(),
+  areaServed: oneOrMore(servedArea).optional(),
+  audience: oneOrMore(z.strictObject({ audienceType: text })).optional(),
+  offers: oneOrMore(serviceOffer).optional(),
+  mainEntityOfPage: reference.optional(),
+});
+
+// 18. Person (an address may be as coarse as locality and country)
+const personAddress = z.strictObject({
+  streetAddress: text.optional(),
+  addressLocality: text,
+  addressRegion: text.optional(),
+  postalCode: text.optional(),
+  addressCountry: text,
+});
+
+export const personZodSchema = z.object({
+  id: text.optional(),
+  name: text,
+  url: link.optional(),
+  jobTitle: text.optional(),
+  email: z.email().optional(),
+  description: text.optional(),
+  worksFor: reference.optional(),
+  knowsAbout: oneOrMore(text).optional(),
+  address: personAddress.optional(),
+  sameAs: z.array(httpUrl).min(1).optional(),
+  imageUrl: link.optional(),
 });
 
 // Component prop types (the components use these, so props and validation cannot drift apart).
@@ -817,6 +913,8 @@ export type BreadcrumbProps = z.input<typeof breadcrumbZodSchema> & SitemapProps
 export type AutoBreadcrumbProps = z.input<typeof autoBreadcrumbZodSchema> & SitemapProps;
 export type RecipeProps = z.input<typeof recipeZodSchema> & SitemapProps;
 export type VideoProps = z.input<typeof videoZodSchema> & SitemapProps;
+export type ServiceProps = z.input<typeof serviceZodSchema> & SitemapProps;
+export type PersonProps = z.input<typeof personZodSchema> & SitemapProps;
 
 // ---------------------------------------------------------------------------
 // Integration options
@@ -881,6 +979,8 @@ const schemaMap = {
   BreadcrumbList: breadcrumbZodSchema,
   Recipe: recipeZodSchema,
   VideoObject: videoZodSchema,
+  Service: serviceZodSchema,
+  Person: personZodSchema,
 } as const;
 
 export type SchemaType = keyof typeof schemaMap;

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { articleZodSchema, structuredDataOptionsSchema } from '../zod.js';
 import { fail } from '../utils/validate.js';
-import { buildReference, buildReferences } from '../utils/reference.js';
+import { applyReferences, buildReference, buildReferences } from '../utils/reference.js';
 
 type Options = z.output<typeof structuredDataOptionsSchema>;
 
@@ -52,6 +52,9 @@ export function buildArticle(props: ArticleData, { url, page, config }: ArticleC
     hasPart,
     about,
     mentions,
+    author,
+    publisher,
+    creator,
   } = props;
 
   const resolvedPublisherName = publisherName ?? config.defaultArticlePublisher?.name;
@@ -72,7 +75,9 @@ export function buildArticle(props: ArticleData, { url, page, config }: ArticleC
     ...(authorUrl ? { url: authorUrl } : {}),
   });
 
-  const resolvedAuthor = authors
+  const resolvedAuthor = author
+    ? buildReferences(author, 'Person')
+    : authors
     ? authors.map((a) => ({
         '@type': a.type ?? 'Person',
         name: a.name,
@@ -107,7 +112,9 @@ export function buildArticle(props: ArticleData, { url, page, config }: ArticleC
     };
   }
 
-  if (resolvedPublisherName) {
+  if (publisher) {
+    articleSchema.publisher = buildReference(publisher, 'Organization');
+  } else if (resolvedPublisherName) {
     articleSchema.publisher = {
       '@type': 'Organization',
       name: resolvedPublisherName,
@@ -153,6 +160,7 @@ export function buildArticle(props: ArticleData, { url, page, config }: ArticleC
   if (hasPart) articleSchema.hasPart = hasPart.map((part) => buildReference(part, schemaType));
   if (about) articleSchema.about = buildReferences(about, 'Thing');
   if (mentions) articleSchema.mentions = buildReferences(mentions, 'Thing');
+  applyReferences(articleSchema, { creator }, { creator: 'Person' });
 
   return articleSchema;
 }

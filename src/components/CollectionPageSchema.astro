@@ -5,13 +5,13 @@ import Schema from './Schema.astro';
 import { getGlobalConfig } from 'virtual:astro-structured-data/config';
 import { collectionPageZodSchema, type CollectionPageProps } from '../zod';
 import { parseProps } from '../utils/validate';
-import { buildReference, buildReferences } from '../utils/reference';
+import { applyReferences, buildReference, buildReferences } from '../utils/reference';
 import { pageUrl } from '../utils/meta';
 
 type Props = CollectionPageProps;
 
 const page = Astro.url.pathname;
-const { id, isPartOf, hasPart, changefreq, meta, priority, name, description, products } = parseProps('CollectionPageSchema', collectionPageZodSchema, Astro.props, page);
+const { id, isPartOf, hasPart, about, creator, publisher, changefreq, meta, priority, name, description, products } = parseProps('CollectionPageSchema', collectionPageZodSchema, Astro.props, page);
 
 const collectionSchema: CollectionPage = {
   '@type': 'CollectionPage',
@@ -46,5 +46,6 @@ Object.assign(collectionSchema, {
   ...(isPartOf && { isPartOf: buildReferences(isPartOf, 'CreativeWork') }),
   ...(hasPart && { hasPart: hasPart.map((part) => buildReference(part, 'CreativeWork')) }),
 });
+applyReferences(collectionSchema, { about, creator, publisher }, { about: 'Thing', creator: 'Person', publisher: 'Organization' });
 ---
 <Schema item={collectionSchema} changefreq={changefreq} priority={priority} meta={meta} />

@@ -1,0 +1,41 @@
+---
+import Schema from './Schema.astro';
+import { personZodSchema, type PersonProps } from '../zod';
+import { parseProps } from '../utils/validate';
+import { buildReference, buildPostalAddress } from '../utils/reference';
+
+type Props = PersonProps;
+
+const {
+  changefreq,
+  meta,
+  priority,
+  id,
+  name,
+  url,
+  jobTitle,
+  email,
+  description,
+  worksFor,
+  knowsAbout,
+  address,
+  sameAs,
+  imageUrl,
+} = parseProps('PersonSchema', personZodSchema, Astro.props, Astro.url.pathname);
+
+const personSchema: Record<string, any> = {
+  '@type': 'Person',
+  ...(id && { '@id': id }),
+  name,
+  ...(url && { url }),
+  ...(jobTitle && { jobTitle }),
+  ...(email && { email }),
+  ...(description && { description }),
+  ...(imageUrl && { image: imageUrl }),
+  ...(worksFor && { worksFor: buildReference(worksFor, 'Organization') }),
+  ...(knowsAbout && { knowsAbout }),
+  ...(address && { address: buildPostalAddress(address) }),
+  ...(sameAs && { sameAs }),
+};
+---
+<Schema item={personSchema} changefreq={changefreq} priority={priority} meta={meta} />

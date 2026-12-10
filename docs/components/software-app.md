@@ -78,6 +78,10 @@ import { SoftwareAppSchema } from '@casoon/astro-structured-data/components';
 | `reviewCount` | `number` (positive integer) | No (recommended) | – | Number of ratings. Requires `ratingValue`. |
 | `isPartOf` | `{ type?, id?, name?, headline?, url? }` or an array | No | – | Reference by `id` or `url`; `type` is free text, default `'CreativeWork'` |
 | `hasPart` | `{ type?, id?, name?, headline?, url?, position? }[]` | No | – | Reference by `id` or `url`; `type` is free text, default `'CreativeWork'` |
+| `about` | `{ type?, id?, name?, headline?, url? }` or an array | No | – | Topic of the application (`type` falls back to `Thing`); needs `id` or `url` |
+| `author` | `{ type?, id?, name?, headline?, url? }` or an array | No | – | Author described elsewhere (`type` falls back to `Person`); needs `id` or `url` |
+| `creator` | `{ type?, id?, name?, headline?, url? }` or an array | No | – | Creator of the application (`type` falls back to `Person`); needs `id` or `url` |
+| `publisher` | `{ type?, id?, name?, headline?, url? }` | No | – | Publisher described elsewhere (`type` falls back to `Organization`); needs `id` or `url` |
 | `meta` | `boolean` | No | `true` | `false` keeps this schema out of `generateMeta`: it never drives title, description or image. The JSON-LD is unchanged. See [Meta tags](../../guides/meta-tags/). |
 | `changefreq` | `'always' \| 'hourly' \| 'daily' \| 'weekly' \| 'monthly' \| 'yearly' \| 'never'` | No | – | Sitemap hint, see [Sitemap hints](../../guides/meta-tags/#sitemap-hints). |
 | `priority` | `number` (0–1) | No | – | Sitemap hint. |

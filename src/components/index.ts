@@ -16,3 +16,5 @@ export { default as JobPostingSchema } from './JobPostingSchema.astro';
 export { default as SoftwareAppSchema } from './SoftwareAppSchema.astro';
 export { default as RecipeSchema } from './RecipeSchema.astro';
 export { default as VideoSchema } from './VideoSchema.astro';
+export { default as ServiceSchema } from './ServiceSchema.astro';
+export { default as PersonSchema } from './PersonSchema.astro';

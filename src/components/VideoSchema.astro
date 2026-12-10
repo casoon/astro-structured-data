@@ -2,7 +2,7 @@
 import Schema from './Schema.astro';
 import { videoZodSchema, type VideoProps } from '../zod';
 import { parseProps } from '../utils/validate';
-import { buildReference, buildReferences } from '../utils/reference';
+import { applyReferences, buildReference, buildReferences } from '../utils/reference';
 
 type Props = VideoProps;
 
@@ -10,6 +10,9 @@ const {
   id,
   isPartOf,
   hasPart,
+  about,
+  author,
+  creator,
   changefreq,
   meta,
   priority,
@@ -62,5 +65,6 @@ Object.assign(videoSchema, {
   ...(isPartOf && { isPartOf: buildReferences(isPartOf, 'CreativeWork') }),
   ...(hasPart && { hasPart: hasPart.map((part) => buildReference(part, 'CreativeWork')) }),
 });
+applyReferences(videoSchema, { about, author, creator }, { about: 'Thing', author: 'Person', creator: 'Person' });
 ---
 <Schema item={videoSchema} changefreq={changefreq} priority={priority} meta={meta} />

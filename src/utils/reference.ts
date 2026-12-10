@@ -26,23 +26,62 @@ export function buildReferences(value: Reference | Reference[], defaultType: str
     : buildReference(value, defaultType);
 }
 
+/** Sets each of the given reference props that is present on `target`, typed with the default `@type` of its key. */
+export function applyReferences(
+  target: Record<string, any>,
+  props: Record<string, any>,
+  defaultTypes: Record<string, string>
+) {
+  for (const [key, defaultType] of Object.entries(defaultTypes)) {
+    if (props[key]) target[key] = buildReferences(props[key], defaultType);
+  }
+}
+
 export type PostalAddressInput = {
-  streetAddress: string;
+  streetAddress?: string;
   addressLocality: string;
   addressRegion?: string;
-  postalCode: string;
+  postalCode?: string;
   addressCountry: string;
 };
 
 export function buildPostalAddress(address: PostalAddressInput) {
   return {
     '@type': 'PostalAddress' as const,
-    streetAddress: address.streetAddress,
+    ...(address.streetAddress && { streetAddress: address.streetAddress }),
     addressLocality: address.addressLocality,
     ...(address.addressRegion && { addressRegion: address.addressRegion }),
-    postalCode: address.postalCode,
+    ...(address.postalCode && { postalCode: address.postalCode }),
     addressCountry: address.addressCountry,
   };
+}
+
+export type ContactPointInput = {
+  contactType: string;
+  telephone?: string;
+  email?: string;
+  availableLanguage?: string | string[];
+  areaServed?: string | string[];
+};
+
+export function buildContactPoint(cp: ContactPointInput) {
+  return {
+    '@type': 'ContactPoint' as const,
+    contactType: cp.contactType,
+    ...(cp.telephone && { telephone: cp.telephone }),
+    ...(cp.email && { email: cp.email }),
+    ...(cp.availableLanguage && { availableLanguage: cp.availableLanguage }),
+    ...(cp.areaServed && { areaServed: cp.areaServed }),
+  };
+}
+
+/** One contact point stays an object, several become an array. */
+export function buildContactPoints(value: ContactPointInput | ContactPointInput[]) {
+  return Array.isArray(value) ? value.map(buildContactPoint) : buildContactPoint(value);
+}
+
+export function buildLogo(url: string) {
+  return { '@type': 'ImageObject' as const, url };
 }
 
 /** An area served: plain text, or a place (`Place` by default) with an optional `@id` and `url`. */
