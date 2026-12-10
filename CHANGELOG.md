@@ -6,6 +6,8 @@ reconstructed from the commit history.
 
 ## [Unreleased]
 
+## [2.11.0] - 2026-12-10
+
 ### Added
 
 - **Build check, Dev Toolbar:** date-time fields without time or time zone are reported.
