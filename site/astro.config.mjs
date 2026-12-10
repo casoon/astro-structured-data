@@ -22,6 +22,7 @@ export default defineConfig({
   integrations: [
     casoonPages({
       name: 'astro-structured-data',
+      casoon: { path: '/astro-enterprise/', label: 'Astro für Unternehmen' },
       description:
         'Astro integration that generates validated JSON-LD structured data from typed components.',
       tagline: 'Typed JSON-LD components for Astro',
