@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { missingOfferPrice } from './utils/offers.js';
+import { hasPaywalledPart } from './utils/reference.js';
 import { LOCAL_BUSINESS_TYPES, withLocalBusiness } from './local-business-types.js';
 
 // ---------------------------------------------------------------------------
@@ -246,6 +247,22 @@ function notBefore(data: Data, ctx: z.RefinementCtx, earlier: string, later: str
 
 const IMAGE_DETAIL_FIELDS = ['imageWidth', 'imageHeight', 'imageFormat', 'imageCaption'];
 
+/** `paywalledSelector` marks the paywalled part of a page, so the page must not be declared free. */
+function requirePaywall(data: Data, ctx: z.RefinementCtx) {
+  if (data.paywalledSelector !== undefined && data.isAccessibleForFree !== false) {
+    ctx.addIssue({ code: 'custom', path: ['paywalledSelector'], message: 'Only allowed together with "isAccessibleForFree" set to false' });
+  }
+}
+
+/** An image object carries its own details; the separate `image…` props belong to an image given as a URL. */
+function rejectDetailsOnImageObject(data: Data, ctx: z.RefinementCtx, field: string) {
+  const image = data[field];
+  if (typeof image !== 'object' || image === null || Array.isArray(image)) return;
+  for (const detail of IMAGE_DETAIL_FIELDS.filter((f) => data[f] !== undefined)) {
+    ctx.addIssue({ code: 'custom', path: [detail], message: `Not allowed with an image object in "${field}" (set width, height, format and caption inside the object)` });
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Component schemas
 // ---------------------------------------------------------------------------
@@ -287,6 +304,43 @@ const partReferences = z.array(
   z.strictObject({ ...referenceShape, position: positiveInt.optional() }).refine(hasIdOrUrl, idOrUrlMessage)
 ).min(1).optional();
 
+// Image metadata (Google "Image metadata"): license information shown with an image in Google Images.
+const imageCreator = z.strictObject({
+  type: authorType.optional(),
+  name: text,
+  id: text.optional(),
+  url: link.optional(),
+});
+const imageMetadataShape = {
+  license: httpUrl.optional(),
+  acquireLicensePage: httpUrl.optional(),
+  creditText: text.optional(),
+  creator: oneOrMore(imageCreator).optional(),
+  copyrightNotice: text.optional(),
+};
+const IMAGE_METADATA_SOURCES = ['creator', 'creditText', 'copyrightNotice', 'license'];
+/** Google needs at least one of creator, creditText, copyrightNotice or license for image metadata. */
+function requireImageMetadataSource(data: Data, ctx: z.RefinementCtx) {
+  if (data.acquireLicensePage !== undefined && IMAGE_METADATA_SOURCES.every((field) => data[field] === undefined)) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['acquireLicensePage'],
+      message: 'Needs at least one of "creator", "creditText", "copyrightNotice" or "license"',
+    });
+  }
+}
+// An image given as an object: its URL, optional details and license metadata.
+const imageDetails = {
+  width: positiveInt.optional(),
+  height: positiveInt.optional(),
+  format: imageMimeType.optional(),
+  caption: text.optional(),
+};
+const imageWithMetadata = z.strictObject({ url: link, ...imageDetails, ...imageMetadataShape })
+  .superRefine(requireImageMetadataSource);
+/** An image: a URL, or an object that adds details and license metadata (output with `contentUrl`). */
+const imageInput = z.union([link, imageWithMetadata]);
+
 const contactPointSchema = z.strictObject({
   contactType: text,
   telephone: text.optional(),
@@ -326,7 +380,7 @@ export const articleZodSchema = z.object({
   authorType: authorType.optional(),
   authorUrl: link.optional(),
   authorId: text.optional(),
-  imageUrl: recommended(oneOrMore(link).optional(), 'image'),
+  imageUrl: recommended(oneOrMore(imageInput).optional(), 'image'),
   imageWidth: positiveInt.optional(),
   imageHeight: positiveInt.optional(),
   imageFormat: imageMimeType.optional(),
@@ -341,6 +395,7 @@ export const articleZodSchema = z.object({
   wordCount: positiveInt.optional(),
   readingTimeMinutes: positiveInt.optional(),
   isAccessibleForFree: z.boolean().optional(),
+  paywalledSelector: oneOrMore(text).optional(),
   speakable: z.array(text).min(1).optional(),
   isPartOfHeadline: text.optional(),
   isPartOfUrl: link.optional(),
@@ -360,6 +415,8 @@ export const articleZodSchema = z.object({
   atMostOne(data, ctx, ['authorName', 'authors', 'author']);
   for (const field of ['publisherName', 'publisherLogo', 'publisherId']) atMostOne(data, ctx, ['publisher', field]);
   requireWith(data, ctx, 'imageUrl', IMAGE_DETAIL_FIELDS);
+  rejectDetailsOnImageObject(data, ctx, 'imageUrl');
+  requirePaywall(data, ctx);
   requireTogether(data, ctx, ['isPartOfHeadline', 'isPartOfUrl']);
   atMostOne(data, ctx, ['isPartOf', 'isPartOfUrl']);
   if (data.isPartOf === undefined && data.isPartOfUrl === undefined && data.seriesPosition !== undefined) {
@@ -378,6 +435,7 @@ export const articleZodSchema = z.object({
 // 2. FAQ
 export const faqZodSchema = z.object({
   id: text.optional(),
+  /** Google retired FAQ rich results on 7 May 2026; FAQPage stays valid schema.org markup, but Google Search no longer shows a rich result for it. */
   questions: z.array(
     z.strictObject({
       question: text,
@@ -639,7 +697,8 @@ export const webPageZodSchema = z.object({
   datePublished: recommended(dateOrStringSchema.optional(), 'datePublished'),
   dateModified: recommended(dateOrStringSchema.optional(), 'dateModified'),
   isAccessibleForFree: z.boolean().optional(),
-  image: recommended(link.optional(), 'image'),
+  paywalledSelector: oneOrMore(text).optional(),
+  image: recommended(imageInput.optional(), 'image'),
   imageWidth: positiveInt.optional(),
   imageHeight: positiveInt.optional(),
   imageFormat: imageMimeType.optional(),
@@ -672,6 +731,8 @@ export const webPageZodSchema = z.object({
   creator: references,
 }).superRefine((data, ctx) => {
   requireWith(data, ctx, 'image', IMAGE_DETAIL_FIELDS);
+  rejectDetailsOnImageObject(data, ctx, 'image');
+  requirePaywall(data, ctx);
   notBefore(data, ctx, 'datePublished', 'dateModified');
 });
 
@@ -791,7 +852,7 @@ export const collectionPageZodSchema = z.object({
   }).superRefine((product, ctx) => requireTogether(product, ctx, ['price', 'priceCurrency'])))
     .min(1, 'At least one product is required').optional(),
   mainEntity: z.strictObject({ id: text.optional(), ...itemListShape }).optional(),
-  primaryImageOfPage: link.optional(),
+  primaryImageOfPage: imageInput.optional(),
   isPartOf: references,
   hasPart: partReferences,
   about: references,
@@ -976,6 +1037,24 @@ export const creativeWorkZodSchema = z.object({
   hasPart: partReferences,
 });
 
+// 22. Image (ImageObject with license metadata)
+export const imageZodSchema = z.object({
+  id: text.optional(),
+  contentUrl: link,
+  name: text.optional(),
+  description: text.optional(),
+  ...imageDetails,
+  ...imageMetadataShape,
+}).superRefine((data, ctx) => {
+  if (IMAGE_METADATA_SOURCES.every((field) => data[field as keyof typeof data] === undefined)) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['license'],
+      message: 'Needs at least one of "creator", "creditText", "copyrightNotice" or "license"',
+    });
+  }
+});
+
 // Component prop types (the components use these, so props and validation cannot drift apart).
 export type ArticleProps = z.input<typeof articleZodSchema> & SitemapProps;
 export type FAQProps = z.input<typeof faqZodSchema> & SitemapProps;
@@ -998,6 +1077,7 @@ export type PersonProps = z.input<typeof personZodSchema> & SitemapProps;
 export type ItemListProps = z.input<typeof itemListZodSchema> & SitemapProps;
 export type SoftwareSourceCodeProps = z.input<typeof softwareSourceCodeZodSchema> & SitemapProps;
 export type CreativeWorkProps = z.input<typeof creativeWorkZodSchema> & SitemapProps;
+export type ImageProps = z.input<typeof imageZodSchema> & SitemapProps;
 
 // ---------------------------------------------------------------------------
 // Integration options
@@ -1070,6 +1150,7 @@ const schemaMap = {
   SoftwareSourceCode: softwareSourceCodeZodSchema,
   CreativeWork: creativeWorkZodSchema,
   CreativeWorkSeries: creativeWorkZodSchema,
+  ImageObject: imageZodSchema,
 } as const;
 
 export type SchemaType = keyof typeof schemaMap;
@@ -1101,8 +1182,11 @@ function hasPath(item: Record<string, any>, path: string): boolean {
 export function missingRecommended(item: Record<string, any>): string[] {
   const types = withLocalBusiness((Array.isArray(item['@type']) ? item['@type'] : [item['@type']]).filter((t): t is string => typeof t === 'string'));
   const fields = new Set(types.flatMap((type) => RECOMMENDED_FIELDS[type] ?? []));
-  return [...fields].filter((path) => !hasPath(item, path));
+  const missing = [...fields].filter((path) => !hasPath(item, path));
+  if (item.isAccessibleForFree === false && !hasPaywalledPart(item)) missing.push('hasPart (WebPageElement with cssSelector for the paywalled section)');
+  return missing;
 }
+
 
 /** Props the components fill from integration options when they are not passed. */
 function propsFromOptions(type: SchemaType, options: StructuredDataOptions): Record<string, unknown> {

@@ -5,7 +5,7 @@ import { getGlobalConfig } from 'virtual:astro-structured-data/config';
 import { webPageZodSchema, type WebPageProps } from '../zod';
 import { parseProps } from '../utils/validate';
 import { pageUrl } from '../utils/meta';
-import { applyReferences, buildReference, buildReferences } from '../utils/reference';
+import { applyReferences, buildHasPart, buildImageObject, buildReference, buildReferences } from '../utils/reference';
 
 type Props = WebPageProps;
 
@@ -22,6 +22,7 @@ const {
   datePublished,
   dateModified,
   isAccessibleForFree = true,
+  paywalledSelector,
   image,
   imageWidth,
   imageHeight,
@@ -62,9 +63,12 @@ if (robots) webpageSchema.robots = robots;
 if (alternates) webpageSchema.alternates = alternates;
 
 if (isPartOf) webpageSchema.isPartOf = buildReferences(isPartOf, 'WebSite');
-if (hasPart) webpageSchema.hasPart = hasPart.map((part) => buildReference(part, 'WebPage'));
+const parts = buildHasPart(hasPart?.map((part) => buildReference(part, 'WebPage')), paywalledSelector);
+if (parts) webpageSchema.hasPart = parts;
 
-if (image) {
+if (image && typeof image !== 'string') {
+  webpageSchema.image = buildImageObject(image);
+} else if (image) {
   webpageSchema.image = {
     '@type': 'ImageObject',
     url: image,

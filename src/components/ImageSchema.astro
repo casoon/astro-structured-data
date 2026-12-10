@@ -1,0 +1,19 @@
+---
+import Schema from './Schema.astro';
+import { imageZodSchema, type ImageProps } from '../zod';
+import { parseProps } from '../utils/validate';
+import { buildImageObject } from '../utils/reference';
+
+type Props = ImageProps;
+
+const { changefreq, meta, priority, id, contentUrl, name, description, ...image } = parseProps('ImageSchema', imageZodSchema, Astro.props, Astro.url.pathname);
+
+const imageSchema: Record<string, any> = {
+  ...buildImageObject({ url: contentUrl, ...image }),
+  ...(id && { '@id': id }),
+  contentUrl,
+  ...(name && { name }),
+  ...(description && { description }),
+};
+---
+<Schema item={imageSchema} changefreq={changefreq} priority={priority} meta={meta} />

@@ -21,3 +21,4 @@ export { default as PersonSchema } from './PersonSchema.astro';
 export { default as ItemListSchema } from './ItemListSchema.astro';
 export { default as SoftwareSourceCodeSchema } from './SoftwareSourceCodeSchema.astro';
 export { default as CreativeWorkSchema } from './CreativeWorkSchema.astro';
+export { default as ImageSchema } from './ImageSchema.astro';

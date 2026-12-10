@@ -1,6 +1,6 @@
 import { defineToolbarApp } from 'astro/toolbar';
 import { textEl } from './toolbar/dom.js';
-import { CHECKED_TYPES, primaryType, collectWarnings } from './toolbar/checks.js';
+import { CHECKED_TYPES, primaryType, collectWarnings, retiredFeatureNote } from './toolbar/checks.js';
 import { renderGooglePreview } from './toolbar/preview.js';
 import { styles } from './toolbar/styles.js';
 
@@ -83,6 +83,15 @@ export default defineToolbarApp({
         subLabel.style.marginBottom = '8px';
         subLabel.innerText = label;
         card.insertBefore(subLabel, cardHeader.nextSibling);
+
+        const retiredNote = retiredFeatureNote(data);
+        if (retiredNote) {
+          const retired = document.createElement('div');
+          retired.className = 'asd-status-neutral';
+          retired.style.marginBottom = '8px';
+          retired.innerText = retiredNote;
+          card.appendChild(retired);
+        }
 
         // Render warning list if any
         if (warnings.length > 0) {
