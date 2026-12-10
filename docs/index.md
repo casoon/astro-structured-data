@@ -28,7 +28,7 @@ your data as props; the component validates the props against a Zod schema and w
 
 - Components for Article, FAQPage, Product, LocalBusiness, Event, Organization, WebSite,
   WebPage, ProfilePage, CollectionPage, JobPosting, SoftwareApplication, Recipe, VideoObject,
-  Service, Person and BreadcrumbList, plus a generic `<Schema>` for any other type.
+  Service, Person, ItemList, SoftwareSourceCode, CreativeWork and BreadcrumbList, plus a generic `<Schema>` for any other type.
 - Strict validation at build time: invalid or unknown props fail the build with the page,
   the component and the offending fields.
 - Optional meta tags (canonical, Open Graph, Twitter) derived from the primary schema of the

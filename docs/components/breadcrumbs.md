@@ -146,7 +146,8 @@ How the trail is built:
 3. One item per path segment. The name is the entry for the segment in `labels`, otherwise
    the segment with `-` and `_` replaced by spaces and each word capitalized
    (`getting-started` → `Getting Started`). The URL is the path up to and including that
-   segment, without a trailing slash. Segments listed in `ignoreSegments` get no item.
+   segment, with or without a trailing slash as set by `trailingSlash`. Segments listed in
+   `ignoreSegments` get no item.
 4. The `appendBreadcrumbs`, in order.
 
 All URLs, including those of prepended and appended items, are resolved against `siteUrl`, so
@@ -213,10 +214,25 @@ Percent-encoded segments are decoded for names, `labels` and `ignoreSegments`: o
 `/%C3%BCber-uns/` the generated name is "Über Uns", and
 `labels={{ 'über-uns': 'Über uns' }}` matches the segment. The URLs keep the encoded path.
 
+### Trailing slash
+
+`trailingSlash` sets how the path of every item ends, including the prepended and appended
+ones; the root stays `/`, query and hash are kept:
+
+- `'always'`: `https://example.com/blog/`
+- `'never'`: `https://example.com/blog`
+- `'ignore'`: generated items without a trailing slash, prepended and appended items as given
+  (the behaviour before the option existed)
+
+The default is the `trailingSlash` setting of the Astro config. Set the prop to override it
+for one page. With `trailingSlash: 'always'` in the Astro config the URLs match the canonical
+URL and the internal links of the site without any prop.
+
 ### Props
 
 | Prop | Type | Required | Default/fallback | Description |
 | --- | --- | --- | --- | --- |
+| `trailingSlash` | `'always' \| 'never' \| 'ignore'` | No | `trailingSlash` of the Astro config | Trailing slash of all item URLs. |
 | `homeLabel` | `string` | No | `'Home'` | Name of the first item, which points to `/`. |
 | `labels` | `Record<string, string>` | No | `{}` | Names for path segments, keyed by the decoded segment (or the segment as written). Segments without a label get a generated name. |
 | `ignoreSegments` | `string[]` | No | `[]` | Path segments that get no item, e.g. language prefixes like `['de', 'en']`. Matched case-insensitively. |

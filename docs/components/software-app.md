@@ -1,6 +1,6 @@
 ---
 title: SoftwareAppSchema
-description: Outputs a SoftwareApplication with price and rating, for the landing page of an app or tool.
+description: Outputs a SoftwareApplication, WebApplication or MobileApplication with price and rating, for the landing page of an app or tool.
 order: 14
 ---
 
@@ -67,11 +67,13 @@ import { SoftwareAppSchema } from '@casoon/astro-structured-data/components';
 | Prop | Type | Required | Default/fallback | Description |
 | --- | --- | --- | --- | --- |
 | `id` | `string` | No | – | Output as the app's `@id`, so other nodes can reference it |
+| `type` | `'SoftwareApplication' \| 'WebApplication' \| 'MobileApplication'` | No | `'SoftwareApplication'` | The `@type` of the node. |
 | `name` | `string` | Yes | – | Name of the application. |
 | `description` | `string` | No (recommended) | – | Short description. |
 | `url` | `string` (absolute http(s) URL) | No (recommended) | – | Page of the application or where to get it. |
 | `operatingSystem` | `string` | No (recommended) | – | Supported platforms, e.g. `'Web'` or `'Windows, macOS, Linux'`. |
 | `applicationCategory` | `string` | No (recommended) | – | Category, e.g. `'BusinessApplication'`, `'GameApplication'`, `'DeveloperApplication'`. |
+| `inLanguage` | `string` | No | – | Language of the application, e.g. `'de-DE'`. |
 | `price` | `number \| string` (e.g. `0`, `'19.99'`) | No (recommended) | – | Price. Use `0` for free apps. Requires `priceCurrency`. |
 | `priceCurrency` | `string` (ISO 4217, e.g. `EUR`) | No (recommended) | – | Currency of the price. Requires `price`. |
 | `ratingValue` | `number` (0–5) | No (recommended) | – | Average rating. Requires `reviewCount`. |
@@ -102,7 +104,7 @@ import { SoftwareAppSchema } from '@casoon/astro-structured-data/components';
 
 ## Meta tags
 
-With `generateMeta: true` a SoftwareApplication can be the primary schema: `name` becomes
+With `generateMeta: true` a SoftwareApplication, WebApplication or MobileApplication can be the primary schema: `name` becomes
 `og:title` and `twitter:title`, `description` the description tags. The component has no image
 prop, so the generated tags contain no image and `twitter:card` is `summary`. See
 [Meta tags and sitemap hints](../../guides/meta-tags/).

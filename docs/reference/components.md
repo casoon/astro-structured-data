@@ -21,13 +21,16 @@ import { ArticleSchema, FAQSchema } from '@casoon/astro-structured-data/componen
 | [`WebSiteSchema`](../../components/website/) | `WebSite` | `name` |
 | [`WebPageSchema`](../../components/webpage/) | `WebPage` or a variant via `schemaType` | `title` |
 | [`ProfilePageSchema`](../../components/profile-page/) | `ProfilePage` | `name` |
-| [`CollectionPageSchema`](../../components/collection-page/) | `CollectionPage` | `name`, `description`, `products` |
+| [`CollectionPageSchema`](../../components/collection-page/) | `CollectionPage` | `name`, `description`; `products` or `mainEntity` |
 | [`JobPostingSchema`](../../components/job-posting/) | `JobPosting` | `title`, `description`, `datePosted`, `hiringOrganizationName` (or `defaultArticlePublisher.name`); `jobLocation` unless remote |
-| [`SoftwareAppSchema`](../../components/software-app/) | `SoftwareApplication` | `name` |
+| [`SoftwareAppSchema`](../../components/software-app/) | `SoftwareApplication`, `WebApplication` or `MobileApplication` | `name` |
 | [`RecipeSchema`](../../components/recipe/) | `Recipe` | `name`, `description`, `imageUrl`, `authorName`, `ingredients`, `instructions` |
 | [`VideoSchema`](../../components/video/) | `VideoObject` | `name`, `description`, `thumbnailUrl`, `uploadDate`; `contentUrl` or `embedUrl` |
 | [`ServiceSchema`](../../components/service/) | `Service` | `name` |
 | [`PersonSchema`](../../components/person/) | `Person` | `name` |
+| [`ItemListSchema`](../../components/item-list/) | `ItemList` | `items` |
+| [`SoftwareSourceCodeSchema`](../../components/software-source-code/) | `SoftwareSourceCode` | `name` |
+| [`CreativeWorkSchema`](../../components/creative-work/) | `CreativeWork` or `CreativeWorkSeries` | `name` |
 | [`BreadcrumbSchema`](../../components/breadcrumbs/) | `BreadcrumbList` | `items` |
 | [`AutoBreadcrumbSchema`](../../components/breadcrumbs/) | `BreadcrumbList` from the URL path | – |
 | [`Schema`](../../components/schema/) | any, from `item['@type']` | `item` |
