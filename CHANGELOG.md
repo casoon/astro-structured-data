@@ -34,8 +34,26 @@ reconstructed from the commit history.
 - **AutoBreadcrumbSchema:** `trailingSlash` (`always`, `never` or `ignore`); the default is the
   `trailingSlash` setting of the Astro config.
 
+- **ImageSchema:** new component for an `ImageObject` with license metadata (`license`,
+  `acquireLicensePage`, `creditText`, `creator`, `copyrightNotice`) for Google's image
+  metadata; needs `contentUrl` and one of `creator`, `creditText`, `copyrightNotice` or
+  `license`.
+- **Image metadata:** `ArticleSchema` (`imageUrl`), `WebPageSchema` (`image`) and
+  `CollectionPageSchema` (`primaryImageOfPage`) also take an image object with the same
+  license fields instead of a URL; with them the output carries `contentUrl`.
+- **Paywall:** `ArticleSchema` and `WebPageSchema` take `paywalledSelector` (one CSS selector or
+  several) and output a `hasPart` `WebPageElement` with `isAccessibleForFree: false` and
+  `cssSelector` per selector, next to the `hasPart` references. It needs
+  `isAccessibleForFree={false}`.
+- **Build check, Dev Toolbar:** `isAccessibleForFree: false` without a paywalled `hasPart`
+  element is reported as missing.
+
 ### Changed
 
+- **FAQSchema, WebSiteSchema:** the docs and the Dev Toolbar state that Google no longer shows
+  FAQ rich results (since 7 May 2026) or the sitelinks search box (`searchQueryInput`, since
+  November 2024); the Dev Toolbar marks both as "No rich result anymore". The markup stays
+  valid schema.org and both props keep working.
 - **CollectionPageSchema:** `products` is optional when `mainEntity` is given; a page with
   neither still fails the build.
 - **AutoBreadcrumbSchema:** with `trailingSlash: 'always'` or `'never'` in the Astro config, the

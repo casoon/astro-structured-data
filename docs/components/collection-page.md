@@ -142,7 +142,7 @@ described elsewhere.
 | `description` | `string` | Yes | – | Description of the collection |
 | `products` | `Product[]` | One of `products` and `mainEntity` | – | Listed products, at least one |
 | `mainEntity` | `{ id?, name?, itemListOrder?, items }` | One of `products` and `mainEntity` | – | The list as an `ItemList`; `items` are as in [`ItemListSchema`](../item-list/) |
-| `primaryImageOfPage` | `string` (URL or `/path`) | No | – | Main image of the page, output as an `ImageObject` |
+| `primaryImageOfPage` | `string \| ImageObject` (URL or `/path`) | No | – | Main image of the page, output as an `ImageObject`. An object `{ url, width?, height?, format?, caption?, license?, acquireLicensePage?, creditText?, creator?, copyrightNotice? }` adds license metadata, see [`ImageSchema`](../image/) |
 | `isPartOf` | `{ type?, id?, name?, headline?, url? }` or an array | No | – | Reference by `id` or `url`; `type` is free text, default `'CreativeWork'` |
 | `hasPart` | `{ type?, id?, name?, headline?, url?, position? }[]` | No | – | Reference by `id` or `url`; `type` is free text, default `'CreativeWork'` |
 | `about` | `{ type?, id?, name?, headline?, url? }` or an array | No | – | Topic of the page (`type` falls back to `Thing`); needs `id` or `url` |

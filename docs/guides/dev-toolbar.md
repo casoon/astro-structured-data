@@ -28,8 +28,11 @@ SoftwareApplication, Recipe and VideoObject. Other types, for example from the g
 `['BlogPosting', 'LearningResource']` the panel uses the first type it knows.
 
 Remote job postings (`jobLocationType: 'TELECOMMUTE'`) are not asked for a `jobLocation`.
-FAQPage markup is listed with its questions and a note that Google no longer shows FAQ rich
-results (since May 2026); the markup itself stays valid schema.org.
+Markup Google no longer turns into a rich result is marked "No rich result anymore" on its
+card: `FAQPage` (retired 7 May 2026) and a `WebSite` with a `SearchAction` (sitelinks search box,
+retired November 2024). Such markup stays valid schema.org and is still checked. FAQPage is
+listed with its questions. A node with `isAccessibleForFree: false` and no paywalled section
+(`hasPart` with a `WebPageElement` and `cssSelector`) gets a warning.
 
 The panel exists only in the dev server. It adds nothing to a build and no JavaScript to
 your pages. Values from the page are inserted as text, so content from a CMS cannot inject

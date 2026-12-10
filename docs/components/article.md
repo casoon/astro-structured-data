@@ -183,6 +183,65 @@ On `/blog/structured-data-in-astro/`:
 With an array of names every author gets the same `authorType`. `authorUrl` and `authorId` are
 not available for multiple authors.
 
+## Image metadata
+
+`imageUrl` also takes an object (or a list of them) with license metadata, which Google shows
+with the image in Google Images ([image
+metadata](https://developers.google.com/search/docs/appearance/structured-data/image-license-metadata)):
+
+```astro
+<ArticleSchema
+  title="Harbour at dawn"
+  description="A photo essay."
+  datePublished="2026-05-04"
+  authorName="Jane Doe"
+  imageUrl={{
+    url: 'https://example.com/images/harbour.jpg',
+    creator: { name: 'Ada Lovelace' },
+    creditText: 'Ada Lovelace / Example Photos',
+    license: 'https://example.com/license/',
+    acquireLicensePage: 'https://example.com/license/harbour/',
+  }}
+/>
+```
+
+The image becomes an `ImageObject` with `url`, `contentUrl` (the same URL) and the license
+fields. The object carries its own `width`, `height`, `format` (`encodingFormat`) and
+`caption`, so the separate `imageWidth`, `imageHeight`, `imageFormat` and `imageCaption` are
+not allowed with it. For a page that is about the image, see
+[`ImageSchema`](../image/).
+
+## Paywalled content
+
+Google needs to know which part of a page is behind a paywall, so it does not mistake the
+paywall for cloaking ([paywalled
+content](https://developers.google.com/search/docs/appearance/structured-data/paywalled-content)).
+Set `isAccessibleForFree={false}` and name the paywalled section by CSS selector:
+
+```astro
+<ArticleSchema
+  title="City council passes 2027 budget"
+  description="The council approved the budget."
+  datePublished="2026-10-12"
+  authorName="Jane Doe"
+  isAccessibleForFree={false}
+  paywalledSelector=".paywall"
+/>
+```
+
+```json
+"isAccessibleForFree": false,
+"hasPart": {
+  "@type": "WebPageElement",
+  "isAccessibleForFree": false,
+  "cssSelector": ".paywall"
+}
+```
+
+Several selectors give one `WebPageElement` each. They are output next to the entries of
+`hasPart`. `isAccessibleForFree={false}` without `paywalledSelector` is reported as a missing
+recommended field.
+
 ## Article series
 
 A part of a series points to the series page with `isPartOfHeadline` and `isPartOfUrl`, and
@@ -354,7 +413,7 @@ working as before.
 | `authorType` | `'Person' \| 'Organization'` | No | `'Person'` | `@type` of every author |
 | `authorUrl` | `string` (URL or `/path`) | No | – | Author profile URL; single author only |
 | `authorId` | `string` | No | – | Output as the author's `@id`, to link to a `Person` described elsewhere; single author only |
-| `imageUrl` | `string \| string[]` (URL or `/path`) | No (recommended) | – | Article image, output as `ImageObject`; several images (e.g. 16:9, 4:3, 1:1) are output as a list of URLs, without the `image*` details below |
+| `imageUrl` | `string \| ImageObject \| (string \| ImageObject)[]` (URL or `/path`) | No (recommended) | – | Article image, output as `ImageObject`; several images (e.g. 16:9, 4:3, 1:1) are output as a list, URLs as they are, without the `image*` details below. An object `{ url, width?, height?, format?, caption?, license?, acquireLicensePage?, creditText?, creator?, copyrightNotice? }` adds [image metadata](#image-metadata). |
 | `imageWidth` | `number` (positive integer) | No | – | Image width in pixels; needs `imageUrl` |
 | `imageHeight` | `number` (positive integer) | No | – | Image height in pixels; needs `imageUrl` |
 | `imageFormat` | `string` (MIME type) | No | – | Output as `encodingFormat`, e.g. `'image/jpeg'`; needs `imageUrl` |
@@ -369,6 +428,7 @@ working as before.
 | `wordCount` | `number` (positive integer) | No | – | Word count |
 | `readingTimeMinutes` | `number` (positive integer) | No | – | Output as `timeRequired`, e.g. `PT9M` |
 | `isAccessibleForFree` | `boolean` | No | `true` | Set `false` for paywalled content |
+| `paywalledSelector` | `string \| string[]` (CSS selectors) | No | – | The paywalled sections, output as `hasPart` `WebPageElement`s with `isAccessibleForFree: false` and `cssSelector`; needs `isAccessibleForFree={false}` |
 | `speakable` | `string[]` (CSS selectors) | No | – | Parts suited for text-to-speech, output as `SpeakableSpecification` with `cssSelector` |
 | `isPartOfHeadline` | `string` | No | – | Headline of the series; only together with `isPartOfUrl` |
 | `isPartOfUrl` | `string` (URL or `/path`) | No | – | URL of the series; only together with `isPartOfHeadline` |
@@ -394,6 +454,8 @@ Violations fail the build (see [Validation](../../guides/validation/)):
   `dateModified` must not be before `datePublished`.
 - `imageWidth`, `imageHeight`, `imageFormat` and `imageCaption` are only allowed together
   with `imageUrl`.
+- `paywalledSelector` is only allowed together with `isAccessibleForFree={false}`.
+- An image object with `acquireLicensePage` needs at least one of `creator`, `creditText`, `copyrightNotice` or `license`; `imageWidth`, `imageHeight`, `imageFormat` and `imageCaption` are not allowed with an image object.
 - `isPartOfHeadline` and `isPartOfUrl` are set together or not at all. `isPartOf` replaces them
   and is not allowed together with `isPartOfUrl`. `seriesPosition` needs `isPartOf` or
   `isPartOfUrl`.
