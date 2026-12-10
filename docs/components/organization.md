@@ -126,6 +126,7 @@ structuredData({
 | `telephone` | `string` | No (recommended) | – | Phone number, e.g. `+49 30 1234567`. |
 | `email` | `string` (email address) | No (recommended) | – | Contact email address. |
 | `address` | `{ streetAddress, addressLocality, addressRegion?, postalCode, addressCountry }` (all `string`) | No (recommended) | – | Postal address, output as a `PostalAddress`. |
+| `founder` | `{ type?, id?, name?, headline?, url? }` or an array | No | – | Founder, usually a `PersonSchema` node (`type` falls back to `Person`); needs `id` or `url` |
 | `parentOrganization` | `{ type?, id?, name?, headline?, url? }` | No | – | Reference by `id` or `url`; `type` is free text, default `'Organization'` |
 | `subOrganization` | `{ type?, id?, name?, headline?, url? }` or an array | No | – | Reference by `id` or `url`; `type` is free text, default `'Organization'` |
 | `meta` | `boolean` | No | `true` | `false` keeps this schema out of `generateMeta`: it never drives title, description or image. The JSON-LD is unchanged. See [Meta tags](../../guides/meta-tags/). |
