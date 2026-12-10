@@ -1,0 +1,36 @@
+---
+import Schema from './Schema.astro';
+import { creativeWorkZodSchema, type CreativeWorkProps } from '../zod';
+import { parseProps } from '../utils/validate';
+import { applyReferences, buildReference } from '../utils/reference';
+
+type Props = CreativeWorkProps;
+
+const {
+  changefreq,
+  meta,
+  priority,
+  type = 'CreativeWork',
+  id,
+  name,
+  description,
+  url,
+  inLanguage,
+  about,
+  creator,
+  mainEntityOfPage,
+  hasPart,
+} = parseProps('CreativeWorkSchema', creativeWorkZodSchema, Astro.props, Astro.url.pathname);
+
+const workSchema: Record<string, any> = {
+  '@type': type,
+  ...(id && { '@id': id }),
+  name,
+  ...(description && { description }),
+  ...(url && { url }),
+  ...(inLanguage && { inLanguage }),
+};
+applyReferences(workSchema, { about, creator, mainEntityOfPage }, { about: 'Thing', creator: 'Person', mainEntityOfPage: 'WebPage' });
+if (hasPart) workSchema.hasPart = hasPart.map((part) => buildReference(part, 'CreativeWork'));
+---
+<Schema item={workSchema} changefreq={changefreq} priority={priority} meta={meta} />

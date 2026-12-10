@@ -36,7 +36,8 @@ export default function structuredData(options: StructuredDataOptions = {}): Ast
           );
         }
         // The parsed options: schema.org objects in the defaults carry their nested @types.
-        const resolvedOptions = { ...parsed.data, siteUrl };
+        // `trailingSlash` is Astro's setting; components use it as the default for their URLs.
+        const resolvedOptions = { ...parsed.data, siteUrl, trailingSlash: config.trailingSlash };
 
         const virtualModuleId = 'virtual:astro-structured-data/config';
         const resolvedVirtualModuleId = '\0' + virtualModuleId;

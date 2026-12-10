@@ -103,6 +103,7 @@ Object.assign(localBusinessSchema, {
           name: item.name,
           ...(item.description && { description: item.description }),
           ...(item.url && { url: item.url }),
+          ...(item.offers && { offers: item.offers }),
         },
       })),
     },

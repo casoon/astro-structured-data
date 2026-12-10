@@ -8,6 +8,7 @@ import { applyReferences, buildReference, buildReferences } from '../utils/refer
 type Props = SoftwareAppProps;
 
 const {
+  type = 'SoftwareApplication',
   id,
   isPartOf,
   hasPart,
@@ -23,6 +24,7 @@ const {
   url,
   operatingSystem, // e.g. "Windows, macOS, Linux" or "Web"
   applicationCategory, // e.g. "DeveloperApplication", "Game", "BusinessApplication"
+  inLanguage,
   price,
   priceCurrency,
   ratingValue,
@@ -30,13 +32,14 @@ const {
 } = parseProps('SoftwareAppSchema', softwareAppZodSchema, Astro.props, Astro.url.pathname);
 
 const appSchema: SoftwareApplication = {
-  '@type': 'SoftwareApplication',
+  '@type': type,
   ...(id && { '@id': id }),
   name,
   ...(description && { description }),
   ...(url && { url }),
   ...(operatingSystem && { operatingSystem }),
   ...(applicationCategory && { applicationCategory }),
+  ...(inLanguage && { inLanguage }),
   ...(price !== undefined && {
     offers: {
       '@type': 'Offer',

@@ -450,6 +450,69 @@ const openingHoursSpecificationEntry = z.strictObject({
   closes: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Must be HH:MM (24h)'),
 });
 
+// Service offers: also used per item of a LocalBusiness offer catalog.
+const servicePriceSpecification = withType(z.looseObject({
+  '@type': z.enum(['PriceSpecification', 'UnitPriceSpecification']).optional(),
+  price: priceValue.optional(),
+  minPrice: priceValue.optional(),
+  maxPrice: priceValue.optional(),
+  priceCurrency: currency,
+  valueAddedTaxIncluded: z.boolean().optional(),
+}).superRefine((spec, ctx) => {
+  if (spec.price === undefined && spec.minPrice === undefined) {
+    ctx.addIssue({ code: 'custom', path: ['price'], message: 'Requires "price" or "minPrice"' });
+  }
+  atMostOne(spec, ctx, ['price', 'minPrice']);
+  if (spec.maxPrice !== undefined && spec.price !== undefined) {
+    ctx.addIssue({ code: 'custom', path: ['maxPrice'], message: 'Only allowed together with "minPrice"' });
+  }
+  if (spec.minPrice !== undefined && spec.maxPrice !== undefined && Number(spec.minPrice) > Number(spec.maxPrice)) {
+    ctx.addIssue({ code: 'custom', path: ['minPrice'], message: 'minPrice must not exceed maxPrice' });
+  }
+}), 'PriceSpecification');
+
+// A service offer may state a price range via `priceSpecification` and needs no price at all.
+const serviceOffer = withType(z.looseObject({
+  '@type': typeTag('Offer'),
+  price: priceValue.optional(),
+  priceCurrency: currency.optional(),
+  priceSpecification: oneOrMore(servicePriceSpecification).optional(),
+  ...offerCommon,
+}).superRefine((offer, ctx) => requireTogether(offer, ctx, ['price', 'priceCurrency'])), 'Offer');
+
+// A list entry: a summary link (`url`), an embedded node (`item`, any @type) or a reference.
+const itemListEntry = z.strictObject({
+  url: link.optional(),
+  name: text.optional(),
+  item: z.looseObject({ '@type': text }).optional(),
+  reference: reference.optional(),
+});
+const itemListShape = {
+  name: text.optional(),
+  itemListOrder: z.enum(['Ascending', 'Descending', 'Unordered']).optional(),
+  items: z.array(itemListEntry).min(1, 'At least one list item is required'),
+};
+/** One entry kind per list; embedded items share one @type (carousel rules). */
+function checkItemList(list: { items: Array<z.infer<typeof itemListEntry>> }, ctx: z.RefinementCtx, path: Array<string | number> = []) {
+  list.items.forEach((entry, index) => {
+    const kinds = (['url', 'item', 'reference'] as const).filter((kind) => entry[kind] !== undefined);
+    if (kinds.length !== 1) {
+      ctx.addIssue({ code: 'custom', path: [...path, 'items', index], message: 'Needs exactly one of "url", "item" or "reference"' });
+    }
+    if (entry.name !== undefined && entry.url === undefined) {
+      ctx.addIssue({ code: 'custom', path: [...path, 'items', index, 'name'], message: 'Only allowed together with "url"' });
+    }
+  });
+  const summary = list.items.filter((entry) => entry.url !== undefined).length;
+  if (summary > 0 && summary < list.items.length) {
+    ctx.addIssue({ code: 'custom', path: [...path, 'items'], message: 'A list of URLs must consist of URLs only' });
+  }
+  const types = new Set(list.items.flatMap((entry) => (entry.item ? [entry.item['@type']] : [])));
+  if (types.size > 1) {
+    ctx.addIssue({ code: 'custom', path: [...path, 'items'], message: `All embedded items need the same @type (found ${[...types].join(', ')})` });
+  }
+}
+
 // 4. Local Business (all fields optional — site-wide defaults can fill them in; the
 // component requires a name after merging).
 export const localBusinessZodSchema = z.object({
@@ -482,6 +545,7 @@ export const localBusinessZodSchema = z.object({
       description: text.optional(),
       url: link.optional(),
       type: z.enum(['Service', 'Product']).optional(),
+      offers: oneOrMore(serviceOffer).optional(),
     })).min(1),
   }).optional(),
   parentOrganization: reference.optional(),
@@ -690,12 +754,14 @@ export const jobPostingZodSchema = z.object({
 
 // 11. SoftwareApp
 export const softwareAppZodSchema = z.object({
+  type: z.enum(['SoftwareApplication', 'WebApplication', 'MobileApplication']).optional(),
   id: text.optional(),
   name: text,
   description: recommended(text.optional(), 'description'),
   url: recommended(httpUrl.optional(), 'url'),
   operatingSystem: recommended(text.optional(), 'operatingSystem'),
   applicationCategory: recommended(text.optional(), 'applicationCategory'),
+  inLanguage: text.optional(),
   price: recommended(priceValue.optional(), 'offers'),
   priceCurrency: recommended(currency.optional(), 'offers'),
   ratingValue: recommended(rating.optional(), 'aggregateRating'),
@@ -723,12 +789,21 @@ export const collectionPageZodSchema = z.object({
     priceCurrency: currency.optional(),
     imageUrl: link.optional(),
   }).superRefine((product, ctx) => requireTogether(product, ctx, ['price', 'priceCurrency'])))
-    .min(1, 'At least one product is required'),
+    .min(1, 'At least one product is required').optional(),
+  mainEntity: z.strictObject({ id: text.optional(), ...itemListShape }).optional(),
+  primaryImageOfPage: link.optional(),
   isPartOf: references,
   hasPart: partReferences,
   about: references,
+  author: references,
   creator: references,
   publisher: reference.optional(),
+}).superRefine((data, ctx) => {
+  if (data.products === undefined && data.mainEntity === undefined) {
+    ctx.addIssue({ code: 'custom', path: ['products'], message: 'Needs "products" or "mainEntity" (the list of items on the page)' });
+  }
+  atMostOne(data, ctx, ['products', 'mainEntity']);
+  if (data.mainEntity) checkItemList(data.mainEntity, ctx, ['mainEntity']);
 });
 
 // 13. Breadcrumb
@@ -742,6 +817,7 @@ export const breadcrumbZodSchema = z.object({
 
 // 14. AutoBreadcrumb
 export const autoBreadcrumbZodSchema = z.object({
+  trailingSlash: z.enum(['always', 'never', 'ignore']).optional(),
   labels: z.record(z.string(), text).optional(),
   homeLabel: text.optional(),
   ignoreSegments: z.array(text).optional(),
@@ -831,35 +907,6 @@ export const videoZodSchema = z.object({
 });
 
 // 17. Service
-const servicePriceSpecification = withType(z.looseObject({
-  '@type': z.enum(['PriceSpecification', 'UnitPriceSpecification']).optional(),
-  price: priceValue.optional(),
-  minPrice: priceValue.optional(),
-  maxPrice: priceValue.optional(),
-  priceCurrency: currency,
-  valueAddedTaxIncluded: z.boolean().optional(),
-}).superRefine((spec, ctx) => {
-  if (spec.price === undefined && spec.minPrice === undefined) {
-    ctx.addIssue({ code: 'custom', path: ['price'], message: 'Requires "price" or "minPrice"' });
-  }
-  atMostOne(spec, ctx, ['price', 'minPrice']);
-  if (spec.maxPrice !== undefined && spec.price !== undefined) {
-    ctx.addIssue({ code: 'custom', path: ['maxPrice'], message: 'Only allowed together with "minPrice"' });
-  }
-  if (spec.minPrice !== undefined && spec.maxPrice !== undefined && Number(spec.minPrice) > Number(spec.maxPrice)) {
-    ctx.addIssue({ code: 'custom', path: ['minPrice'], message: 'minPrice must not exceed maxPrice' });
-  }
-}), 'PriceSpecification');
-
-// A service offer may state a price range via `priceSpecification` and needs no price at all.
-const serviceOffer = withType(z.looseObject({
-  '@type': typeTag('Offer'),
-  price: priceValue.optional(),
-  priceCurrency: currency.optional(),
-  priceSpecification: oneOrMore(servicePriceSpecification).optional(),
-  ...offerCommon,
-}).superRefine((offer, ctx) => requireTogether(offer, ctx, ['price', 'priceCurrency'])), 'Offer');
-
 export const serviceZodSchema = z.object({
   id: text.optional(),
   name: text,
@@ -896,6 +943,39 @@ export const personZodSchema = z.object({
   imageUrl: link.optional(),
 });
 
+// 19. ItemList
+export const itemListZodSchema = z.object({
+  id: text.optional(),
+  ...itemListShape,
+}).superRefine((list, ctx) => checkItemList(list, ctx));
+
+// 20. SoftwareSourceCode
+export const softwareSourceCodeZodSchema = z.object({
+  id: text.optional(),
+  name: text,
+  description: text.optional(),
+  url: link.optional(),
+  codeRepository: httpUrl.optional(),
+  programmingLanguage: oneOrMore(text).optional(),
+  license: text.optional(),
+  author: references,
+  subjectOf: references,
+});
+
+// 21. CreativeWork / CreativeWorkSeries
+export const creativeWorkZodSchema = z.object({
+  type: z.enum(['CreativeWork', 'CreativeWorkSeries']).optional(),
+  id: text.optional(),
+  name: text,
+  description: text.optional(),
+  url: link.optional(),
+  inLanguage: text.optional(),
+  about: references,
+  creator: references,
+  mainEntityOfPage: reference.optional(),
+  hasPart: partReferences,
+});
+
 // Component prop types (the components use these, so props and validation cannot drift apart).
 export type ArticleProps = z.input<typeof articleZodSchema> & SitemapProps;
 export type FAQProps = z.input<typeof faqZodSchema> & SitemapProps;
@@ -915,6 +995,9 @@ export type RecipeProps = z.input<typeof recipeZodSchema> & SitemapProps;
 export type VideoProps = z.input<typeof videoZodSchema> & SitemapProps;
 export type ServiceProps = z.input<typeof serviceZodSchema> & SitemapProps;
 export type PersonProps = z.input<typeof personZodSchema> & SitemapProps;
+export type ItemListProps = z.input<typeof itemListZodSchema> & SitemapProps;
+export type SoftwareSourceCodeProps = z.input<typeof softwareSourceCodeZodSchema> & SitemapProps;
+export type CreativeWorkProps = z.input<typeof creativeWorkZodSchema> & SitemapProps;
 
 // ---------------------------------------------------------------------------
 // Integration options
@@ -975,12 +1058,18 @@ const schemaMap = {
   ProfilePage: profilePageZodSchema,
   JobPosting: jobPostingZodSchema,
   SoftwareApplication: softwareAppZodSchema,
+  WebApplication: softwareAppZodSchema,
+  MobileApplication: softwareAppZodSchema,
   CollectionPage: collectionPageZodSchema,
   BreadcrumbList: breadcrumbZodSchema,
   Recipe: recipeZodSchema,
   VideoObject: videoZodSchema,
   Service: serviceZodSchema,
   Person: personZodSchema,
+  ItemList: itemListZodSchema,
+  SoftwareSourceCode: softwareSourceCodeZodSchema,
+  CreativeWork: creativeWorkZodSchema,
+  CreativeWorkSeries: creativeWorkZodSchema,
 } as const;
 
 export type SchemaType = keyof typeof schemaMap;

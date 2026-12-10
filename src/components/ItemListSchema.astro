@@ -1,0 +1,11 @@
+---
+import Schema from './Schema.astro';
+import { itemListZodSchema, type ItemListProps } from '../zod';
+import { parseProps } from '../utils/validate';
+import { buildItemList } from '../utils/reference';
+
+type Props = ItemListProps;
+
+const { changefreq, meta, priority, ...list } = parseProps('ItemListSchema', itemListZodSchema, Astro.props, Astro.url.pathname);
+---
+<Schema item={buildItemList(list)} changefreq={changefreq} priority={priority} meta={meta} />
