@@ -223,6 +223,40 @@ defaultLocalBusiness: {
 
 A city page can pass its own `areaServed` and keep everything else from the defaults.
 
+## Organization and business in one node
+
+A business that is also the organization behind the site needs only one node. Give it the
+`@id` other nodes refer to, a `ProfessionalService` (or another subtype) as `type`, and the
+identity data of an organization:
+
+```js
+defaultLocalBusiness: {
+  type: 'ProfessionalService',
+  id: 'https://example.com/#organization',
+  name: 'ACME',
+  alternateName: 'ACME Software',
+  legalName: 'ACME GmbH',
+  logoUrl: '/logo.png',
+  vatID: 'DE123456789',
+  knowsAbout: ['Astro', 'SEO'],
+  contactPoint: { contactType: 'customer service', telephone: '+49 381 123456' },
+}
+```
+
+```json
+"@type": "ProfessionalService",
+"@id": "https://example.com/#organization",
+"name": "ACME",
+"alternateName": "ACME Software",
+"legalName": "ACME GmbH",
+"logo": { "@type": "ImageObject", "url": "https://example.com/logo.png" },
+"vatID": "DE123456789",
+"knowsAbout": ["Astro", "SEO"],
+"contactPoint": { "@type": "ContactPoint", "contactType": "customer service", "telephone": "+49 381 123456" }
+```
+
+Services, people and pages then refer to this `@id` as `provider`, `worksFor` or `publisher`.
+
 ## Props
 
 | Prop | Type | Required | Default / fallback | Description |
@@ -232,6 +266,13 @@ A city page can pass its own `areaServed` and keep everything else from the defa
 | `id` | `string` | No | `defaultLocalBusiness.id`, unless `name` is set | Output as `@id`, so other items can reference the business |
 | `url` | `string` (absolute URL) | No (recommended) | `defaultLocalBusiness.url` | Business website |
 | `description` | `string` | No | `defaultLocalBusiness.description` | Short description |
+| `alternateName` | `string \| string[]` | No | `defaultLocalBusiness.alternateName` | Other names, e.g. a former name |
+| `legalName` | `string` | No | `defaultLocalBusiness.legalName` | Registered legal name |
+| `logoUrl` | `string` (URL or `/path`) | No | `defaultLocalBusiness.logoUrl` | Logo, output as `logo` (`ImageObject`) |
+| `vatID` | `string` | No | `defaultLocalBusiness.vatID` | VAT identification number |
+| `taxID` | `string` | No | `defaultLocalBusiness.taxID` | Tax number |
+| `knowsAbout` | `string \| string[]` | No | `defaultLocalBusiness.knowsAbout` | Topics the business is competent in |
+| `contactPoint` | `{ contactType, telephone?, email?, availableLanguage?, areaServed? }` or an array | No | `defaultLocalBusiness.contactPoint` | Contact points, same shape as on [`OrganizationSchema`](../organization/) |
 | `imageUrl` | `string` (URL or `/path`) | No (recommended) | `defaultLocalBusiness.imageUrl` | Photo of the business, output as `image` |
 | `telephone` | `string` | No (recommended) | `defaultLocalBusiness.telephone` | Phone number, ideally with country code |
 | `email` | `string` (email address) | No | `defaultLocalBusiness.email` | Contact email |

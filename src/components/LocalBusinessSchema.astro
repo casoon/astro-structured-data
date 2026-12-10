@@ -5,7 +5,7 @@ import Schema from './Schema.astro';
 import { getGlobalConfig } from 'virtual:astro-structured-data/config';
 import { localBusinessZodSchema, type LocalBusinessProps } from '../zod';
 import { fail, parseProps } from '../utils/validate';
-import { buildReference, buildReferences, buildPostalAddress, buildServedAreas } from '../utils/reference';
+import { buildReference, buildReferences, buildContactPoints, buildLogo, buildPostalAddress, buildServedAreas } from '../utils/reference';
 
 type Props = LocalBusinessProps;
 
@@ -20,6 +20,13 @@ const name = props.name ?? defaults.name;
 const id = props.id ?? (props.name ? undefined : defaults.id);
 const url = props.url ?? defaults.url;
 const description = props.description ?? defaults.description;
+const alternateName = props.alternateName ?? defaults.alternateName;
+const legalName = props.legalName ?? defaults.legalName;
+const logoUrl = props.logoUrl ?? defaults.logoUrl;
+const vatID = props.vatID ?? defaults.vatID;
+const taxID = props.taxID ?? defaults.taxID;
+const knowsAbout = props.knowsAbout ?? defaults.knowsAbout;
+const contactPoint = props.contactPoint ?? defaults.contactPoint;
 const imageUrl = props.imageUrl ?? defaults.imageUrl;
 const telephone = props.telephone ?? defaults.telephone;
 const email = props.email ?? defaults.email;
@@ -45,9 +52,15 @@ const localBusinessSchema = {
   '@type': 'LocalBusiness',
   ...(id && { '@id': id }),
   name,
+  ...(alternateName && { alternateName }),
+  ...(legalName && { legalName }),
   ...(url && { url }),
   ...(description && { description }),
+  ...(logoUrl && { logo: buildLogo(logoUrl) }),
   ...(imageUrl && { image: imageUrl }),
+  ...(vatID && { vatID }),
+  ...(taxID && { taxID }),
+  ...(knowsAbout && { knowsAbout }),
   ...(telephone && { telephone }),
   ...(email && { email }),
   ...(priceRange && { priceRange }),
@@ -70,6 +83,7 @@ const localBusinessSchema = {
       closes: spec.closes,
     })),
   }),
+  ...(contactPoint && { contactPoint: buildContactPoints(contactPoint) }),
   ...(sameAs && { sameAs }),
 } satisfies LocalBusiness;
 // A subtype such as Physiotherapy or HairSalon (validated against schema.org).
