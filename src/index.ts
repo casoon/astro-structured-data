@@ -4,6 +4,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { tokenize } from './utils/html.js';
+import { incompleteDateTimes } from './utils/datetime.js';
 import { missingRecommended, structuredDataOptionsSchema, type StructuredDataOptions } from './zod.js';
 
 export type { StructuredDataOptions };
@@ -110,6 +111,15 @@ export default function structuredData(options: StructuredDataOptions = {}): Ast
                 logger.warn(`[structured-data] Unsupported JSON-LD in ${file}: expected an object, got ${Array.isArray(item) ? 'array' : typeof item}`);
                 return false;
               });
+
+            // Hand-written or other JSON-LD on the page: Google flags date-times without a time zone.
+            for (const { type, field, value } of incompleteDateTimes(items)) {
+              const key = `datetime:${type}:${field}`;
+              if (!warned.has(key)) {
+                warned.add(key);
+                logger.warn(`[structured-data] ${type} "${field}" in ${file} has no time or time zone: "${value}" — use a full ISO 8601 date-time like "2026-11-15T10:00:00+01:00"`);
+              }
+            }
             if (options.warnOnMissingRecommended === false) continue;
 
             for (const item of items) {

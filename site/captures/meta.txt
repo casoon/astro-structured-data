@@ -7,8 +7,8 @@ og:url                 https://example.com/blog/hello-astro/
 og:image               https://example.com/img/hello.jpg
 og:site_name           Example Blog
 og:type                article
-article:published_time 2026-10-01
-article:modified_time  2026-10-01
+article:published_time 2026-10-01T00:00:00+02:00
+article:modified_time  2026-10-01T00:00:00+02:00
 twitter:title          Hello, Astro
 twitter:description    Our first post.
 twitter:image          https://example.com/img/hello.jpg

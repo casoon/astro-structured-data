@@ -29,7 +29,7 @@ Search engines read [schema.org](https://schema.org) JSON-LD to understand a pag
 ```html
 <script type="application/ld+json">
 { "@context": "https://schema.org", "@type": "BlogPosting",
-  "headline": "Hello, Astro", "datePublished": "2026-10-01",
+  "headline": "Hello, Astro", "datePublished": "2026-10-01T00:00:00Z",
   "author": { "@type": "Person", "name": "Ada Lovelace" }, … }
 </script>
 ```
@@ -71,6 +71,7 @@ export default defineConfig({
       generateMeta: true,
       siteName: 'Example Blog',
       locale: 'en_US',
+      timeZone: 'America/New_York', // for dates given without a time zone
     }),
   ],
 });

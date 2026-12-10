@@ -3,8 +3,8 @@
   "@type": "BlogPosting",
   "headline": "Hello, Astro",
   "description": "Our first post.",
-  "datePublished": "2026-10-01",
-  "dateModified": "2026-10-01",
+  "datePublished": "2026-10-01T00:00:00+02:00",
+  "dateModified": "2026-10-01T00:00:00+02:00",
   "mainEntityOfPage": {
     "@type": "WebPage",
     "@id": "https://example.com/blog/hello-astro/"
@@ -20,6 +20,6 @@
   },
   "image": {
     "@type": "ImageObject",
-    "url": "/img/hello.jpg"
+    "url": "https://example.com/img/hello.jpg"
   }
 }

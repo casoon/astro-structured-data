@@ -65,7 +65,9 @@ import structuredData from '@casoon/astro-structured-data';
 
 export default defineConfig({
   site: 'https://example.com',
-  integrations: [structuredData({ generateMeta: true, siteName: 'Example Blog' })],
+  integrations: [
+    structuredData({ generateMeta: true, siteName: 'Example Blog', timeZone: 'Europe/Berlin' }),
+  ],
 });`;
 
 const layoutCode = (comment: string) => `---

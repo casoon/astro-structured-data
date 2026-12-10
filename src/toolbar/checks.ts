@@ -1,5 +1,6 @@
 import { isAggregateOffer, missingOfferPrice } from '../utils/offers.js';
 import { withLocalBusiness } from '../local-business-types.js';
+import { incompleteDateTimes } from '../utils/datetime.js';
 
 // Types the toolbar has content checks for; anything else is shown as "Not checked", never "Valid".
 export const CHECKED_TYPES = new Set([
@@ -137,6 +138,10 @@ export function collectWarnings(data: any, isGraphMember: boolean): string[] {
     if (!data.description) warnings.push("Missing video 'description'");
     if (!data.thumbnailUrl && !data.thumbnail) warnings.push("Missing video 'thumbnailUrl'");
     if (!data.uploadDate) warnings.push("Missing video 'uploadDate'");
+  }
+
+  for (const { field, value } of incompleteDateTimes(data)) {
+    warnings.push(`'${field}' has no time or time zone ("${value}"); Google expects a date-time like "2026-11-15T10:00:00+01:00"`);
   }
 
   return warnings;

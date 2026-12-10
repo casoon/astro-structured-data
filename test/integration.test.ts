@@ -123,3 +123,13 @@ test('can disable the recommended-field warnings but still validates JSON', asyn
   expect(await buildDone(jsonLd({ '@type': 'Organization', name: 'ACME' }), { warnOnMissingRecommended: false })).toEqual([]);
   await expect(buildDone('<script type="application/ld+json">nope</script>', { warnOnMissingRecommended: false })).rejects.toThrow(/Invalid JSON-LD/);
 });
+
+test('rejects an unknown time zone', () => {
+  expect(() => structuredData({ timeZone: 'Berlin' })).toThrow(/timeZone/);
+  expect(() => structuredData({ timeZone: 'Europe/Berlin' })).not.toThrow();
+});
+
+test('warns about date-times without a time zone in the built pages', async () => {
+  const warnings = await buildDone(jsonLd({ '@context': 'https://schema.org', '@type': 'ProfilePage', dateModified: '2026-11-15', mainEntity: { '@type': 'Person', name: 'Ada' } }), { warnOnMissingRecommended: false });
+  expect(warnings).toEqual([expect.stringMatching(/ProfilePage "dateModified" in index\.html has no time or time zone: "2026-11-15"/)]);
+});

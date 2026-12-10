@@ -438,8 +438,8 @@ describe('no fabricated or dropped data', () => {
     expect(data.publishingPrinciples).toBe('https://example.com/editorial-policy/');
     expect(data.mainEntity).not.toHaveProperty('publishingPrinciples');
     expect(data.mainEntity.url).toBe('https://example.com/team/ada/');
-    expect(data.dateCreated).toBe('2025-01-01');
-    expect(data.dateModified).toBe('2026-01-01');
+    expect(data.dateCreated).toBe('2025-01-01T00:00:00Z');
+    expect(data.dateModified).toBe('2026-01-01T00:00:00Z');
   });
 
   test('WebSite supports alternateName, description, inLanguage, publisher; LocalBusiness supports openingHoursSpecification', async () => {
@@ -633,5 +633,40 @@ describe('AutoBreadcrumbSchema', () => {
     ]);
     expect((await names({ labels: { 'über-uns': 'Über uns' } }))[1][0]).toBe('Über uns');
     expect(await names({ ignoreSegments: ['über-uns'] })).toHaveLength(2);
+  });
+});
+
+describe('date-times', () => {
+  test('completes dates with the configured time zone', async () => {
+    config.current.timeZone = 'Europe/Berlin';
+    const { scripts } = await render(C.ProfilePageSchema, { name: 'Ada', dateModified: '2026-11-15' });
+    expect(scripts[0].data.dateModified).toBe('2026-11-15T00:00:00+01:00');
+  });
+
+  test('passes full date-times unchanged', async () => {
+    const { scripts } = await render(C.ArticleSchema, { ...article, datePublished: '2026-01-01T10:00:00-05:00' });
+    expect(scripts[0].data.datePublished).toBe('2026-01-01T10:00:00-05:00');
+  });
+
+  test('accepts a date-time with offset but without seconds', async () => {
+    const { scripts } = await render(C.VideoSchema, { ...video, uploadDate: '2026-01-01T10:00+01:00' });
+    expect(scripts[0].data.uploadDate).toBe('2026-01-01T10:00+01:00');
+  });
+
+  test('keeps an all-day event as a date', async () => {
+    const { scripts } = await render(C.EventSchema, { ...event, startDate: '2026-12-24' });
+    expect(scripts[0].data.startDate).toBe('2026-12-24');
+  });
+
+  test('completes hand-written JSON-LD too', async () => {
+    const { scripts } = await render(C.Schema, { item: { '@type': 'Review', datePublished: '2026-11-15T10:00' } });
+    expect(scripts[0].data.datePublished).toBe('2026-11-15T10:00:00Z');
+  });
+
+  test.each([
+    ['an impossible day', { ...article, datePublished: '2026-02-30' }],
+    ['a German date', { ...article, datePublished: '15.11.2026' }],
+  ])('rejects %s', async (_label, props) => {
+    await expect(render(C.ArticleSchema, props)).rejects.toThrow(/datePublished/);
   });
 });

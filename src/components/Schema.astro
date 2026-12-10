@@ -6,6 +6,7 @@ import type { SitemapProps } from '../zod';
 import { registerSchema } from '../utils/graph';
 import { collectSitemapHints, resolveSchemaUrls, serializeSchemaItem, sitemapAttributes } from '../utils/json-ld';
 import { parseProps } from '../utils/validate';
+import { completeDateTimes, warnUnsetTimeZone } from '../utils/datetime';
 
 type Props = { item: Record<string, any> } & SitemapProps;
 
@@ -22,8 +23,12 @@ const config = getGlobalConfig();
 // Sitemap hints ride along on the item (for the graph and the middleware) and are
 // stripped from the JSON-LD output. Hints on the item and as props must agree.
 const hints = collectSitemapHints([rawItem, { changefreq, priority }]);
+// Date-time fields get a time and time zone (Google flags values without them).
+const completed = completeDateTimes(resolveSchemaUrls(rawItem, config.siteUrl), config.timeZone ?? 'UTC', (field, value) => {
+  if (!config.timeZone) warnUnsetTimeZone(field, value, page);
+});
 const item: Record<string, any> = {
-  ...resolveSchemaUrls(rawItem, config.siteUrl),
+  ...completed,
   ...hints,
   ...(meta === false && { meta: false }),
 };

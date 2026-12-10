@@ -206,8 +206,8 @@ optionally its position:
   "@type": "BlogPosting",
   "headline": "Astro SEO, part 2: structured data",
   "description": "The second part of the series covers JSON-LD.",
-  "datePublished": "2026-05-04",
-  "dateModified": "2026-05-04",
+  "datePublished": "2026-05-04T00:00:00Z",
+  "dateModified": "2026-05-04T00:00:00Z",
   "mainEntityOfPage": {
     "@type": "WebPage",
     "@id": "https://example.com/blog/astro-seo/part-2/"

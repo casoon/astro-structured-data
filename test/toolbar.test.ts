@@ -42,3 +42,9 @@ test('still flags incomplete offers', () => {
   ]);
   expect(collectWarnings(product([null]), false)).toEqual(['Offer #1 must be an object']);
 });
+
+test('flags date-times without a time zone', () => {
+  const warnings = collectWarnings({ '@context': 'https://schema.org', '@type': 'Review', datePublished: '2026-11-15' }, false);
+  expect(warnings).toContainEqual(expect.stringMatching(/'datePublished' has no time or time zone/));
+  expect(collectWarnings({ '@context': 'https://schema.org', '@type': 'Event', startDate: '2026-12-24' }, false).join()).not.toMatch(/time zone/);
+});

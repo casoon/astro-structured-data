@@ -15,5 +15,5 @@ export default defineConfig({
       },
     },
   },
-  integrations: [structuredData({ generateMeta: true, siteName: 'Example Blog' })],
+  integrations: [structuredData({ generateMeta: true, siteName: 'Example Blog', timeZone: 'Europe/Berlin' })],
 });

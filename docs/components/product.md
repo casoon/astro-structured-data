@@ -422,7 +422,7 @@ default 5):
         "@type": "Person",
         "name": "Alex"
       },
-      "datePublished": "2026-08-01",
+      "datePublished": "2026-08-01T00:00:00Z",
       "reviewBody": "Works as advertised.",
       "reviewRating": {
         "@type": "Rating",

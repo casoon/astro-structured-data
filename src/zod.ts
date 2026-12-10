@@ -17,7 +17,9 @@ const link = z.union([httpUrl, z.string().regex(/^\/(?!\/)/)], {
   error: 'Must be an absolute http(s) URL or a root-relative path starting with "/"',
 });
 
-const isoDateString = z.union([z.iso.date(), z.iso.datetime({ offset: true, local: true })], {
+// Date-time with offset but without seconds (`2026-11-15T10:00+01:00`), which z.iso.datetime rejects.
+const minuteDateTimeWithOffset = z.iso.datetime({ offset: true, precision: -1 });
+const isoDateString = z.union([z.iso.date(), z.iso.datetime({ offset: true, local: true }), minuteDateTimeWithOffset], {
   error: 'Must be an ISO 8601 date (YYYY-MM-DD) or date-time',
 });
 
@@ -829,6 +831,14 @@ export const structuredDataOptionsSchema = z.strictObject({
   twitterSite: z.string().regex(/^@\w{1,15}$/, 'Must be a handle like "@example"').optional(),
   twitterCreator: z.string().regex(/^@\w{1,15}$/, 'Must be a handle like "@example"').optional(),
   warnOnMissingRecommended: z.boolean().optional(),
+  timeZone: z.string().refine((zone) => {
+    try {
+      new Intl.DateTimeFormat('en-US', { timeZone: zone });
+      return true;
+    } catch {
+      return false;
+    }
+  }, 'Must be an IANA time zone like "Europe/Berlin"').optional(),
   defaultLocalBusiness: localBusinessZodSchema.strict().optional(),
   defaultArticlePublisher: z.strictObject({
     name: text,

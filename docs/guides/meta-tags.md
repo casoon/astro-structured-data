@@ -76,8 +76,8 @@ and `site: 'https://example.com'`, adds these tags to `<head>`:
 <meta property="og:image" content="https://example.com/img/hello.jpg">
 <meta property="og:site_name" content="Example Blog">
 <meta property="og:type" content="article">
-<meta property="article:published_time" content="2026-10-01">
-<meta property="article:modified_time" content="2026-10-01">
+<meta property="article:published_time" content="2026-10-01T00:00:00Z">
+<meta property="article:modified_time" content="2026-10-01T00:00:00Z">
 <meta name="twitter:title" content="Hello, Astro">
 <meta name="twitter:description" content="Our first post.">
 <meta name="twitter:image" content="https://example.com/img/hello.jpg">

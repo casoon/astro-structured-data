@@ -59,8 +59,8 @@ structuredData({
   "isAccessibleForFree": true,
   "description": "Who we are and what we build.",
   "inLanguage": "en",
-  "datePublished": "2026-03-01",
-  "dateModified": "2026-09-15",
+  "datePublished": "2026-03-01T00:00:00Z",
+  "dateModified": "2026-09-15T00:00:00Z",
   "image": {
     "@type": "ImageObject",
     "url": "/images/team.jpg",

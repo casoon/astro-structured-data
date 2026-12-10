@@ -8,6 +8,8 @@ reconstructed from the commit history.
 
 ### Added
 
+- **Build check, Dev Toolbar:** date-time fields without time or time zone are reported.
+- **Options:** `timeZone` (IANA, default UTC) for completing dates.
 - **Pages:** German start page at [`/de/`](https://casoon.github.io/astro-structured-data/de/),
   with a language switch in the header; docs, examples and changelog stay English.
 - **Pages:** the start page ends with a reading path into the documentation (installation,
@@ -15,12 +17,22 @@ reconstructed from the commit history.
 
 ### Changed
 
-- **Pages:** the project site uses the current shared theme (0.23.2).
+- **Dates:** date-time fields such as `datePublished`, `dateModified` and `uploadDate` are
+  always output with time and time zone; a date only gets midnight in `timeZone`. Details:
+  [Dates and time zones](https://casoon.github.io/astro-structured-data/docs/guides/validation/#dates-and-time-zones).
 - **Docs:** the compatibility table lists the Astro range per package version; the Node.js
   minimum follows the Astro version, as the start page now says too.
+- **Pages:** the project site uses the current shared theme (0.23.2).
+
+### Deprecated
+
+- **Options:** running without `timeZone` while dates are completed logs a warning; from 3.0
+  `timeZone` is required.
 
 ### Fixed
 
+- **Dates:** a date-time with offset but without seconds, such as `2026-11-15T10:00+01:00`, is
+  accepted.
 - **Docs:** the component pages list every prop, including those added in 2.8.0–2.10.0 and
   `meta` on every component. See
   [Components](https://casoon.github.io/astro-structured-data/docs/reference/components/).
