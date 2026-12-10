@@ -20,9 +20,27 @@ reconstructed from the commit history.
 - **LocalBusinessSchema:** `alternateName`, `legalName`, `logoUrl`, `vatID`, `taxID`,
   `knowsAbout` and `contactPoint`, also in `defaultLocalBusiness`, so one node can be
   organization and local business at once, for example a `ProfessionalService`.
+- **ItemListSchema:** new component for an `ItemList` whose entries are summary links
+  (`url`), embedded nodes (`item`) or references (`reference`), also usable as a carousel.
+- **SoftwareSourceCodeSchema:** new component for a `SoftwareSourceCode` node with
+  `codeRepository`, `programmingLanguage`, `license`, `author` and `subjectOf`.
+- **CreativeWorkSchema:** new component for a `CreativeWork` or, with `type`, a
+  `CreativeWorkSeries` with `about`, `creator`, `mainEntityOfPage` and `hasPart`.
+- **CollectionPageSchema:** `mainEntity` for a list of any items, `author` and
+  `primaryImageOfPage`.
+- **SoftwareAppSchema:** `type` (`SoftwareApplication`, `WebApplication` or
+  `MobileApplication`) and `inLanguage`.
+- **LocalBusinessSchema:** `offers` per `offerCatalog` item, output on the offered service.
+- **AutoBreadcrumbSchema:** `trailingSlash` (`always`, `never` or `ignore`); the default is the
+  `trailingSlash` setting of the Astro config.
 
 ### Changed
 
+- **CollectionPageSchema:** `products` is optional when `mainEntity` is given; a page with
+  neither still fails the build.
+- **AutoBreadcrumbSchema:** with `trailingSlash: 'always'` or `'never'` in the Astro config, the
+  item URLs now follow it; set `trailingSlash="ignore"` on the component to keep the earlier
+  URLs.
 - **ArticleSchema:** the error for a missing author names `author` as well.
 - **Pages:** the project site uses the current shared theme (0.27.0).
 - **Pages:** the footer links the matching CASOON service page.

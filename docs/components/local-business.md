@@ -182,6 +182,10 @@ defaultLocalBusiness: {
 }
 ```
 
+An item can carry `offers` with the same shape as on [`ServiceSchema`](../service/), for
+example a price range via `priceSpecification`; they are output on the offered service as
+`itemOffered.offers`.
+
 ```json
 "aggregateRating": { "@type": "AggregateRating", "ratingValue": 4.6, "reviewCount": 118 },
 "hasOfferCatalog": {
@@ -286,7 +290,7 @@ Services, people and pages then refer to this `@id` as `provider`, `worksFor` or
 | `founder` | `{ type?, id?, name?, headline?, url? }` or an array | No | `defaultLocalBusiness.founder` | Reference by `id` or `url`; `type` is free text, default `'Person'` |
 | `ratingValue` | `number` (0–5) | No | `defaultLocalBusiness.ratingValue` | Average rating, output with `reviewCount` as `aggregateRating` |
 | `reviewCount` | `number` (positive integer) | No | `defaultLocalBusiness.reviewCount` | Number of reviews; required together with `ratingValue` |
-| `offerCatalog` | `{ name, items: { name, description?, url?, type? }[] }` | No | `defaultLocalBusiness.offerCatalog` | Services or products as `hasOfferCatalog`; `type` is `'Service'` (default) or `'Product'`, at least one item |
+| `offerCatalog` | `{ name, items: { name, description?, url?, type?, offers? }[] }` | No | `defaultLocalBusiness.offerCatalog` | Services or products as `hasOfferCatalog`; `type` is `'Service'` (default) or `'Product'`, `offers` as on `ServiceSchema`, at least one item |
 | `parentOrganization` | `{ type?, id?, name?, headline?, url? }` | No | – | Reference by `id` or `url`; `type` is free text, default `'Organization'` |
 | `subOrganization` | `{ type?, id?, name?, headline?, url? }` or an array | No | – | Reference by `id` or `url`; `type` is free text, default `'Organization'` |
 | `meta` | `boolean` | No | `true` | `false` keeps this schema out of `generateMeta`: it never drives title, description or image. The JSON-LD is unchanged. See [Meta tags](../../guides/meta-tags/). |

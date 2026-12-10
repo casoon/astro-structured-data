@@ -1,15 +1,16 @@
 ---
 title: CollectionPageSchema
-description: Outputs a CollectionPage with an ItemList of products; use it on category, listing and archive pages of a shop.
+description: Outputs a CollectionPage with an ItemList of products or any other items; use it on category, listing, series and archive pages.
 order: 3
 ---
 
-`CollectionPageSchema` describes a page that lists products, such as a shop category. It
-outputs a [`CollectionPage`](https://schema.org/CollectionPage) whose `mainEntity` is an
-[`ItemList`](https://schema.org/ItemList) of `Product` entries, each with its URL and, if
-known, image and price. Google has no dedicated rich result for collection pages; the list
-tells search engines which product pages belong to the category. The products' own detail
-pages use [`ProductSchema`](../product/).
+`CollectionPageSchema` describes a page that lists things, such as a shop category, a series
+or a tag page. It outputs a [`CollectionPage`](https://schema.org/CollectionPage) whose
+`mainEntity` is an [`ItemList`](https://schema.org/ItemList). Pass `products` for a list of
+`Product` entries, each with its URL and, if known, image and price, or `mainEntity` for a
+list of any other items (see [`ItemListSchema`](../item-list/)). Google has no dedicated rich
+result for collection pages; the list tells search engines which pages belong to the
+collection. The products' own detail pages use [`ProductSchema`](../product/).
 
 ## Usage
 
@@ -111,6 +112,27 @@ On `/shop/lamps/`, for three products of which the last has no image and no pric
 - A product with `price` gets an `Offer` with `price` and `priceCurrency`; no availability is
   added.
 
+A page of articles in a series, listing references to the articles' `@id`s:
+
+```astro
+<CollectionPageSchema
+  name="Astro series"
+  description="All parts of the series."
+  author={{ id: 'https://example.com/#ada' }}
+  primaryImageOfPage="/series/astro/cover.jpg"
+  mainEntity={{
+    items: [
+      { reference: { type: 'BlogPosting', id: 'https://example.com/blog/part-1/#article' } },
+      { reference: { type: 'BlogPosting', id: 'https://example.com/blog/part-2/#article' } },
+    ],
+  }}
+/>
+```
+
+`mainEntity` becomes an `ItemList` with `numberOfItems` and numbered `ListItem` entries,
+`primaryImageOfPage` an `ImageObject` with the given `url`, and `author` a link to the node
+described elsewhere.
+
 ## Props
 
 | Prop | Type | Required | Default / fallback | Description |
@@ -118,10 +140,13 @@ On `/shop/lamps/`, for three products of which the last has no image and no pric
 | `id` | `string` | No | – | Output as the page's `@id`, so other nodes can reference it |
 | `name` | `string` | Yes | – | Name of the collection, e.g. the category |
 | `description` | `string` | Yes | – | Description of the collection |
-| `products` | `Product[]` | Yes | – | Listed products, at least one |
+| `products` | `Product[]` | One of `products` and `mainEntity` | – | Listed products, at least one |
+| `mainEntity` | `{ id?, name?, itemListOrder?, items }` | One of `products` and `mainEntity` | – | The list as an `ItemList`; `items` are as in [`ItemListSchema`](../item-list/) |
+| `primaryImageOfPage` | `string` (URL or `/path`) | No | – | Main image of the page, output as an `ImageObject` |
 | `isPartOf` | `{ type?, id?, name?, headline?, url? }` or an array | No | – | Reference by `id` or `url`; `type` is free text, default `'CreativeWork'` |
 | `hasPart` | `{ type?, id?, name?, headline?, url?, position? }[]` | No | – | Reference by `id` or `url`; `type` is free text, default `'CreativeWork'` |
 | `about` | `{ type?, id?, name?, headline?, url? }` or an array | No | – | Topic of the page (`type` falls back to `Thing`); needs `id` or `url` |
+| `author` | `{ type?, id?, name?, headline?, url? }` or an array | No | – | Author described elsewhere (`type` falls back to `Person`); needs `id` or `url` |
 | `creator` | `{ type?, id?, name?, headline?, url? }` or an array | No | – | Creator of the page (`type` falls back to `Person`); needs `id` or `url` |
 | `publisher` | `{ type?, id?, name?, headline?, url? }` | No | – | Publisher described elsewhere (`type` falls back to `Organization`); needs `id` or `url` |
 | `meta` | `boolean` | No | `true` | `false` keeps this schema out of `generateMeta`: it never drives title, description or image. The JSON-LD is unchanged. See [Meta tags](../../guides/meta-tags/). |
@@ -144,7 +169,9 @@ are allowed in a product entry.
 
 Violations fail the build (see [Validation](../../guides/validation/)):
 
+- Either `products` or `mainEntity` is required ("Needs "products" or "mainEntity""), not both.
 - `products` needs at least one entry.
+- `mainEntity` follows the rules of [`ItemListSchema`](../item-list/#rules).
 - In each entry, `price` and `priceCurrency` are set together or not at all.
 - `name` and `description` must not be empty.
 

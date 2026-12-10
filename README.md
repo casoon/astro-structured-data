@@ -113,13 +113,16 @@ Imported from `@casoon/astro-structured-data/components`. Each page has an examp
 | [`WebSiteSchema`](https://casoon.github.io/astro-structured-data/docs/components/website/) | The site itself: name, alternate names, language, publisher |
 | [`WebPageSchema`](https://casoon.github.io/astro-structured-data/docs/components/webpage/) | Generic pages, plus `robots` and `hreflang` alternates |
 | [`ProfilePageSchema`](https://casoon.github.io/astro-structured-data/docs/components/profile-page/) | Author and person profiles |
-| [`CollectionPageSchema`](https://casoon.github.io/astro-structured-data/docs/components/collection-page/) | Category, listing and archive pages |
+| [`CollectionPageSchema`](https://casoon.github.io/astro-structured-data/docs/components/collection-page/) | Category, listing, series and archive pages |
 | [`JobPostingSchema`](https://casoon.github.io/astro-structured-data/docs/components/job-posting/) | On-site, remote and hybrid job postings |
-| [`SoftwareAppSchema`](https://casoon.github.io/astro-structured-data/docs/components/software-app/) | Apps with price, rating, OS and category |
+| [`SoftwareAppSchema`](https://casoon.github.io/astro-structured-data/docs/components/software-app/) | Software, web and mobile apps with price, rating, OS and category |
 | [`RecipeSchema`](https://casoon.github.io/astro-structured-data/docs/components/recipe/) | Recipes with ingredients, steps and times |
 | [`VideoSchema`](https://casoon.github.io/astro-structured-data/docs/components/video/) | Videos (`VideoObject`) |
 | [`ServiceSchema`](https://casoon.github.io/astro-structured-data/docs/components/service/) | A service with provider, area served, audience and offers |
 | [`PersonSchema`](https://casoon.github.io/astro-structured-data/docs/components/person/) | A person as a node of its own, referenced as author, creator or founder |
+| [`ItemListSchema`](https://casoon.github.io/astro-structured-data/docs/components/item-list/) | A list of links, embedded nodes or references |
+| [`SoftwareSourceCodeSchema`](https://casoon.github.io/astro-structured-data/docs/components/software-source-code/) | An open source project with repository, language and license |
+| [`CreativeWorkSchema`](https://casoon.github.io/astro-structured-data/docs/components/creative-work/) | A work or a series of works with its parts |
 | [`BreadcrumbSchema`, `AutoBreadcrumbSchema`](https://casoon.github.io/astro-structured-data/docs/components/breadcrumbs/) | Breadcrumb trails, given or built from the URL path |
 | [`Schema`, `SchemaGraph`](https://casoon.github.io/astro-structured-data/docs/components/schema/) | Any other schema.org type; the position of the page's `@graph` block |
 

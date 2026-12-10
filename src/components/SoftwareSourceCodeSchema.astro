@@ -1,0 +1,36 @@
+---
+import Schema from './Schema.astro';
+import { softwareSourceCodeZodSchema, type SoftwareSourceCodeProps } from '../zod';
+import { parseProps } from '../utils/validate';
+import { applyReferences } from '../utils/reference';
+
+type Props = SoftwareSourceCodeProps;
+
+const {
+  changefreq,
+  meta,
+  priority,
+  id,
+  name,
+  description,
+  url,
+  codeRepository,
+  programmingLanguage,
+  license,
+  author,
+  subjectOf,
+} = parseProps('SoftwareSourceCodeSchema', softwareSourceCodeZodSchema, Astro.props, Astro.url.pathname);
+
+const codeSchema: Record<string, any> = {
+  '@type': 'SoftwareSourceCode',
+  ...(id && { '@id': id }),
+  name,
+  ...(description && { description }),
+  ...(url && { url }),
+  ...(codeRepository && { codeRepository }),
+  ...(programmingLanguage && { programmingLanguage }),
+  ...(license && { license }),
+};
+applyReferences(codeSchema, { author, subjectOf }, { author: 'Person', subjectOf: 'CreativeWork' });
+---
+<Schema item={codeSchema} changefreq={changefreq} priority={priority} meta={meta} />

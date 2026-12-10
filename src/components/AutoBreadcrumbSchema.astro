@@ -9,6 +9,7 @@ import { parseProps } from '../utils/validate';
 type Props = AutoBreadcrumbProps;
 
 const {
+  trailingSlash: trailingSlashProp,
   changefreq,
   meta,
   priority,
@@ -19,8 +20,15 @@ const {
   appendBreadcrumbs = [],
 } = parseProps('AutoBreadcrumbSchema', autoBreadcrumbZodSchema, Astro.props, Astro.url.pathname);
 
-const siteUrl: string = getGlobalConfig().siteUrl;
-const resolveUrl = (urlStr: string) => new URL(urlStr, siteUrl).toString();
+const { siteUrl, trailingSlash: configTrailingSlash } = getGlobalConfig();
+const trailingSlash = trailingSlashProp ?? configTrailingSlash ?? 'ignore';
+// 'always' / 'never' set the trailing slash of every item's path; the root path stays "/".
+const resolveUrl = (urlStr: string) => {
+  const url = new URL(urlStr, siteUrl);
+  if (trailingSlash === 'always' && !url.pathname.endsWith('/')) url.pathname += '/';
+  if (trailingSlash === 'never' && url.pathname.length > 1) url.pathname = url.pathname.replace(/\/+$/, '');
+  return url.toString();
+};
 
 // 1. Add home/root breadcrumb
 const breadcrumbItems: Array<{ name: string; url: string }> = [

@@ -100,3 +100,33 @@ function buildServedArea(area: ServedArea) {
 export function buildServedAreas(value: ServedArea | ServedArea[]) {
   return Array.isArray(value) ? value.map(buildServedArea) : buildServedArea(value);
 }
+
+export function buildImageObject(url: string) {
+  return { '@type': 'ImageObject' as const, url };
+}
+
+type ItemListInput = {
+  id?: string;
+  name?: string;
+  itemListOrder?: 'Ascending' | 'Descending' | 'Unordered';
+  items: Array<{ url?: string; name?: string; item?: Record<string, any>; reference?: Reference }>;
+};
+
+/** An ItemList: summary links, embedded nodes or references, numbered in the given order. */
+export function buildItemList(list: ItemListInput) {
+  return {
+    '@type': 'ItemList' as const,
+    ...(list.id && { '@id': list.id }),
+    ...(list.name && { name: list.name }),
+    ...(list.itemListOrder && { itemListOrder: `https://schema.org/ItemListOrder${list.itemListOrder}` }),
+    numberOfItems: list.items.length,
+    itemListElement: list.items.map((entry, index) => ({
+      '@type': 'ListItem' as const,
+      position: index + 1,
+      ...(entry.url && { url: entry.url }),
+      ...(entry.name && { name: entry.name }),
+      ...(entry.item && { item: entry.item }),
+      ...(entry.reference && { item: buildReference(entry.reference, 'Thing') }),
+    })),
+  };
+}

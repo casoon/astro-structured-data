@@ -76,12 +76,14 @@ export function collectWarnings(data: any, isGraphMember: boolean): string[] {
     } else {
       const list = data.mainEntity;
       if (!list.itemListElement || !Array.isArray(list.itemListElement) || list.itemListElement.length === 0) {
-        warnings.push("CollectionPage ItemList must have non-empty 'itemListElement' list of Products");
+        warnings.push("CollectionPage ItemList must have non-empty 'itemListElement' list");
       } else {
         list.itemListElement.forEach((el: any, i: number) => {
           if (el['@type'] !== 'ListItem') warnings.push(`Item #${i + 1} in collection list is not a 'ListItem'`);
-          if (!el.item || el.item['@type'] !== 'Product') warnings.push(`ListItem #${i + 1} in collection does not point to a 'Product'`);
+          if (!el.item && !el.url) warnings.push(`ListItem #${i + 1} in collection has neither 'item' nor 'url'`);
         });
+        const types = new Set(list.itemListElement.map((el: any) => el.item?.['@type']).filter(Boolean));
+        if (types.size > 1) warnings.push(`CollectionPage list items should all have the same type (found ${[...types].join(', ')})`);
       }
     }
   } else if (schemaType === 'BreadcrumbList') {

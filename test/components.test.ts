@@ -96,6 +96,18 @@ const cases: Case[] = [
   { name: 'PersonSchema', component: C.PersonSchema, type: 'Person', minimal: { name: 'Ada' }, full: { name: 'Ada' } },
   { name: 'ServiceSchema', component: C.ServiceSchema, type: 'Service', minimal: { name: 'Audit' }, full: { name: 'Audit' } },
   {
+    name: 'ItemListSchema', component: C.ItemListSchema, type: 'ItemList', minimal: { items: [{ url: '/a/' }] },
+    full: { name: 'List', itemListOrder: 'Ascending', items: [{ url: '/a/', name: 'A' }, { url: '/b/' }] },
+  },
+  {
+    name: 'SoftwareSourceCodeSchema', component: C.SoftwareSourceCodeSchema, type: 'SoftwareSourceCode', minimal: { name: 'lib' },
+    full: { name: 'lib', description: 'A library', codeRepository: 'https://github.com/example/lib', programmingLanguage: 'TypeScript', license: 'MIT' },
+  },
+  {
+    name: 'CreativeWorkSchema', component: C.CreativeWorkSchema, type: 'CreativeWork', minimal: { name: 'Project' },
+    full: { name: 'Project', description: 'A project', url: '/project/', inLanguage: 'de-DE' },
+  },
+  {
     name: 'VideoSchema', component: C.VideoSchema, type: 'VideoObject', minimal: video,
     full: { ...video, duration: 'PT1M30S', contentUrl: '/clip.mp4', interactionCount: 5, publisher: { name: 'Pub' } },
   },
