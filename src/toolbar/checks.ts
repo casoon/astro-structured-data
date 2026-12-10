@@ -1,6 +1,7 @@
 import { isAggregateOffer, missingOfferPrice } from '../utils/offers.js';
 import { withLocalBusiness } from '../local-business-types.js';
 import { incompleteDateTimes } from '../utils/datetime.js';
+import { hasPaywalledPart } from '../utils/reference.js';
 
 // Types the toolbar has content checks for; anything else is shown as "Not checked", never "Valid".
 export const CHECKED_TYPES = new Set([
@@ -14,6 +15,18 @@ export function primaryType(value: unknown): string | undefined {
   // LocalBusiness subtypes are checked and previewed as LocalBusiness.
   const types = withLocalBusiness((Array.isArray(value) ? value : [value]).filter((t): t is string => typeof t === 'string'));
   return types.find((t) => CHECKED_TYPES.has(t)) ?? types[0];
+}
+
+/** Note for markup Google no longer turns into a rich result; the markup itself stays valid schema.org. */
+export function retiredFeatureNote(data: any): string | undefined {
+  const types: unknown[] = [data['@type']].flat();
+  if (types.includes('FAQPage')) {
+    return 'No rich result anymore: Google retired FAQ rich results on 7 May 2026. The markup stays valid schema.org.';
+  }
+  if (types.includes('WebSite') && [data.potentialAction].flat().some((action: any) => action?.['@type'] === 'SearchAction')) {
+    return 'No rich result anymore: Google retired the sitelinks search box in November 2024. The SearchAction stays valid schema.org.';
+  }
+  return undefined;
 }
 
 /** Content checks per schema type; returns human-readable warnings for the panel. */
@@ -140,6 +153,10 @@ export function collectWarnings(data: any, isGraphMember: boolean): string[] {
     if (!data.description) warnings.push("Missing video 'description'");
     if (!data.thumbnailUrl && !data.thumbnail) warnings.push("Missing video 'thumbnailUrl'");
     if (!data.uploadDate) warnings.push("Missing video 'uploadDate'");
+  }
+
+  if (data.isAccessibleForFree === false && !hasPaywalledPart(data)) {
+    warnings.push("'isAccessibleForFree' is false but no paywalled section is marked (recommended: 'hasPart' with a WebPageElement, 'isAccessibleForFree' false and a 'cssSelector')");
   }
 
   for (const { field, value } of incompleteDateTimes(data)) {

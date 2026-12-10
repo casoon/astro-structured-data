@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { articleZodSchema, structuredDataOptionsSchema } from '../zod.js';
 import { fail } from '../utils/validate.js';
-import { applyReferences, buildReference, buildReferences } from '../utils/reference.js';
+import { applyReferences, buildHasPart, buildImageObject, buildReference, buildReferences } from '../utils/reference.js';
 
 type Options = z.output<typeof structuredDataOptionsSchema>;
 
@@ -50,6 +50,7 @@ export function buildArticle(props: ArticleData, { url, page, config }: ArticleC
     isPartOf,
     seriesPosition,
     hasPart,
+    paywalledSelector,
     about,
     mentions,
     author,
@@ -127,7 +128,9 @@ export function buildArticle(props: ArticleData, { url, page, config }: ArticleC
 
   if (imageUrl) {
     if (Array.isArray(imageUrl)) {
-      articleSchema.image = imageUrl;
+      articleSchema.image = imageUrl.map((image) => (typeof image === 'string' ? image : buildImageObject(image)));
+    } else if (typeof imageUrl !== 'string') {
+      articleSchema.image = buildImageObject(imageUrl);
     } else {
       articleSchema.image = {
         '@type': 'ImageObject',
@@ -157,7 +160,8 @@ export function buildArticle(props: ArticleData, { url, page, config }: ArticleC
   }
   if (articleSchema.isPartOf && seriesPosition !== undefined) articleSchema.position = seriesPosition;
 
-  if (hasPart) articleSchema.hasPart = hasPart.map((part) => buildReference(part, schemaType));
+  const parts = buildHasPart(hasPart?.map((part) => buildReference(part, schemaType)), paywalledSelector);
+  if (parts) articleSchema.hasPart = parts;
   if (about) articleSchema.about = buildReferences(about, 'Thing');
   if (mentions) articleSchema.mentions = buildReferences(mentions, 'Thing');
   applyReferences(articleSchema, { creator }, { creator: 'Person' });

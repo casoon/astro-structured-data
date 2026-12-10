@@ -84,6 +84,26 @@ export function buildLogo(url: string) {
   return { '@type': 'ImageObject' as const, url };
 }
 
+/**
+ * The `hasPart` value: references plus one paywalled `WebPageElement` per CSS selector
+ * (Google "Paywalled content"). Several parts become an array, a single one stays an object.
+ */
+export function buildHasPart(references: unknown[] = [], paywalledSelector?: string | string[]) {
+  const paywalled = paywalledSelector === undefined ? [] : [paywalledSelector].flat().map((cssSelector) => ({
+    '@type': 'WebPageElement' as const,
+    isAccessibleForFree: false,
+    cssSelector,
+  }));
+  const parts = [...references, ...paywalled];
+  if (parts.length === 0) return undefined;
+  return references.length === 0 && parts.length === 1 ? parts[0] : parts;
+}
+
+/** Whether a JSON-LD node has a `hasPart` WebPageElement that marks a paywalled section by `cssSelector`. */
+export function hasPaywalledPart(item: Record<string, any>): boolean {
+  return [item.hasPart].flat().some((part) => part?.isAccessibleForFree === false && part?.cssSelector != null);
+}
+
 /** An area served: plain text, or a place (`Place` by default) with an optional `@id` and `url`. */
 export type ServedArea = string | { type?: string; name: string; id?: string; url?: string };
 
@@ -101,8 +121,41 @@ export function buildServedAreas(value: ServedArea | ServedArea[]) {
   return Array.isArray(value) ? value.map(buildServedArea) : buildServedArea(value);
 }
 
-export function buildImageObject(url: string) {
-  return { '@type': 'ImageObject' as const, url };
+/** An image given as an object: its URL, details and license metadata (Google "Image metadata"). */
+export type ImageInput = {
+  url: string;
+  width?: number;
+  height?: number;
+  format?: string;
+  caption?: string;
+  license?: string;
+  acquireLicensePage?: string;
+  creditText?: string;
+  creator?: ImageCreator | ImageCreator[];
+  copyrightNotice?: string;
+};
+type ImageCreator = { type?: 'Person' | 'Organization'; name: string; id?: string; url?: string };
+
+const hasLicenseMetadata = (image: Omit<ImageInput, 'url'>) =>
+  [image.license, image.acquireLicensePage, image.creditText, image.creator, image.copyrightNotice].some((value) => value !== undefined);
+
+/** An ImageObject: a bare URL, or with details and license metadata, in which case `contentUrl` repeats the URL. */
+export function buildImageObject(image: string | ImageInput) {
+  if (typeof image === 'string') return { '@type': 'ImageObject' as const, url: image };
+  return {
+    '@type': 'ImageObject' as const,
+    url: image.url,
+    ...(hasLicenseMetadata(image) && { contentUrl: image.url }),
+    ...(image.width && { width: image.width }),
+    ...(image.height && { height: image.height }),
+    ...(image.format && { encodingFormat: image.format }),
+    ...(image.caption && { caption: image.caption }),
+    ...(image.license && { license: image.license }),
+    ...(image.acquireLicensePage && { acquireLicensePage: image.acquireLicensePage }),
+    ...(image.creditText && { creditText: image.creditText }),
+    ...(image.creator && { creator: buildReferences(image.creator, 'Person') }),
+    ...(image.copyrightNotice && { copyrightNotice: image.copyrightNotice }),
+  };
 }
 
 type ItemListInput = {

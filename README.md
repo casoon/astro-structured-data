@@ -105,7 +105,7 @@ Imported from `@casoon/astro-structured-data/components`. Each page has an examp
 | Component | Purpose |
 |---|---|
 | [`ArticleSchema`](https://casoon.github.io/astro-structured-data/docs/components/article/) | Blog posts, news and articles (`BlogPosting`, `Article`, `NewsArticle`) |
-| [`FAQSchema`](https://casoon.github.io/astro-structured-data/docs/components/faq/) | Question and answer pages (`FAQPage`) |
+| [`FAQSchema`](https://casoon.github.io/astro-structured-data/docs/components/faq/) | Question and answer pages (`FAQPage`); Google no longer shows FAQ rich results (since May 2026) |
 | [`ProductSchema`](https://casoon.github.io/astro-structured-data/docs/components/product/) | Products with offers, ratings, shipping and returns |
 | [`LocalBusinessSchema`](https://casoon.github.io/astro-structured-data/docs/components/local-business/) | Address, phone, opening hours and service area of a business, as `LocalBusiness` or a subtype such as `Bakery` |
 | [`EventSchema`](https://casoon.github.io/astro-structured-data/docs/components/event/) | On-site, online and hybrid events |
@@ -123,6 +123,7 @@ Imported from `@casoon/astro-structured-data/components`. Each page has an examp
 | [`ItemListSchema`](https://casoon.github.io/astro-structured-data/docs/components/item-list/) | A list of links, embedded nodes or references |
 | [`SoftwareSourceCodeSchema`](https://casoon.github.io/astro-structured-data/docs/components/software-source-code/) | An open source project with repository, language and license |
 | [`CreativeWorkSchema`](https://casoon.github.io/astro-structured-data/docs/components/creative-work/) | A work or a series of works with its parts |
+| [`ImageSchema`](https://casoon.github.io/astro-structured-data/docs/components/image/) | An image with license metadata (creator, credit, copyright notice, license) |
 | [`BreadcrumbSchema`, `AutoBreadcrumbSchema`](https://casoon.github.io/astro-structured-data/docs/components/breadcrumbs/) | Breadcrumb trails, given or built from the URL path |
 | [`Schema`, `SchemaGraph`](https://casoon.github.io/astro-structured-data/docs/components/schema/) | Any other schema.org type; the position of the page's `@graph` block |
 

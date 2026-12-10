@@ -13,7 +13,7 @@ import { ArticleSchema, FAQSchema } from '@casoon/astro-structured-data/componen
 | Component | schema.org type | Required props |
 | --- | --- | --- |
 | [`ArticleSchema`](../../components/article/) | `BlogPosting` (default), `Article`, `NewsArticle` | `title`, `description`, `datePublished`, `authorName` or `authors` |
-| [`FAQSchema`](../../components/faq/) | `FAQPage` | `questions` |
+| [`FAQSchema`](../../components/faq/) | `FAQPage` (no Google FAQ rich result since May 2026) | `questions` |
 | [`ProductSchema`](../../components/product/) | `Product` | `name`, `description`, `imageUrl` |
 | [`LocalBusinessSchema`](../../components/local-business/) | `LocalBusiness` or a subtype | `name` (or `defaultLocalBusiness.name`) |
 | [`EventSchema`](../../components/event/) | `Event` | `name`, `startDate`; venue and/or `onlineUrl` by `attendanceMode` |
@@ -31,6 +31,7 @@ import { ArticleSchema, FAQSchema } from '@casoon/astro-structured-data/componen
 | [`ItemListSchema`](../../components/item-list/) | `ItemList` | `items` |
 | [`SoftwareSourceCodeSchema`](../../components/software-source-code/) | `SoftwareSourceCode` | `name` |
 | [`CreativeWorkSchema`](../../components/creative-work/) | `CreativeWork` or `CreativeWorkSeries` | `name` |
+| [`ImageSchema`](../../components/image/) | `ImageObject` with license metadata | `contentUrl` and one of `creator`, `creditText`, `copyrightNotice`, `license` |
 | [`BreadcrumbSchema`](../../components/breadcrumbs/) | `BreadcrumbList` | `items` |
 | [`AutoBreadcrumbSchema`](../../components/breadcrumbs/) | `BreadcrumbList` from the URL path | – |
 | [`Schema`](../../components/schema/) | any, from `item['@type']` | `item` |

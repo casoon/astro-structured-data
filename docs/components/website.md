@@ -8,10 +8,14 @@ order: 11
 as a whole. Google uses the site name for the name shown next to search results; see [Google:
 Site names](https://developers.google.com/search/docs/appearance/site-names). With
 `searchQueryInput` it adds a [`SearchAction`](https://schema.org/SearchAction) that describes
-the site's search URL as schema.org markup. Google used this markup for the sitelinks search
-box, which it no longer shows since 21 November 2024 ([Google Search Central
-blog](https://developers.google.com/search/blog/2024/10/sitelinks-search-box)); the
-`SearchAction` remains valid schema.org markup and does not trigger a Google search feature.
+the site's search URL as schema.org markup.
+
+**Status of `searchQueryInput`:** Google retired the sitelinks search box on 21 November 2024
+([Google Search Central
+blog](https://developers.google.com/search/blog/2024/10/sitelinks-search-box)), so the
+`SearchAction` no longer triggers a Google search feature. It remains valid schema.org markup,
+the prop is marked `@deprecated` in the types, and the Dev Toolbar shows it as "No rich result
+anymore". Without `searchQueryInput`, the site name is all Google reads from this component.
 
 Place it once, on the home page or in the base layout. For a single page, use
 [`WebPageSchema`](../webpage/).

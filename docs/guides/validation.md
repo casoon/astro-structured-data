@@ -98,3 +98,8 @@ field:
 Recommended fields are optional props that Google's rich result guidelines list as beneficial;
 leaving them out does not break validation. Turn the warnings off with
 `structuredData({ warnOnMissingRecommended: false })`.
+
+One recommendation depends on a value: an item with `isAccessibleForFree: false` should mark
+its paywalled section with a `hasPart` `WebPageElement` that has a `cssSelector`
+(`paywalledSelector` on `ArticleSchema` and `WebPageSchema`). The report lists `hasPart` as
+missing when it is not there.

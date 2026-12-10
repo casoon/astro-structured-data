@@ -9,10 +9,10 @@ order: 9
 [`Answer`](https://schema.org/Answer). Use it on a page whose main content is a list of
 questions and answers.
 
-Google retired FAQ rich results in May 2026, so the markup no longer produces an FAQ display in
-Google Search. It is still valid schema.org markup that other consumers can read, and the Dev
-Toolbar notes the retirement in its FAQ preview. Google's former FAQ documentation now
-redirects to the announcement in [Google Search
+**Status:** Google retired FAQ rich results on 7 May 2026 and removed its FAQ documentation.
+The markup no longer produces an FAQ display in Google Search. `FAQPage` remains valid
+schema.org markup that other consumers can read, and the component keeps working unchanged. The
+Dev Toolbar marks it as "No rich result anymore". The announcement is in [Google Search
 updates](https://developers.google.com/search/updates#removing-faq-rich-result).
 
 ## Example

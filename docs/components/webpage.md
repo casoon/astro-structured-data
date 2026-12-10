@@ -114,6 +114,39 @@ With `generateMeta: true` the same component produces these tags:
 <meta name="twitter:card" content="summary_large_image">
 ```
 
+## Image metadata
+
+`image` also takes an object with license metadata (see [`ImageSchema`](../image/)):
+
+```astro
+<WebPageSchema
+  title="Harbour"
+  image={{
+    url: 'https://example.com/photos/harbour.jpg',
+    creditText: 'Ada Lovelace / Example Photos',
+    license: 'https://example.com/license/',
+  }}
+/>
+```
+
+The image is output with `url`, `contentUrl` and the license fields. The object carries its own
+`width`, `height`, `format` and `caption`; the separate `imageWidth`, `imageHeight`,
+`imageFormat` and `imageCaption` are not allowed with it.
+
+## Paywalled content
+
+With `isAccessibleForFree={false}`, `paywalledSelector` names the paywalled sections by CSS
+selector, as in [`ArticleSchema`](../article/#paywalled-content):
+
+```astro
+<WebPageSchema title="Report" isAccessibleForFree={false} paywalledSelector={['.teaser-gate', '.full-text']} />
+```
+
+Each selector becomes a `hasPart` entry `{ "@type": "WebPageElement", "isAccessibleForFree": false, "cssSelector": "…" }`,
+next to the references from `hasPart`. `paywalledSelector` is only allowed with
+`isAccessibleForFree={false}`; `isAccessibleForFree={false}` without it is reported as a
+missing recommended field.
+
 ## Linking to the website
 
 `isPartOf` points the page to its website (or any other parent) by `id` or `url`; `hasPart`
@@ -217,7 +250,8 @@ hints](../../guides/meta-tags/#robots-and-alternates).
 | `datePublished` | `string \| Date` (ISO 8601) | No (recommended) | – | Publication date. |
 | `dateModified` | `string \| Date` (ISO 8601) | No (recommended) | `datePublished` | Last modification date. |
 | `isAccessibleForFree` | `boolean` | No | `true` | Whether the content is free to access. Always output. |
-| `image` | `string` (absolute URL or `/path`) | No (recommended) | – | Page image, output as an `ImageObject`. |
+| `paywalledSelector` | `string \| string[]` (CSS selectors) | No | – | The paywalled sections, output as `hasPart` `WebPageElement`s; needs `isAccessibleForFree={false}` |
+| `image` | `string \| ImageObject` (absolute URL or `/path`) | No (recommended) | – | Page image, output as an `ImageObject`. An object `{ url, width?, height?, format?, caption?, license?, acquireLicensePage?, creditText?, creator?, copyrightNotice? }` adds [image metadata](#image-metadata). |
 | `imageWidth` | `number` (positive integer) | No | – | Image width in pixels. |
 | `imageHeight` | `number` (positive integer) | No | – | Image height in pixels. |
 | `imageFormat` | `string` (MIME type, e.g. `image/jpeg`) | No | – | Output as `encodingFormat`. |
