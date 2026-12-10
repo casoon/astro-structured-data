@@ -93,6 +93,8 @@ const cases: Case[] = [
       applicationCategory: 'DeveloperApplication', price: 0, priceCurrency: 'EUR', ratingValue: 4, reviewCount: 10,
     },
   },
+  { name: 'PersonSchema', component: C.PersonSchema, type: 'Person', minimal: { name: 'Ada' }, full: { name: 'Ada' } },
+  { name: 'ServiceSchema', component: C.ServiceSchema, type: 'Service', minimal: { name: 'Audit' }, full: { name: 'Audit' } },
   {
     name: 'VideoSchema', component: C.VideoSchema, type: 'VideoObject', minimal: video,
     full: { ...video, duration: 'PT1M30S', contentUrl: '/clip.mp4', interactionCount: 5, publisher: { name: 'Pub' } },
