@@ -6,8 +6,24 @@ reconstructed from the commit history.
 
 ## [Unreleased]
 
+### Added
+
+- **ServiceSchema:** new component for a `Service` with `provider`, `areaServed`, `audience`,
+  `offers` (also as price range via `priceSpecification`) and `mainEntityOfPage`.
+- **PersonSchema:** new component for a `Person` as a node of its own with a fixed `id`
+  (`jobTitle`, `worksFor`, `knowsAbout`, `address`, `sameAs`, `imageUrl`).
+- **References:** components accept links to other nodes by `id` or `url` (`author`, `publisher`,
+  `creator`, `about`, `mainEntity`, `isPartOf`, `founder`) wherever schema.org knows the
+  property. The table in
+  [Graph mode](https://casoon.github.io/astro-structured-data/docs/guides/graph-mode/) lists
+  which component takes which.
+- **LocalBusinessSchema:** `alternateName`, `legalName`, `logoUrl`, `vatID`, `taxID`,
+  `knowsAbout` and `contactPoint`, also in `defaultLocalBusiness`, so one node can be
+  organization and local business at once, for example a `ProfessionalService`.
+
 ### Changed
 
+- **ArticleSchema:** the error for a missing author names `author` as well.
 - **Pages:** the project site uses the current shared theme (0.27.0).
 - **Pages:** the footer links the matching CASOON service page.
 
