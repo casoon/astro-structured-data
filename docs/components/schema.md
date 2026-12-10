@@ -1,7 +1,7 @@
 ---
 title: Schema and SchemaGraph
 description: Schema outputs any schema.org object as given, for types without a dedicated component; SchemaGraph marks where the page's @graph block goes in graph mode.
-order: 16
+order: 18
 sidebarLabel: Schema and SchemaGraph
 ---
 

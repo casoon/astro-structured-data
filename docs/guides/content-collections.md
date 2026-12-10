@@ -22,9 +22,9 @@ import {
 
 Available: `articleZodSchema`, `autoBreadcrumbZodSchema`, `breadcrumbZodSchema`,
 `collectionPageZodSchema`, `eventZodSchema`, `faqZodSchema`, `jobPostingZodSchema`,
-`localBusinessZodSchema`, `organizationZodSchema`, `productZodSchema`,
-`profilePageZodSchema`, `recipeZodSchema`, `softwareAppZodSchema`, `videoZodSchema`,
-`webPageZodSchema`, `webSiteZodSchema`.
+`localBusinessZodSchema`, `organizationZodSchema`, `personZodSchema`, `productZodSchema`,
+`profilePageZodSchema`, `recipeZodSchema`, `serviceZodSchema`, `softwareAppZodSchema`,
+`videoZodSchema`, `webPageZodSchema`, `webSiteZodSchema`.
 
 The exported schemas ignore unknown top-level keys, so they can be used directly for content
 collections whose frontmatter has additional fields. The components themselves are strict.

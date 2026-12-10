@@ -26,6 +26,8 @@ import { ArticleSchema, FAQSchema } from '@casoon/astro-structured-data/componen
 | [`SoftwareAppSchema`](../../components/software-app/) | `SoftwareApplication` | `name` |
 | [`RecipeSchema`](../../components/recipe/) | `Recipe` | `name`, `description`, `imageUrl`, `authorName`, `ingredients`, `instructions` |
 | [`VideoSchema`](../../components/video/) | `VideoObject` | `name`, `description`, `thumbnailUrl`, `uploadDate`; `contentUrl` or `embedUrl` |
+| [`ServiceSchema`](../../components/service/) | `Service` | `name` |
+| [`PersonSchema`](../../components/person/) | `Person` | `name` |
 | [`BreadcrumbSchema`](../../components/breadcrumbs/) | `BreadcrumbList` | `items` |
 | [`AutoBreadcrumbSchema`](../../components/breadcrumbs/) | `BreadcrumbList` from the URL path | – |
 | [`Schema`](../../components/schema/) | any, from `item['@type']` | `item` |

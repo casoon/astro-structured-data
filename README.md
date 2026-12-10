@@ -118,6 +118,8 @@ Imported from `@casoon/astro-structured-data/components`. Each page has an examp
 | [`SoftwareAppSchema`](https://casoon.github.io/astro-structured-data/docs/components/software-app/) | Apps with price, rating, OS and category |
 | [`RecipeSchema`](https://casoon.github.io/astro-structured-data/docs/components/recipe/) | Recipes with ingredients, steps and times |
 | [`VideoSchema`](https://casoon.github.io/astro-structured-data/docs/components/video/) | Videos (`VideoObject`) |
+| [`ServiceSchema`](https://casoon.github.io/astro-structured-data/docs/components/service/) | A service with provider, area served, audience and offers |
+| [`PersonSchema`](https://casoon.github.io/astro-structured-data/docs/components/person/) | A person as a node of its own, referenced as author, creator or founder |
 | [`BreadcrumbSchema`, `AutoBreadcrumbSchema`](https://casoon.github.io/astro-structured-data/docs/components/breadcrumbs/) | Breadcrumb trails, given or built from the URL path |
 | [`Schema`, `SchemaGraph`](https://casoon.github.io/astro-structured-data/docs/components/schema/) | Any other schema.org type; the position of the page's `@graph` block |
 

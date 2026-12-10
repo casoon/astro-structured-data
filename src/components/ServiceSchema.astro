@@ -1,0 +1,41 @@
+---
+import Schema from './Schema.astro';
+import { serviceZodSchema, type ServiceProps } from '../zod';
+import { parseProps } from '../utils/validate';
+import { buildReference, buildServedAreas } from '../utils/reference';
+
+type Props = ServiceProps;
+
+const {
+  changefreq,
+  meta,
+  priority,
+  id,
+  name,
+  description,
+  url,
+  serviceType,
+  provider,
+  areaServed,
+  audience,
+  offers,
+  mainEntityOfPage,
+} = parseProps('ServiceSchema', serviceZodSchema, Astro.props, Astro.url.pathname);
+
+const buildAudience = (a: { audienceType: string }) => ({ '@type': 'Audience', audienceType: a.audienceType });
+
+const serviceSchema: Record<string, any> = {
+  '@type': 'Service',
+  ...(id && { '@id': id }),
+  name,
+  ...(description && { description }),
+  ...(serviceType && { serviceType }),
+  ...(url && { url }),
+  ...(mainEntityOfPage && { mainEntityOfPage: buildReference(mainEntityOfPage, 'WebPage') }),
+  ...(provider && { provider: buildReference(provider, 'Organization') }),
+  ...(areaServed && { areaServed: buildServedAreas(areaServed) }),
+  ...(audience && { audience: Array.isArray(audience) ? audience.map(buildAudience) : buildAudience(audience) }),
+  ...(offers && { offers }),
+};
+---
+<Schema item={serviceSchema} changefreq={changefreq} priority={priority} meta={meta} />
