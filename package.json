@@ -1,8 +1,11 @@
 {
   "name": "@casoon/astro-structured-data",
-  "version": "2.14.0",
+  "version": "2.14.1",
   "description": "An Astro integration to automatically generate structured data (JSON-LD) for articles, FAQs, products, recipes, videos, breadcrumbs, local businesses, events, and more.",
   "homepage": "https://casoon.github.io/astro-structured-data/",
+  "bugs": {
+    "url": "https://github.com/casoon/astro-structured-data/issues"
+  },
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
