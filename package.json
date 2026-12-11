@@ -65,6 +65,7 @@
     "astro": "^5.0.0 || ^6.0.0 || ^7.0.0"
   },
   "dependencies": {
+    "@casoon/structured-data-wasm": "^0.1.0",
     "schema-dts": "^2.0.0",
     "zod": "^4.4.3"
   },

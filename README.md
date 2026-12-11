@@ -139,8 +139,8 @@ Zod schemas for every component, `validateRecommended` and `calculateReadingTime
 - **[Validation](https://casoon.github.io/astro-structured-data/docs/guides/validation/):** props are checked against Zod schemas at render time (ISO formats, cross-field rules, schema.org objects, unknown props); invalid data fails the build or, in SSR, the request.
 - **[Meta tags and sitemap hints](https://casoon.github.io/astro-structured-data/docs/guides/meta-tags/):** with `generateMeta: true`, canonical, Open Graph and Twitter tags come from the most page-specific schema; tags your layout sets win. `changefreq` and `priority` are passed to post-build sitemap generators.
 - **[Graph mode](https://casoon.github.io/astro-structured-data/docs/guides/graph-mode/):** with `useGraph: true`, all schemas of a page are merged into one `@graph` block, linked by `@id`.
-- **[Dev Toolbar](https://casoon.github.io/astro-structured-data/docs/guides/dev-toolbar/):** in `astro dev`, a panel previews each schema of the page as a rich result and lists missing fields.
-- **[Build check](https://casoon.github.io/astro-structured-data/docs/guides/dev-toolbar/#the-build-report):** after `astro build`, every JSON-LD block is parsed and missing recommended fields are listed per type.
+- **[Dev Toolbar](https://casoon.github.io/astro-structured-data/docs/guides/dev-toolbar/):** in `astro dev`, a panel previews each schema of the page as a rich result and lists the findings of the same checks.
+- **[Build check](https://casoon.github.io/astro-structured-data/docs/guides/dev-toolbar/#the-build-report):** after `astro build`, every JSON-LD block is parsed and checked with the [web-checks](https://casoon.github.io/barrierlab/docs/packages/web-checks/) rules (`@casoon/structured-data-wasm`): missing required and recommended properties, vocabulary issues, duplicate types and, with `siteProfile`, usual types that no page carries.
 - **[On-demand rendering](https://casoon.github.io/astro-structured-data/docs/guides/on-demand-rendering/):** works the same with an adapter; how streaming and errors behave there.
 
 ## Compatibility

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import * as C from '../src/components/index.ts';
-import { collectWarnings, retiredFeatureNote } from '../src/toolbar/checks.ts';
+import { retiredFeatureNote } from '../src/toolbar/checks.ts';
+import { webChecks } from '../src/utils/web-checks.ts';
 import { generateMetaTags } from '../src/utils/meta.ts';
 import { missingRecommended } from '../src/zod.ts';
 import { render } from './helpers.ts';
@@ -169,14 +170,15 @@ describe('paywalledSelector', () => {
     expect(missingRecommended(await first(C.ArticleSchema, article)).some((f) => f.startsWith('hasPart'))).toBe(false);
   });
 
-  test('Dev Toolbar warns about an unmarked paywall', () => {
-    const warns = (data: any) => collectWarnings({ '@context': 'https://schema.org', ...data }, false).filter((w) => /paywalled/.test(w));
-    expect(warns({ '@type': 'WebPage', name: 'P', isAccessibleForFree: false })).toHaveLength(1);
-    expect(warns({
+  test('web-checks asks for a marked paywalled section', () => {
+    const missing = (data: any) => webChecks().assess([JSON.stringify({ '@context': 'https://schema.org', ...data })]).blocks[0].nodes
+      .flatMap((node) => node.assessments).filter((a) => a.feature === 'paywalled_content').flatMap((a) => a.missing_recommended ?? []);
+    expect(missing({ '@type': 'WebPage', name: 'P', isAccessibleForFree: false })).toEqual(['hasPart']);
+    expect(missing({
       '@type': 'WebPage', name: 'P', isAccessibleForFree: false,
       hasPart: { '@type': 'WebPageElement', isAccessibleForFree: false, cssSelector: '.p' },
     })).toEqual([]);
-    expect(warns({ '@type': 'WebPage', name: 'P', isAccessibleForFree: true })).toEqual([]);
+    expect(missing({ '@type': 'WebPage', name: 'P', isAccessibleForFree: true })).toEqual([]);
   });
 });
 

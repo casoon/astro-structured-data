@@ -25,7 +25,20 @@ afterEach(async () => {
 async function buildDone(html: string, options: Parameters<typeof structuredData>[0] = {}) {
   dir = await mkdtemp(join(tmpdir(), 'structured-data-'));
   await writeFile(join(dir, 'index.html'), html);
-  const logger = { warn: vi.fn() };
+  const logger = { warn: vi.fn(), info: vi.fn() };
+  await structuredData(options).hooks['astro:build:done']!({ dir: pathToFileURL(`${dir}/`), logger } as any);
+  notes = logger.info.mock.calls.map(([message]) => message as string);
+  return logger.warn.mock.calls.map(([message]) => message as string);
+}
+
+/** Notes (not warnings) of the last `buildDone`. */
+let notes: string[] = [];
+
+/** Builds several pages at once; returns the warnings. */
+async function buildDonePages(pages: Record<string, string>, options: Parameters<typeof structuredData>[0] = {}) {
+  dir = await mkdtemp(join(tmpdir(), 'structured-data-'));
+  for (const [name, html] of Object.entries(pages)) await writeFile(join(dir, name), html);
+  const logger = { warn: vi.fn(), info: vi.fn() };
   await structuredData(options).hooks['astro:build:done']!({ dir: pathToFileURL(`${dir}/`), logger } as any);
   return logger.warn.mock.calls.map(([message]) => message as string);
 }
@@ -86,17 +99,39 @@ test('checks every item of a top-level JSON-LD array', async () => {
   expect(warnings.join('\n')).toMatch(/Organization is missing recommended field "sameAs"/);
 });
 
-test('warns about missing recommended fields using schema.org paths', async () => {
+test('warns about missing recommended fields from web-checks', async () => {
   const warnings = await buildDone(jsonLd({ '@type': 'ProfilePage', mainEntity: { '@type': 'Person', name: 'Ada' } }));
-  expect(warnings.join('\n')).toMatch(/"mainEntity\.description"/);
-  expect(warnings.join('\n')).toMatch(/"mainEntity\.image"/);
-  expect(warnings.join('\n')).toMatch(/"mainEntity\.sameAs"/);
+  expect(warnings.join('\n')).toMatch(/ProfilePage is missing recommended field "dateCreated"/);
+  expect(warnings.join('\n')).toMatch(/ProfilePage is missing recommended field "dateModified"/);
+});
+
+test('warns about missing required properties once across pages, with the first file', async () => {
+  const page = jsonLd({ '@context': 'https://schema.org', '@type': 'Event', name: 'Meetup' });
+  const warnings = await buildDonePages({ 'a.html': page, 'b.html': page }, { warnOnMissingRecommended: false });
+  const required = warnings.filter((w) => /missing required property/.test(w));
+  expect(required.length).toBeGreaterThan(0);
+  expect(new Set(required).size).toBe(required.length);
+  expect(required.join('\n')).toMatch(/Event is missing required property "startDate" for event in a\.html/);
+});
+
+test('reports vocabulary issues and duplicate types', async () => {
+  const org = { '@context': 'https://schema.org', '@type': 'Organization', name: 'ACME', foo: 1 };
+  const html = `<script type="application/ld+json">${JSON.stringify(org)}</script><script type="application/ld+json">${JSON.stringify(org)}</script>`;
+  const warnings = await buildDone(html, { warnOnMissingRecommended: false });
+  expect(warnings.join('\n')).toMatch(/Organization: unknown property "foo"/);
+  expect(warnings.join('\n')).toMatch(/Organization appears in 2 separate JSON-LD blocks on one page/);
+});
+
+test('notes retired features without warning', async () => {
+  const warnings = await buildDone(jsonLd({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: [{ '@type': 'Question', name: 'Q', acceptedAnswer: { '@type': 'Answer', text: 'A' } }] }));
+  expect(warnings.join('\n')).not.toMatch(/FAQPage/);
+  expect(notes.join('\n')).toMatch(/FAQPage: Google no longer shows a rich result for faq/);
 });
 
 test('checks items inside @graph and stays quiet when everything is present', async () => {
   const warnings = await buildDone(jsonLd({
     '@context': 'https://schema.org',
-    '@graph': [{ '@type': 'Organization', name: 'ACME', sameAs: ['https://x.com/acme'], telephone: '1', email: 'a@b.example', address: {} }],
+    '@graph': [{ '@type': 'Organization', name: 'ACME', url: 'https://acme.example', logo: 'https://acme.example/logo.png', sameAs: ['https://x.com/acme'], telephone: '1', email: 'a@b.example', address: { '@type': 'PostalAddress', addressCountry: 'DE' } }],
   }));
   expect(warnings).toEqual([]);
 });
@@ -132,4 +167,38 @@ test('rejects an unknown time zone', () => {
 test('warns about date-times without a time zone in the built pages', async () => {
   const warnings = await buildDone(jsonLd({ '@context': 'https://schema.org', '@type': 'ProfilePage', dateModified: '2026-11-15', mainEntity: { '@type': 'Person', name: 'Ada' } }), { warnOnMissingRecommended: false });
   expect(warnings).toEqual([expect.stringMatching(/ProfilePage "dateModified" in index\.html has no time or time zone: "2026-11-15"/)]);
+});
+
+test('rejects an unknown siteProfile', () => {
+  expect(() => structuredData({ siteProfile: 'webshop' as any })).toThrow(/siteProfile/);
+  expect(() => structuredData({ siteProfile: { type: 'shop', ignore: [''] } })).toThrow(/siteProfile/);
+  expect(() => structuredData({ siteProfile: { type: 'nope' as any } })).toThrow(/siteProfile/);
+  expect(() => structuredData({ siteProfile: { type: 'company', ignore: ['Person'] } })).not.toThrow();
+});
+
+test('siteProfile hints at types missing from every page', async () => {
+  const org = jsonLd({ '@context': 'https://schema.org', '@type': 'Organization', name: 'ACME' });
+  const site = jsonLd({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'ACME', url: 'https://acme.example' });
+  const warnings = (await buildDonePages({ 'a.html': org, 'b.html': site }, { siteProfile: 'company', warnOnMissingRecommended: false }))
+    .filter((w) => w.includes('siteProfile'));
+  expect(warnings.some((w) => /no Service or Product on any page/.test(w))).toBe(true);
+  expect(warnings.some((w) => /no ContactPage/.test(w))).toBe(true);
+  expect(warnings.some((w) => /no WebSite|no Organization/.test(w))).toBe(false);
+});
+
+test('siteProfile ignore silences expectations; none and unset check nothing', async () => {
+  const org = jsonLd({ '@context': 'https://schema.org', '@type': 'Organization', name: 'ACME' });
+  const hints = async (siteProfile?: any) => (await buildDone(org, { siteProfile, warnOnMissingRecommended: false })).filter((w) => w.includes('siteProfile'));
+  expect((await hints({ type: 'company', ignore: ['Person'] })).some((w) => /Person/.test(w))).toBe(false);
+  expect((await hints('company')).some((w) => /Person/.test(w))).toBe(true);
+  expect(await hints('none')).toEqual([]);
+  expect(await hints(undefined)).toEqual([]);
+});
+
+test('the siteProfile options match the profiles web-checks knows', async () => {
+  const { siteProfiles } = await import('@casoon/structured-data-wasm');
+  const { webChecks } = await import('../src/utils/web-checks.ts');
+  webChecks();
+  const { SITE_PROFILES } = await import('../src/zod.ts');
+  expect([...SITE_PROFILES].sort()).toEqual(siteProfiles().map((p) => p.profile).sort());
 });

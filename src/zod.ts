@@ -1334,6 +1334,10 @@ export type ReviewProps = z.input<typeof reviewZodSchema> & SitemapProps;
 // Integration options
 // ---------------------------------------------------------------------------
 
+/** Kinds of website `siteProfile` knows; the expectations per kind live in web-checks. */
+export const SITE_PROFILES = ['company', 'local_business', 'blog', 'shop', 'software', 'agency', 'docs', 'event', 'association', 'person', 'none'] as const;
+const siteProfileType = z.enum(SITE_PROFILES);
+
 export const structuredDataOptionsSchema = z.strictObject({
   siteUrl: httpUrl.optional(),
   useGraph: z.boolean().optional(),
@@ -1343,6 +1347,7 @@ export const structuredDataOptionsSchema = z.strictObject({
   twitterSite: z.string().regex(/^@\w{1,15}$/, 'Must be a handle like "@example"').optional(),
   twitterCreator: z.string().regex(/^@\w{1,15}$/, 'Must be a handle like "@example"').optional(),
   warnOnMissingRecommended: z.boolean().optional(),
+  siteProfile: z.union([siteProfileType, z.strictObject({ type: siteProfileType, ignore: z.array(text).optional() })]).optional(),
   timeZone: z.string().refine((zone) => {
     try {
       new Intl.DateTimeFormat('en-US', { timeZone: zone });
