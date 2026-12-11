@@ -236,3 +236,11 @@ test('the siteProfile options match the profiles web-checks knows', async () => 
   const { SITE_PROFILES } = await import('../src/zod.ts');
   expect([...SITE_PROFILES].sort()).toEqual(siteProfiles().map((p) => p.profile).sort());
 });
+
+test('a recommended-field warning names the first page that has the gap', async () => {
+  const org = jsonLd({ '@context': 'https://schema.org', '@type': 'Organization', name: 'ACME' });
+  const warnings = await buildDonePages({ 'a.html': org, 'b.html': org });
+  const sameAs = warnings.filter((w) => /missing recommended field "sameAs"/.test(w));
+  expect(sameAs).toHaveLength(1);
+  expect(sameAs[0]).toMatch(/"sameAs" in a\.html — add it/);
+});

@@ -145,7 +145,7 @@ export default function structuredData(options: StructuredDataOptions = {}): Ast
             for (const { key, message } of findings.required) warnOnce(key, `${message} in ${file}`);
             if (options.warnOnMissingRecommended !== false) {
               for (const { key, message } of findings.recommended) {
-                warnOnce(key, `${message} — add it for richer search results. Disable with warnOnMissingRecommended: false`);
+                warnOnce(key, `${message} in ${file} — add it for richer search results. Disable with warnOnMissingRecommended: false`);
               }
             }
             for (const { key, message } of findings.vocab) warnOnce(key, `${message} in ${file}`);
