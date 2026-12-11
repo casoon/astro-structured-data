@@ -92,6 +92,14 @@ import { SoftwareAppSchema } from '@casoon/astro-structured-data/components';
 | `changefreq` | `'always' \| 'hourly' \| 'daily' \| 'weekly' \| 'monthly' \| 'yearly' \| 'never'` | No | – | Sitemap hint, see [Sitemap hints](../../guides/meta-tags/#sitemap-hints). |
 | `priority` | `number` (0–1) | No | – | Sitemap hint. |
 
+## Rich result
+
+Google shows a software app rich result only with a price and a rating: set `price` +
+`priceCurrency` (`0` for a free app) and `ratingValue` with `reviewCount` or `ratingCount`, or
+`reviews`. Without them the markup stays valid, the page just gets no rich result, and the build
+log says which part is missing. The component does not require them, because a new app has no
+ratings yet.
+
 ## Rules
 
 - `price` and `priceCurrency` only together: `price` without a currency fails with

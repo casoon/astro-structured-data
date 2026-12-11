@@ -18,5 +18,6 @@ const breadcrumbSchema: BreadcrumbList = {
     item: item.url,
   })),
 };
+// Google shows a breadcrumb trail only from two entries on; a single entry is left out entirely.
 ---
-<Schema item={breadcrumbSchema} changefreq={changefreq} priority={priority} meta={meta} />
+{items.length >= 2 && <Schema item={breadcrumbSchema} changefreq={changefreq} priority={priority} meta={meta} />}

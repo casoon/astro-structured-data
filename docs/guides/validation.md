@@ -86,10 +86,12 @@ results come from [web-checks](https://casoon.github.io/barrierlab/docs/packages
 the result does not depend on which component or hand-written block produced the markup. Each
 message is logged once across all pages:
 
-- **Missing required properties** of a rich-result feature, with the first file that has the gap:
+- **Properties Google requires for a rich result**, with the first file that has the gap. The
+  markup stays valid schema.org; the page only gets no rich result of that kind. Each component
+  page lists which props a rich result needs:
 
 ```
-[structured-data] Event is missing required property "startDate" for event in events/index.html
+[structured-data] Event: Google shows no event rich result without "startDate" in events/index.html
 ```
 
 - **Missing recommended properties**, nested properties as dot paths. Turn these off with

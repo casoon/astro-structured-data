@@ -35,7 +35,8 @@ const cases: Case[] = [
   { name: 'AutoBreadcrumbSchema', component: C.AutoBreadcrumbSchema, type: 'BreadcrumbList', minimal: {}, full: {} },
   {
     name: 'BreadcrumbSchema', component: C.BreadcrumbSchema, type: 'BreadcrumbList',
-    minimal: { items: [{ name: 'Home', url: '/' }] }, full: { items: [{ name: 'Home', url: '/' }] },
+    minimal: { items: [{ name: 'Home', url: '/' }, { name: 'Blog', url: '/blog/' }] },
+    full: { items: [{ name: 'Home', url: '/' }, { name: 'Blog', url: '/blog/' }] },
   },
   {
     name: 'CollectionPageSchema', component: C.CollectionPageSchema, type: 'CollectionPage',
@@ -180,14 +181,9 @@ const missingRequired = (data: unknown[]) =>
     .filter((assessment) => assessment.missing_required?.length)
     .map((assessment) => `${assessment.schema_type}/${assessment.feature}: ${assessment.missing_required!.join(', ')}`);
 
-// A breadcrumb trail needs two entries for Google; the one-entry example above is only a prop-shape example.
-const contractProps: Record<string, Record<string, unknown>> = {
-  BreadcrumbSchema: { items: [{ name: 'Home', url: '/' }, { name: 'Blog', url: '/blog/' }] },
-};
-
-describe.each(cases)('web-checks contract: $name', ({ name, component, full }) => {
+describe.each(cases)('web-checks contract: $name', ({ component, full }) => {
   test('complete props have no missing required properties', async () => {
-    const { scripts } = await render(component, contractProps[name] ?? full);
+    const { scripts } = await render(component, full);
     expect(missingRequired(scripts.map(({ data }) => data))).toEqual([]);
   });
 });
@@ -355,7 +351,7 @@ describe('no fabricated or dropped data', () => {
       [C.ProductSchema, product], [C.EventSchema, event], [C.RecipeSchema, recipe], [C.VideoSchema, video],
       [C.JobPostingSchema, job], [C.SoftwareAppSchema, { name: 'App' }],
       [C.CollectionPageSchema, { name: 'List', description: 'Items', products: [{ name: 'Gadget', url: '/gadget/' }] }],
-      [C.BreadcrumbSchema, { items: [{ name: 'Home', url: '/' }] }],
+      [C.BreadcrumbSchema, { items: [{ name: 'Home', url: '/' }, { name: 'Blog', url: '/blog/' }] }],
       [C.FAQSchema, { questions: [{ question: 'Q?', answer: 'A.' }] }],
     ];
     for (const [component, props] of cases) {
@@ -664,6 +660,19 @@ describe('invalid data fails the build', () => {
   test('Schema rejects sitemap hints that disagree between item and props', async () => {
     await expect(render(C.Schema, { item: { '@type': 'Thing', changefreq: 'daily' }, changefreq: 'weekly' }))
       .rejects.toThrow(/Conflicting sitemap changefreq/);
+  });
+});
+
+describe('breadcrumbs need two entries', () => {
+  test('one entry renders nothing', async () => {
+    expect((await render(C.BreadcrumbSchema, { items: [{ name: 'Home', url: '/' }] })).scripts).toEqual([]);
+    expect((await render(C.AutoBreadcrumbSchema, {}, {}, '/')).scripts).toEqual([]);
+    expect((await render(C.AutoBreadcrumbSchema, { ignoreSegments: ['blog', 'post'] })).scripts).toEqual([]);
+  });
+
+  test('the home page gets a trail once an entry is added', async () => {
+    const { scripts } = await render(C.AutoBreadcrumbSchema, { appendBreadcrumbs: [{ name: 'News', url: '/news/' }] }, {}, '/');
+    expect(scripts[0].data.itemListElement).toHaveLength(2);
   });
 });
 

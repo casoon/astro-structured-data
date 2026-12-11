@@ -23,6 +23,13 @@ reconstructed from the commit history.
   `recommended()` markers in the Zod schemas, so the list differs for some types (for example
   `Organization` asks for `url`, `logo` and `address`). `validateRecommended` and
   `missingRecommended` in `/zod` are unchanged.
+- **Breadcrumbs:** `BreadcrumbSchema` and `AutoBreadcrumbSchema` render nothing when the trail
+  has only one entry (for example `AutoBreadcrumbSchema` on the home page), since Google shows a
+  breadcrumb trail from two entries on.
+- **Build:** a missing property Google requires reads as the consequence, for example
+  `Event: Google shows no event rich result without "startDate"`. Product, LocalBusiness and
+  SoftwareApp document which props a rich result needs, for example
+  [Product](https://casoon.github.io/astro-structured-data/docs/components/product/#rich-result).
 - **Dev Toolbar:** the panel runs the web-checks rules in the browser (WebAssembly, loaded when the
   panel opens) and shows required, recommended and vocabulary findings; its own copies of these
   rules are gone.

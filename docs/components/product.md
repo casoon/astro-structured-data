@@ -581,6 +581,14 @@ Enumeration values can be written as `InStock` or as `https://schema.org/InStock
 properties are allowed on `Offer`, `AggregateOffer`, `Brand`, `OfferShippingDetails`,
 `MerchantReturnPolicy` and their nested objects and are passed through unchecked.
 
+## Rich result
+
+Google shows a product snippet only when the product has an offer, a rating or a review: set at
+least one of `price` + `priceCurrency`, `offers`, `priceRange`, `ratingValue` (with
+`reviewCount` or `ratingCount`) or `reviews`. Without any of them the markup stays valid, the
+page just gets no product snippet, and the build log says so. The component does not require
+them, because a product page without a public price or reviews is legitimate.
+
 ## Rules
 
 Violations fail the build (see [Validation](../../guides/validation/)):

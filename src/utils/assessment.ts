@@ -39,6 +39,13 @@ export function vocabMessage(issue: TypedVocabIssue): string {
 const contextNote = (assessment: SchemaRuleAssessment) =>
   assessment.availability === 'context_dependent' ? ' (applies if the page is a merchant listing)' : '';
 
+/** `"a"`, or `one of "a", "b"` for alternatives written as `a | b`. */
+const requiredSubject = (path: string) => {
+  const options = path.split(' | ');
+  const quoted = options.map((option) => `"${option}"`).join(', ');
+  return options.length > 1 ? `one of ${quoted}` : quoted;
+};
+
 export function nodeFindings(node: NodeAssessment): NodeFindings {
   const findings: NodeFindings = { required: [], recommended: [], vocab: [], retired: [] };
   for (const assessment of node.assessments) {
@@ -48,7 +55,7 @@ export function nodeFindings(node: NodeAssessment): NodeFindings {
         key: `required:${type}:${assessment.feature}:${path}`,
         type,
         path,
-        message: `${type} is missing required property "${path}" for ${assessment.feature.replace(/_/g, ' ')}${contextNote(assessment)}`,
+        message: `${type}: Google shows no ${assessment.feature.replace(/_/g, ' ')} rich result without ${requiredSubject(path)}${contextNote(assessment)}`,
       });
     }
     for (const path of assessment.missing_recommended ?? []) {
