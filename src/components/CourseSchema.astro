@@ -1,0 +1,36 @@
+---
+import Schema from './Schema.astro';
+import { courseZodSchema, type CourseProps } from '../zod';
+import { parseProps } from '../utils/validate';
+import { buildReference } from '../utils/reference';
+import { applyRatings } from '../utils/review';
+
+type Props = CourseProps;
+
+const {
+  changefreq,
+  meta,
+  priority,
+  id,
+  name,
+  description,
+  url,
+  provider,
+  inLanguage,
+  ratingValue,
+  reviewCount,
+  reviews,
+} = parseProps('CourseSchema', courseZodSchema, Astro.props, Astro.url.pathname);
+
+const courseSchema: Record<string, any> = {
+  '@type': 'Course',
+  ...(id && { '@id': id }),
+  name,
+  description,
+  ...(url && { url }),
+  ...(provider && { provider: buildReference(provider, 'Organization') }),
+  ...(inLanguage && { inLanguage }),
+};
+applyRatings(courseSchema, { ratingValue, reviewCount, reviews });
+---
+<Schema item={courseSchema} changefreq={changefreq} priority={priority} meta={meta} />

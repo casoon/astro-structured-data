@@ -4,6 +4,7 @@ import Schema from './Schema.astro';
 import { softwareAppZodSchema, type SoftwareAppProps } from '../zod';
 import { parseProps } from '../utils/validate';
 import { applyReferences, buildReference, buildReferences } from '../utils/reference';
+import { applyRatings } from '../utils/review';
 
 type Props = SoftwareAppProps;
 
@@ -29,6 +30,7 @@ const {
   priceCurrency,
   ratingValue,
   reviewCount,
+  reviews,
 } = parseProps('SoftwareAppSchema', softwareAppZodSchema, Astro.props, Astro.url.pathname);
 
 const appSchema: SoftwareApplication = {
@@ -47,14 +49,8 @@ const appSchema: SoftwareApplication = {
       priceCurrency,
     }
   }),
-  ...(ratingValue !== undefined && reviewCount !== undefined && {
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue,
-      reviewCount,
-    }
-  })
 } as SoftwareApplication;
+applyRatings(appSchema, { ratingValue, reviewCount, reviews });
 Object.assign(appSchema, {
   ...(isPartOf && { isPartOf: buildReferences(isPartOf, 'CreativeWork') }),
   ...(hasPart && { hasPart: hasPart.map((part) => buildReference(part, 'CreativeWork')) }),

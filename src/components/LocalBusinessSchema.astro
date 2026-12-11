@@ -6,6 +6,7 @@ import { getGlobalConfig } from 'virtual:astro-structured-data/config';
 import { localBusinessZodSchema, type LocalBusinessProps } from '../zod';
 import { fail, parseProps } from '../utils/validate';
 import { buildReference, buildReferences, buildContactPoints, buildLogo, buildPostalAddress, buildServedAreas } from '../utils/reference';
+import { applyRatings } from '../utils/review';
 
 type Props = LocalBusinessProps;
 
@@ -89,9 +90,6 @@ const localBusinessSchema = {
 // A subtype such as Physiotherapy or HairSalon (validated against schema.org).
 localBusinessSchema['@type'] = type as 'LocalBusiness';
 Object.assign(localBusinessSchema, {
-  ...(rating.ratingValue !== undefined && rating.reviewCount !== undefined && {
-    aggregateRating: { '@type': 'AggregateRating', ratingValue: rating.ratingValue, reviewCount: rating.reviewCount },
-  }),
   ...(offerCatalog && {
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
@@ -113,5 +111,7 @@ Object.assign(localBusinessSchema, {
   ...(parentOrganization && { parentOrganization: buildReference(parentOrganization, 'Organization') }),
   ...(subOrganization && { subOrganization: buildReferences(subOrganization, 'Organization') }),
 });
+// Self-serving reviews make a business ineligible for review snippets; see the docs.
+applyRatings(localBusinessSchema, { ratingValue: rating.ratingValue, reviewCount: rating.reviewCount, reviews: props.reviews ?? defaults.reviews });
 ---
 <Schema item={localBusinessSchema} changefreq={props.changefreq} priority={props.priority} meta={props.meta} />

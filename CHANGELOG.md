@@ -34,6 +34,24 @@ reconstructed from the commit history.
 - **AutoBreadcrumbSchema:** `trailingSlash` (`always`, `never` or `ignore`); the default is the
   `trailingSlash` setting of the Astro config.
 
+- **DiscussionForumPostingSchema:** new component for a `DiscussionForumPosting` (or
+  `SocialMediaPosting`) with `author`, `text` or `image`, nested `comment` replies,
+  `interactionStatistic` (likes, views, comments, shares) and `isPartOf`.
+- **QAPageSchema:** new component for a `QAPage` with one `Question`, its `acceptedAnswer` and
+  `suggestedAnswer` entries and an `answerCount` that defaults to the answers given. It is the
+  Q&A page markup, not an FAQ.
+- **CourseSchema:** new component for a `Course` with `provider`, also usable as embedded item
+  of `ItemListSchema` for Google's course list.
+- **EmployerAggregateRatingSchema:** new component for an `EmployerAggregateRating` with
+  `itemReviewed`, `ratingValue`, `ratingCount` or `reviewCount`, `bestRating` and
+  `worstRating`.
+- **ReviewSchema:** new component for a single `Review` of an item of a type Google supports for
+  review snippets.
+- **Reviews:** `reviews` (and `ratingValue` with `reviewCount` where missing) on
+  `LocalBusinessSchema`, `OrganizationSchema`, `EventSchema`, `RecipeSchema`,
+  `SoftwareAppSchema`, `CreativeWorkSchema` and `CourseSchema`; a review also takes
+  `worstRating`. `ProductSchema` output is unchanged. The docs explain Google's rules on
+  self-serving reviews.
 - **ImageSchema:** new component for an `ImageObject` with license metadata (`license`,
   `acquireLicensePage`, `creditText`, `creator`, `copyrightNotice`) for Google's image
   metadata; needs `contentUrl` and one of `creator`, `creditText`, `copyrightNotice` or

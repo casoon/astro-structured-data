@@ -22,3 +22,8 @@ export { default as ItemListSchema } from './ItemListSchema.astro';
 export { default as SoftwareSourceCodeSchema } from './SoftwareSourceCodeSchema.astro';
 export { default as CreativeWorkSchema } from './CreativeWorkSchema.astro';
 export { default as ImageSchema } from './ImageSchema.astro';
+export { default as DiscussionForumPostingSchema } from './DiscussionForumPostingSchema.astro';
+export { default as QAPageSchema } from './QAPageSchema.astro';
+export { default as CourseSchema } from './CourseSchema.astro';
+export { default as EmployerAggregateRatingSchema } from './EmployerAggregateRatingSchema.astro';
+export { default as ReviewSchema } from './ReviewSchema.astro';

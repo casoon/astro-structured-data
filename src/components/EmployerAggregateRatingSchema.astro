@@ -1,0 +1,33 @@
+---
+import Schema from './Schema.astro';
+import { employerAggregateRatingZodSchema, type EmployerAggregateRatingProps } from '../zod';
+import { parseProps } from '../utils/validate';
+import { buildReference } from '../utils/reference';
+
+type Props = EmployerAggregateRatingProps;
+
+const {
+  changefreq,
+  meta,
+  priority,
+  id,
+  itemReviewed,
+  ratingValue,
+  ratingCount,
+  reviewCount,
+  bestRating,
+  worstRating,
+} = parseProps('EmployerAggregateRatingSchema', employerAggregateRatingZodSchema, Astro.props, Astro.url.pathname);
+
+const ratingSchema: Record<string, any> = {
+  '@type': 'EmployerAggregateRating',
+  ...(id && { '@id': id }),
+  itemReviewed: buildReference(itemReviewed, 'Organization'),
+  ratingValue,
+  ...(ratingCount !== undefined && { ratingCount }),
+  ...(reviewCount !== undefined && { reviewCount }),
+  ...(bestRating !== undefined && { bestRating }),
+  ...(worstRating !== undefined && { worstRating }),
+};
+---
+<Schema item={ratingSchema} changefreq={changefreq} priority={priority} meta={meta} />

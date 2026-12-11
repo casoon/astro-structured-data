@@ -32,6 +32,11 @@ import { ArticleSchema, FAQSchema } from '@casoon/astro-structured-data/componen
 | [`SoftwareSourceCodeSchema`](../../components/software-source-code/) | `SoftwareSourceCode` | `name` |
 | [`CreativeWorkSchema`](../../components/creative-work/) | `CreativeWork` or `CreativeWorkSeries` | `name` |
 | [`ImageSchema`](../../components/image/) | `ImageObject` with license metadata | `contentUrl` and one of `creator`, `creditText`, `copyrightNotice`, `license` |
+| [`DiscussionForumPostingSchema`](../../components/discussion-forum/) | `DiscussionForumPosting` (or `SocialMediaPosting`) | `author`, `datePublished` and one of `text`, `image` |
+| [`QAPageSchema`](../../components/qapage/) | `QAPage` with one `Question` | `question` (with `name`) |
+| [`CourseSchema`](../../components/course/) | `Course` | `name`, `description` |
+| [`EmployerAggregateRatingSchema`](../../components/employer-aggregate-rating/) | `EmployerAggregateRating` | `itemReviewed` (with `name`), `ratingValue`, `ratingCount` or `reviewCount` |
+| [`ReviewSchema`](../../components/review/) | `Review` | `itemReviewed` (with `type`, `name`), `authorName`, `reviewBody`, `ratingValue` |
 | [`BreadcrumbSchema`](../../components/breadcrumbs/) | `BreadcrumbList` | `items` |
 | [`AutoBreadcrumbSchema`](../../components/breadcrumbs/) | `BreadcrumbList` from the URL path | – |
 | [`Schema`](../../components/schema/) | any, from `item['@type']` | `item` |

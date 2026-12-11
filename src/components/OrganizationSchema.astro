@@ -6,6 +6,7 @@ import { getGlobalConfig } from 'virtual:astro-structured-data/config';
 import { organizationZodSchema, type OrganizationProps } from '../zod';
 import { fail, parseProps } from '../utils/validate';
 import { applyReferences, buildReference, buildReferences, buildContactPoints, buildLogo, buildPostalAddress, buildServedAreas } from '../utils/reference';
+import { applyRatings } from '../utils/review';
 
 type Props = OrganizationProps;
 
@@ -34,6 +35,9 @@ const {
   founder,
   parentOrganization,
   subOrganization,
+  ratingValue,
+  reviewCount,
+  reviews,
 } = parseProps('OrganizationSchema', organizationZodSchema, Astro.props, page);
 
 const globalConfig = getGlobalConfig();
@@ -72,5 +76,7 @@ Object.assign(orgSchema, {
   ...(subOrganization && { subOrganization: buildReferences(subOrganization, 'Organization') }),
 });
 applyReferences(orgSchema, { founder }, { founder: 'Person' });
+// Self-serving reviews make an organization ineligible for review snippets; see the docs.
+applyRatings(orgSchema, { ratingValue, reviewCount, reviews });
 ---
 <Schema item={orgSchema} changefreq={changefreq} priority={priority} meta={meta} />

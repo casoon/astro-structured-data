@@ -15,6 +15,9 @@ schema.org markup that other consumers can read, and the component keeps working
 Dev Toolbar marks it as "No rich result anymore". The announcement is in [Google Search
 updates](https://developers.google.com/search/updates#removing-faq-rich-result).
 
+A page about one question that users answer is not an FAQ: use
+[`QAPageSchema`](../qapage/), which Google still shows as a Q&A result.
+
 ## Example
 
 ```astro

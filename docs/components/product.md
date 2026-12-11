@@ -539,6 +539,12 @@ A string is output as `{ "@type": "Brand", "name": … }`. As an object:
 | `reviewBody` | `string` | Required |
 | `ratingValue` | `number` | Required; between 0 and `bestRating` |
 | `bestRating` | `number` (positive) | Default 5 |
+| `worstRating` | `number` | Optional; not above `ratingValue`, below `bestRating`; output when set |
+
+The same review objects work in the `reviews` prop of `LocalBusinessSchema`, `OrganizationSchema`,
+`EventSchema`, `RecipeSchema`, `SoftwareAppSchema`, `CourseSchema` and `CreativeWorkSchema`
+(Google's [review snippet](https://developers.google.com/search/docs/appearance/structured-data/review-snippet)
+types), and as a single node in [`ReviewSchema`](../review/).
 
 No other properties are allowed in a review.
 

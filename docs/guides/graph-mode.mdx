@@ -47,7 +47,8 @@ Nodes in the graph refer to each other by `@id`. Give the entities others point 
 page one too (`ArticleSchema`, `ProductSchema`, `EventSchema`, `RecipeSchema`, `VideoSchema`,
 `SoftwareAppSchema`, `JobPostingSchema`, `CollectionPageSchema`, `FAQSchema`,
 `BreadcrumbSchema`, `ServiceSchema`, `PersonSchema`, `ItemListSchema`,
-`SoftwareSourceCodeSchema`, `CreativeWorkSchema`, `ImageSchema`). The relations take a reference with `id` or `url` and a free `type`:
+`SoftwareSourceCodeSchema`, `CreativeWorkSchema`, `ImageSchema`, `DiscussionForumPostingSchema`,
+`QAPageSchema`, `CourseSchema`, `EmployerAggregateRatingSchema`, `ReviewSchema`). The relations take a reference with `id` or `url` and a free `type`:
 
 | Component | Props |
 | --- | --- |
@@ -64,6 +65,8 @@ page one too (`ArticleSchema`, `ProductSchema`, `EventSchema`, `RecipeSchema`, `
 | `CreativeWorkSchema` | `mainEntityOfPage` |
 | `SoftwareSourceCodeSchema` | `subjectOf` |
 | `ServiceSchema` | `provider`, `mainEntityOfPage` |
+| `CourseSchema` | `provider` |
+| `DiscussionForumPostingSchema` | `isPartOf` |
 | `PersonSchema` | `worksFor` |
 | `OrganizationSchema`, `LocalBusinessSchema` | `founder` |
 | `ProductSchema` | `isVariantOf`, `hasVariant`, `isRelatedTo`, `isSimilarTo`, `isAccessoryOrSparePartFor`, `isConsumableFor` |

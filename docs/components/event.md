@@ -257,6 +257,9 @@ This example also shows a rescheduled event whose tickets are sold on another si
 | `superEvent` | `{ type?, id?, name?, headline?, url? }` | No | – | Reference by `id` or `url`; `type` is free text, default `'Event'` |
 | `subEvent` | `{ type?, id?, name?, headline?, url?, position? }[]` | No | – | Reference by `id` or `url`; `type` is free text, default `'Event'` |
 | `about` | `{ type?, id?, name?, headline?, url? }` or an array | No | – | Topic of the event (`type` falls back to `Thing`); needs `id` or `url` |
+| `ratingValue` | `number` (0–5) | No | – | Average rating, output with `reviewCount` as `aggregateRating` |
+| `reviewCount` | `number` (positive integer) | No | – | Number of ratings; required together with `ratingValue` |
+| `reviews` | `Review[]` | No | – | Individual reviews (at least one), shaped as in [`ProductSchema`](../product/#reviews); output as `review` |
 | `meta` | `boolean` | No | `true` | `false` keeps this schema out of `generateMeta`: it never drives title, description or image. The JSON-LD is unchanged. See [Meta tags](../../guides/meta-tags/). |
 | `changefreq`, `priority` | sitemap hints | No | – | See [Meta tags and sitemap hints](../../guides/meta-tags/) |
 
@@ -277,6 +280,8 @@ Violations fail the build (see [Validation](../../guides/validation/)):
   | `Mixed` | required | required | `[Place, VirtualLocation]` |
 
 - `price` and `priceCurrency` are set together or not at all. `availability` needs `price`.
+- `ratingValue` and `reviewCount` are set together or not at all. Each review needs `authorName`,
+  `reviewBody` and `ratingValue` (not above `bestRating`, default 5).
 - `endDate` must not be before `startDate`. Dates are ISO 8601 or `Date` objects.
 - `url`, `onlineUrl`, `organizer.url` and `performer.url` must be absolute `http(s)` URLs.
 

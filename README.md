@@ -124,6 +124,11 @@ Imported from `@casoon/astro-structured-data/components`. Each page has an examp
 | [`SoftwareSourceCodeSchema`](https://casoon.github.io/astro-structured-data/docs/components/software-source-code/) | An open source project with repository, language and license |
 | [`CreativeWorkSchema`](https://casoon.github.io/astro-structured-data/docs/components/creative-work/) | A work or a series of works with its parts |
 | [`ImageSchema`](https://casoon.github.io/astro-structured-data/docs/components/image/) | An image with license metadata (creator, credit, copyright notice, license) |
+| [`DiscussionForumPostingSchema`](https://casoon.github.io/astro-structured-data/docs/components/discussion-forum/) | A forum thread or social post with replies and interaction counts |
+| [`QAPageSchema`](https://casoon.github.io/astro-structured-data/docs/components/qapage/) | One question with accepted and suggested answers (not an FAQ) |
+| [`CourseSchema`](https://casoon.github.io/astro-structured-data/docs/components/course/) | A course with provider, also as entry of a course list |
+| [`EmployerAggregateRatingSchema`](https://casoon.github.io/astro-structured-data/docs/components/employer-aggregate-rating/) | The average rating users gave an employer |
+| [`ReviewSchema`](https://casoon.github.io/astro-structured-data/docs/components/review/) | One review of an item; `reviews` is also a prop of the components Google shows review snippets for |
 | [`BreadcrumbSchema`, `AutoBreadcrumbSchema`](https://casoon.github.io/astro-structured-data/docs/components/breadcrumbs/) | Breadcrumb trails, given or built from the URL path |
 | [`Schema`, `SchemaGraph`](https://casoon.github.io/astro-structured-data/docs/components/schema/) | Any other schema.org type; the position of the page's `@graph` block |
 

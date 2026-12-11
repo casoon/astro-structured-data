@@ -1,0 +1,29 @@
+---
+import Schema from './Schema.astro';
+import { discussionForumPostingZodSchema, type DiscussionForumPostingProps } from '../zod';
+import { parseProps } from '../utils/validate';
+import { buildReference } from '../utils/reference';
+import { buildPostFields } from '../utils/discussion';
+
+type Props = DiscussionForumPostingProps;
+
+const {
+  changefreq,
+  meta,
+  priority,
+  type = 'DiscussionForumPosting',
+  id,
+  headline,
+  isPartOf,
+  ...post
+} = parseProps('DiscussionForumPostingSchema', discussionForumPostingZodSchema, Astro.props, Astro.url.pathname);
+
+const postingSchema: Record<string, any> = {
+  '@type': type,
+  ...(id && { '@id': id }),
+  ...(headline && { headline }),
+  ...buildPostFields(post),
+  ...(isPartOf && { isPartOf: buildReference(isPartOf, 'CreativeWork') }),
+};
+---
+<Schema item={postingSchema} changefreq={changefreq} priority={priority} meta={meta} />

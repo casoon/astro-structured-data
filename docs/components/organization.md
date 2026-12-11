@@ -129,6 +129,9 @@ structuredData({
 | `founder` | `{ type?, id?, name?, headline?, url? }` or an array | No | – | Founder, usually a `PersonSchema` node (`type` falls back to `Person`); needs `id` or `url` |
 | `parentOrganization` | `{ type?, id?, name?, headline?, url? }` | No | – | Reference by `id` or `url`; `type` is free text, default `'Organization'` |
 | `subOrganization` | `{ type?, id?, name?, headline?, url? }` or an array | No | – | Reference by `id` or `url`; `type` is free text, default `'Organization'` |
+| `ratingValue` | `number` (0–5) | No | – | Average rating, output with `reviewCount` as `aggregateRating` |
+| `reviewCount` | `number` (positive integer) | No | – | Number of reviews; required together with `ratingValue` |
+| `reviews` | `Review[]` | No | – | Individual reviews (at least one), shaped as in [`ProductSchema`](../product/#reviews); output as `review`. See the note on self-serving reviews below |
 | `meta` | `boolean` | No | `true` | `false` keeps this schema out of `generateMeta`: it never drives title, description or image. The JSON-LD is unchanged. See [Meta tags](../../guides/meta-tags/). |
 | `changefreq` | `'always' \| 'hourly' \| 'daily' \| 'weekly' \| 'monthly' \| 'yearly' \| 'never'` | No | – | Sitemap hint, see [Sitemap hints](../../guides/meta-tags/#sitemap-hints). |
 | `priority` | `number` (0–1) | No | – | Sitemap hint. |
@@ -145,4 +148,14 @@ structuredData({
   `addressRegion` is optional. Other keys are rejected.
 - Recommended fields: `sameAs`, `telephone`, `email`, `address`. Each missing one produces a
   warning after the build (see [Validation](../../guides/validation/)).
+- `ratingValue` and `reviewCount` are set together or not at all. Each review needs `authorName`,
+  `reviewBody` and `ratingValue` (not above `bestRating`, default 5).
+
+**Self-serving reviews:** an organization that marks up reviews about itself, which it controls
+or curates (also embedded reviews from third-party widgets), makes the page ineligible for
+Google's review stars. Use `ratingValue` and `reviews` only for ratings that users leave on your
+site. To rate another company as an employer, use
+[`EmployerAggregateRatingSchema`](../employer-aggregate-rating/). See [Google: Review
+snippet](https://developers.google.com/search/docs/appearance/structured-data/review-snippet).
+
 An Organization never drives the page's meta tags.
