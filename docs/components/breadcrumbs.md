@@ -79,7 +79,9 @@ root-relative paths stay relative. Pass absolute URLs if you want them absolute 
 
 ### Rules
 
-- `items` needs at least one entry ("At least one breadcrumb item is required").
+- `items` needs at least one entry ("At least one breadcrumb item is required"). With only one
+  entry the component renders nothing, no JSON-LD and no sitemap hints: Google shows a
+  breadcrumb trail from two entries on.
 - Each item needs a non-empty `name` and a `url` that is an absolute `http(s)` URL or a path
   starting with a single `/`. A relative path such as `blog/` is rejected. Other keys in an
   item are rejected.
@@ -248,7 +250,9 @@ URL and the internal links of the site without any prop.
 - Prepended and appended items need a non-empty `name` and a `url` that is an absolute
   `http(s)` URL or a root-relative path; other keys are rejected.
 - The trail depends on the request path, so the same layout produces a different list on each
-  page. In graph mode it joins the page's `@graph` like any other schema.
+  page. Where it has only one entry (the home page without `prependBreadcrumbs` or
+  `appendBreadcrumbs`), the component renders nothing, as Google shows a trail from two entries
+  on. In graph mode it joins the page's `@graph` like any other schema.
 
 ## Meta tags
 

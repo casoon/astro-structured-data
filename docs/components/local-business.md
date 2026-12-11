@@ -305,6 +305,14 @@ Services, people and pages then refer to this `@id` as `provider`, `worksFor` or
 fields except `addressRegion` are required and no other fields are allowed; `geo` allows only
 `latitude` and `longitude`.
 
+## Rich result
+
+Google uses the business for local business details only with an `address`, from the prop or
+from `defaultLocalBusiness.address`. Without it the markup stays valid, the build log says that
+Google shows no local business result, and the page gets none. The component does not require
+an address, because a business without a public location (a service area business, see
+`areaServed`) can still describe itself.
+
 ## Rules
 
 Violations fail the build (see [Validation](../../guides/validation/)):

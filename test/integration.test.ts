@@ -108,10 +108,10 @@ test('warns about missing recommended fields from web-checks', async () => {
 test('warns about missing required properties once across pages, with the first file', async () => {
   const page = jsonLd({ '@context': 'https://schema.org', '@type': 'Event', name: 'Meetup' });
   const warnings = await buildDonePages({ 'a.html': page, 'b.html': page }, { warnOnMissingRecommended: false });
-  const required = warnings.filter((w) => /missing required property/.test(w));
+  const required = warnings.filter((w) => /rich result without/.test(w));
   expect(required.length).toBeGreaterThan(0);
   expect(new Set(required).size).toBe(required.length);
-  expect(required.join('\n')).toMatch(/Event is missing required property "startDate" for event in a\.html/);
+  expect(required.join('\n')).toMatch(/Event: Google shows no event rich result without "startDate" in a\.html/);
 });
 
 test('reports vocabulary issues and duplicate types', async () => {
