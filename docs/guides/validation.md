@@ -80,12 +80,30 @@ JSON-LD output is escaped so that content cannot break out of the `<script>` blo
 ## After the build
 
 The integration reads every JSON-LD block in the generated HTML. A block that is not valid
-JSON fails the build. Arrays and `@graph` blocks are checked item by item. With `warnOnMissingRecommended` (on by default) it also logs one warning
-per missing recommended field and type, nested properties as dot paths:
+JSON fails the build. Everything else is a warning, never an error: the rules for Google's rich
+results come from [web-checks](https://casoon.github.io/barrierlab/docs/packages/web-checks/)
+(`@casoon/structured-data-wasm`), the same rules that astro-post-audit and auditmysite apply, so
+the result does not depend on which component or hand-written block produced the markup. Each
+message is logged once across all pages:
+
+- **Missing required properties** of a rich-result feature, with the first file that has the gap:
+
+```
+[structured-data] Event is missing required property "startDate" for event in events/index.html
+```
+
+- **Missing recommended properties**, nested properties as dot paths. Turn these off with
+  `structuredData({ warnOnMissingRecommended: false })`:
 
 ```
 [structured-data] Organization is missing recommended field "sameAs" — add it for richer search results. Disable with warnOnMissingRecommended: false
 ```
+
+- **Vocabulary issues**: a property or type schema.org does not know, a property on the wrong
+  type, a value of the wrong kind.
+- **Duplicate types**: the same type in several JSON-LD blocks of one page.
+- **Retired features** (for example `FAQPage`) are logged as a note: Google shows no rich result
+  anymore, the markup stays valid schema.org.
 
 Date-time fields without a time or time zone in JSON-LD the components did not produce (see
 [Dates and time zones](#dates-and-time-zones)) are reported the same way, once per type and
@@ -95,11 +113,33 @@ field:
 [structured-data] ProfilePage "dateModified" in team/index.html has no time or time zone: "2026-11-15" — use a full ISO 8601 date-time like "2026-11-15T10:00:00+01:00"
 ```
 
-Recommended fields are optional props that Google's rich result guidelines list as beneficial;
-leaving them out does not break validation. Turn the warnings off with
-`structuredData({ warnOnMissingRecommended: false })`.
+Recommended properties are the ones Google's guidelines list as beneficial; leaving them out
+does not break validation. One recommendation depends on a value: an item with
+`isAccessibleForFree: false` should mark its paywalled section with a `hasPart`
+`WebPageElement` that has a `cssSelector` (`paywalledSelector` on `ArticleSchema` and
+`WebPageSchema`). The report lists `hasPart` as missing when it is not there.
 
-One recommendation depends on a value: an item with `isAccessibleForFree: false` should mark
-its paywalled section with a `hasPart` `WebPageElement` that has a `cssSelector`
-(`paywalledSelector` on `ArticleSchema` and `WebPageSchema`). The report lists `hasPart` as
-missing when it is not there.
+## Site profile
+
+`siteProfile` names the kind of website, and the build reports which types such a site
+usually has but no page carries. The expectations come from web-checks. The check runs over all
+pages of the build together, so a type counts if it appears anywhere:
+
+```js
+structuredData({ siteProfile: 'company' })
+// or, to silence an expectation on purpose:
+structuredData({ siteProfile: { type: 'company', ignore: ['Person'] } })
+```
+
+The profiles are `company`, `local_business`, `blog`, `shop`, `software`, `agency`, `docs`,
+`event`, `association`, `person` and `none`. Without the option, and with `none`, nothing is
+checked. Each missing expectation is one hint with the alternatives and the reason; it never
+fails the build:
+
+```
+[structured-data] siteProfile "company": no ContactPage on any page — ContactPage marks the page with the contact details; schema.org ContactPage
+```
+
+`ignore` lists types that are missing on purpose: an expectation whose alternatives contain one
+of them is dropped. A subtype satisfies its parent, for example a `ProfessionalService` satisfies
+`Organization` and `LocalBusiness`. An unknown profile name fails when the integration is created.

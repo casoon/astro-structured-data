@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 import * as C from '../src/components/index.ts';
 import { missingRecommended, validateRecommended, type SchemaType } from '../src/zod.ts';
 import { address, render } from './helpers.ts';
+import { webChecks } from '../src/utils/web-checks.ts';
 
 const config = vi.hoisted(() => ({ current: {} as Record<string, any> }));
 vi.mock('virtual:astro-structured-data/config', () => ({ getGlobalConfig: () => config.current }));
@@ -169,6 +170,38 @@ describe.each(cases)('$name', ({ name, component, type, minimal, full }) => {
     expect(validateRecommended(type, full)).toEqual([]);
     expect(missingRecommended(scripts[0].data)).toEqual([]);
   });
+});
+
+// Contract with web-checks (the single source of truth for Google's rules): the complete example
+// output of every component passes without a missing required property.
+const missingRequired = (data: unknown[]) =>
+  webChecks().assess(data.map((item) => JSON.stringify(item))).blocks
+    .flatMap((block) => block.nodes).flatMap((node) => node.assessments)
+    .filter((assessment) => assessment.missing_required?.length)
+    .map((assessment) => `${assessment.schema_type}/${assessment.feature}: ${assessment.missing_required!.join(', ')}`);
+
+// A breadcrumb trail needs two entries for Google; the one-entry example above is only a prop-shape example.
+const contractProps: Record<string, Record<string, unknown>> = {
+  BreadcrumbSchema: { items: [{ name: 'Home', url: '/' }, { name: 'Blog', url: '/blog/' }] },
+};
+
+describe.each(cases)('web-checks contract: $name', ({ name, component, full }) => {
+  test('complete props have no missing required properties', async () => {
+    const { scripts } = await render(component, contractProps[name] ?? full);
+    expect(missingRequired(scripts.map(({ data }) => data))).toEqual([]);
+  });
+});
+
+// Components whose minimal props (only what the component itself requires) leave out something
+// Google requires. The build warns about these; the list pins the known gaps.
+test.each([
+  ['LocalBusinessSchema', 'LocalBusiness/local_business: address'],
+  ['ProductSchema', 'Product/product_snippet: review | aggregateRating | offers'],
+  ['SoftwareAppSchema', 'SoftwareApplication/software_application: offers.price, aggregateRating | review'],
+])('%s: minimal props leave out a property Google requires', async (name, gap) => {
+  const { component, minimal } = cases.find((c) => c.name === name)!;
+  const { scripts } = await render(component, minimal);
+  expect(missingRequired(scripts.map(({ data }) => data))).toEqual([gap]);
 });
 
 describe('output safety', () => {

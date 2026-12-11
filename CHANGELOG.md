@@ -6,6 +6,27 @@ reconstructed from the commit history.
 
 ## [Unreleased]
 
+### Added
+
+- **Options:** `siteProfile` (`'company'`, `'local_business'`, `'blog'`, `'shop'`, `'software'`,
+  `'agency'`, `'docs'`, `'event'`, `'association'`, `'person'`, `'none'`, or
+  `{ type, ignore }`) names the kind of website; the build hints at usual types no page carries.
+  Hints only, never an abort.
+- **Build:** the checks come from web-checks (`@casoon/structured-data-wasm`), the same rules
+  astro-post-audit and auditmysite use: missing required and recommended properties per rich-result
+  feature, vocabulary issues, duplicate types and a note for retired features such as `FAQPage`.
+  Each message is logged once across all pages and never fails the build.
+
+### Changed
+
+- **Build:** missing recommended properties now follow the web-checks rules instead of the
+  `recommended()` markers in the Zod schemas, so the list differs for some types (for example
+  `Organization` asks for `url`, `logo` and `address`). `validateRecommended` and
+  `missingRecommended` in `/zod` are unchanged.
+- **Dev Toolbar:** the panel runs the web-checks rules in the browser (WebAssembly, loaded when the
+  panel opens) and shows required, recommended and vocabulary findings; its own copies of these
+  rules are gone.
+
 ### Fixed
 
 - **Dev Toolbar:** the Google preview of Product, Event, FAQ, Software, Recipe and other cards with a

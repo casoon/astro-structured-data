@@ -5,7 +5,9 @@ import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { tokenize } from './utils/html.js';
 import { incompleteDateTimes } from './utils/datetime.js';
-import { missingRecommended, structuredDataOptionsSchema, type StructuredDataOptions } from './zod.js';
+import { nodeFindings, retiredMessage, duplicateMessage } from './utils/assessment.js';
+import { webChecks } from './utils/web-checks.js';
+import { structuredDataOptionsSchema, type StructuredDataOptions } from './zod.js';
 
 export type { StructuredDataOptions };
 
@@ -23,6 +25,8 @@ export default function structuredData(options: StructuredDataOptions = {}): Ast
   if (!parsed.success) {
     throw new Error(`[astro-structured-data] Invalid integration options:\n${z.prettifyError(parsed.error)}`);
   }
+
+  const siteProfile = typeof parsed.data.siteProfile === 'string' ? { type: parsed.data.siteProfile } : parsed.data.siteProfile;
 
   return {
     name: 'astro-structured-data',
@@ -91,11 +95,20 @@ export default function structuredData(options: StructuredDataOptions = {}): Ast
 
         // Deduplicate: warn once per (type, field) across all pages
         const warned = new Set<string>();
+        const warnOnce = (key: string, message: string, log: (message: string) => void = logger.warn.bind(logger)) => {
+          if (warned.has(key)) return;
+          warned.add(key);
+          log(`[structured-data] ${message}`);
+        };
+        const { assess, assessSiteProfile, collectTypes } = webChecks();
+        const foundTypes = new Set<string>();
 
         for (const file of htmlFiles) {
           const html = await readFile(join(outputDir, file), 'utf-8');
+          const blocks: string[] = [];
 
           for (const block of jsonLdBlocks(html)) {
+            blocks.push(block);
             let data: any;
             try {
               data = JSON.parse(block);
@@ -121,19 +134,34 @@ export default function structuredData(options: StructuredDataOptions = {}): Ast
                 logger.warn(`[structured-data] ${type} "${field}" in ${file} has no time or time zone: "${value}" — use a full ISO 8601 date-time like "2026-11-15T10:00:00+01:00"`);
               }
             }
-            if (options.warnOnMissingRecommended === false) continue;
+          }
 
-            for (const item of items) {
-              for (const field of missingRecommended(item)) {
-                const key = `${item['@type']}:${field}`;
-                if (!warned.has(key)) {
-                  warned.add(key);
-                  logger.warn(
-                    `[structured-data] ${item['@type']} is missing recommended field "${field}" — add it for richer search results. Disable with warnOnMissingRecommended: false`
-                  );
-                }
+          // The rules for Google's rich results come from web-checks (@casoon/structured-data-wasm).
+          if (blocks.length === 0) continue;
+          const page = assess(blocks);
+          for (const type of collectTypes(blocks)) foundTypes.add(type);
+          for (const node of page.blocks.flatMap((block) => block.nodes)) {
+            const findings = nodeFindings(node);
+            for (const { key, message } of findings.required) warnOnce(key, `${message} in ${file}`);
+            if (options.warnOnMissingRecommended !== false) {
+              for (const { key, message } of findings.recommended) {
+                warnOnce(key, `${message} — add it for richer search results. Disable with warnOnMissingRecommended: false`);
               }
             }
+            for (const { key, message } of findings.vocab) warnOnce(key, `${message} in ${file}`);
+            for (const assessment of findings.retired) {
+              warnOnce(`retired:${assessment.schema_type}:${assessment.feature}`, retiredMessage(assessment), logger.info.bind(logger));
+            }
+          }
+          for (const { schema_type, blocks: inBlocks } of page.duplicate_types) {
+            warnOnce(`duplicate:${schema_type}`, `${duplicateMessage(schema_type, inBlocks.length)} (${file})`);
+          }
+        }
+
+        // Which types a site of this kind usually has are missing from every page (hints only).
+        if (siteProfile) {
+          for (const { alternatives, reason } of assessSiteProfile(siteProfile.type, [...foundTypes], siteProfile.ignore)) {
+            logger.warn(`[structured-data] siteProfile "${siteProfile.type}": no ${alternatives.join(' or ')} on any page — ${reason}`);
           }
         }
       },

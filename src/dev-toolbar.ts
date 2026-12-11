@@ -1,8 +1,30 @@
 import { defineToolbarApp } from 'astro/toolbar';
 import { textEl } from './toolbar/dom.js';
-import { CHECKED_TYPES, primaryType, collectWarnings, retiredFeatureNote } from './toolbar/checks.js';
+import type { NodeAssessment } from '@casoon/structured-data-wasm';
+import type * as WebChecks from '@casoon/structured-data-wasm';
+import { collectWarnings, retiredFeatureNote } from './toolbar/checks.js';
+import { flattenItems, nodeFindings } from './utils/assessment.js';
 import { renderGooglePreview } from './toolbar/preview.js';
 import { styles } from './toolbar/styles.js';
+
+/**
+ * web-checks (the rules for Google's rich results) as WebAssembly. Loaded the first time the app
+ * opens, not with the page; `undefined` when it can't be loaded.
+ */
+let webChecks: Promise<typeof WebChecks | undefined> | undefined;
+const loadWebChecks = () => (webChecks ??= (async () => {
+  try {
+    const [checks, wasm] = await Promise.all([
+      import('@casoon/structured-data-wasm'),
+      import('@casoon/structured-data-wasm/structured_data_wasm_bg.wasm?url'),
+    ]);
+    await checks.default({ module_or_path: wasm.default });
+    return checks;
+  } catch (error) {
+    console.warn('[astro-structured-data] Could not load the web-checks WebAssembly; the Dev Toolbar shows only its own checks.', error);
+    return undefined;
+  }
+})());
 
 export default defineToolbarApp({
   init(canvas, app) {
@@ -16,7 +38,7 @@ export default defineToolbarApp({
     container.className = 'asd-container';
     canvas.appendChild(container);
 
-    const render = () => {
+    const render = (checks: typeof WebChecks | undefined) => {
       container.innerHTML = `
         <h3 class="asd-header">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -46,7 +68,17 @@ export default defineToolbarApp({
         return;
       }
 
-      const createCard = (data: any, label: string, isGraphMember = false) => {
+      // The rules for Google's rich results come from web-checks.
+      const page = checks?.assess([...scripts].map((script) => script.textContent ?? ''));
+      if (!checks) {
+        const note = document.createElement('div');
+        note.className = 'asd-status-neutral';
+        note.style.marginBottom = '8px';
+        note.textContent = "The web-checks rules could not be loaded (see the browser console); only the toolbar's own checks run.";
+        listContainer.appendChild(note);
+      }
+
+      const createCard = (data: any, label: string, isGraphMember = false, node?: NodeAssessment) => {
         const card = document.createElement('div');
         card.className = 'asd-card';
 
@@ -59,11 +91,14 @@ export default defineToolbarApp({
         cardHeader.appendChild(typeBadge);
 
         // Warnings and Validations
-        const warnings = collectWarnings(data, isGraphMember);
-        const schemaType = primaryType(data['@type']);
+        const findings = node ? nodeFindings(node) : undefined;
+        const warnings = [
+          ...collectWarnings(data, isGraphMember),
+          ...(findings ? [...findings.required, ...findings.recommended, ...findings.vocab].map((finding) => finding.message) : []),
+        ];
 
         const statusIndicator = document.createElement('div');
-        if (!schemaType || !CHECKED_TYPES.has(schemaType)) {
+        if (!node?.assessments.length) {
           statusIndicator.className = 'asd-status-neutral';
           statusIndicator.textContent = 'Not checked';
         } else if (warnings.length > 0) {
@@ -172,19 +207,16 @@ export default defineToolbarApp({
         }
         if (data !== undefined) {
           // Rendering errors are bugs of the panel, not invalid JSON — let them surface as such.
-          // Nulls carry no data and get no card.
+          // Nulls carry no data and get no card; web-checks numbers its nodes the same way.
           if (data === null) return;
-          if (Array.isArray(data['@graph'])) {
-            data['@graph'].forEach((item: any, idx: number) => {
-              if (item !== null) createCard(item, `Script #${index + 1} (Graph Item #${idx + 1})`, true);
-            });
-          } else if (Array.isArray(data)) {
-            data.forEach((item: any, idx: number) => {
-              if (item !== null) createCard(item, `Script #${index + 1} (Item #${idx + 1})`);
-            });
-          } else {
-            createCard(data, `Script #${index + 1}`);
-          }
+          const nodes = page?.blocks[index]?.nodes;
+          const isGraph = Array.isArray(data['@graph']);
+          flattenItems(data).forEach((item, idx) => {
+            const label = isGraph
+              ? `Script #${index + 1} (Graph Item #${idx + 1})`
+              : Array.isArray(data) ? `Script #${index + 1} (Item #${idx + 1})` : `Script #${index + 1}`;
+            createCard(item, label, isGraph, nodes?.[idx]);
+          });
         } else {
           const errorCard = document.createElement('div');
           errorCard.className = 'asd-card';
@@ -209,7 +241,7 @@ export default defineToolbarApp({
     // Listen to toolbar toggle state
     app.onToggled(({ state }) => {
       if (state) {
-        render();
+        loadWebChecks().then(render);
       }
     });
   },
