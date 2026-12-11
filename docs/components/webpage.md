@@ -256,6 +256,7 @@ hints](../../guides/meta-tags/#robots-and-alternates).
 | `imageHeight` | `number` (positive integer) | No | – | Image height in pixels. |
 | `imageFormat` | `string` (MIME type, e.g. `image/jpeg`) | No | – | Output as `encodingFormat`. |
 | `imageCaption` | `string` | No | – | Output as `caption`; also `og:image:alt`. |
+| `primaryImageOfPage` | `string \| ImageObject` (URL or `/path`) | No | – | Main image of the page, output as an `ImageObject`; takes the same object form as `image`, see [`ImageSchema`](../image/). Google recommends it on a `CollectionPage`. |
 | `author` | `{ name: string; url?: string; id?: string; type?: 'Person' \| 'Organization' }` | No (recommended) | `type`: `'Person'` | Author of the page. `url` may be absolute or root-relative; `id` becomes `@id`. |
 | `publisher` | `{ name: string; url?: string; logo?: string; id?: string }` | No | `defaultArticlePublisher` for name, logo and id, `siteUrl` for `url` | Publisher, output as an `Organization`. `url` must be absolute; `logo` may be root-relative; `id` is output as `@id`. The configured id is only used without the `publisher` prop. |
 | `breadcrumb` | `{ type?, id?, name?, headline?, url? }` | No | – | Reference to the page's breadcrumb trail by `id` or `url`; `type` is free text, default `'BreadcrumbList'`. |

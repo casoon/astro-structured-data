@@ -234,6 +234,7 @@ URL and the internal links of the site without any prop.
 
 | Prop | Type | Required | Default/fallback | Description |
 | --- | --- | --- | --- | --- |
+| `id` | `string` | No | – | Output as the breadcrumb list's `@id`, so other nodes (a `WebPageSchema` with `breadcrumb`) can reference it |
 | `trailingSlash` | `'always' \| 'never' \| 'ignore'` | No | `trailingSlash` of the Astro config | Trailing slash of all item URLs. |
 | `homeLabel` | `string` | No | `'Home'` | Name of the first item, which points to `/`. |
 | `labels` | `Record<string, string>` | No | `{}` | Names for path segments, keyed by the decoded segment (or the segment as written). Segments without a label get a generated name. |

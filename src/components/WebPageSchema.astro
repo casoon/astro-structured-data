@@ -28,6 +28,7 @@ const {
   imageHeight,
   imageFormat,
   imageCaption,
+  primaryImageOfPage,
   author,
   publisher,
   breadcrumb,
@@ -78,6 +79,8 @@ if (image && typeof image !== 'string') {
     ...(imageCaption ? { caption: imageCaption } : {}),
   };
 }
+
+if (primaryImageOfPage) webpageSchema.primaryImageOfPage = buildImageObject(primaryImageOfPage);
 
 if (author) {
   webpageSchema.author = {

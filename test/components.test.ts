@@ -3,6 +3,7 @@ import * as C from '../src/components/index.ts';
 import { missingRecommended, validateRecommended, type SchemaType } from '../src/zod.ts';
 import { address, render } from './helpers.ts';
 import { webChecks } from '../src/utils/web-checks.ts';
+import { nodeFindings } from '../src/utils/assessment.ts';
 
 const config = vi.hoisted(() => ({ current: {} as Record<string, any> }));
 vi.mock('virtual:astro-structured-data/config', () => ({ getGlobalConfig: () => config.current }));
@@ -676,6 +677,33 @@ describe('breadcrumbs need two entries', () => {
   });
 });
 
+describe('AutoBreadcrumbSchema id', () => {
+  test('is output as @id so other nodes can reference the trail', async () => {
+    const withId = (await render(C.AutoBreadcrumbSchema, { id: 'https://example.com/blog/post/#breadcrumb' })).scripts[0].data;
+    expect(withId['@id']).toBe('https://example.com/blog/post/#breadcrumb');
+    expect((await render(C.AutoBreadcrumbSchema, {})).scripts[0].data).not.toHaveProperty('@id');
+  });
+});
+
+describe('logo dimensions', () => {
+  test('LocalBusiness and Organization output width and height with the logo', async () => {
+    const lb = (await render(C.LocalBusinessSchema, { name: 'Shop', address, logoUrl: 'https://example.com/logo.png', logoWidth: 600, logoHeight: 60 })).scripts[0].data;
+    expect(lb.logo).toEqual({ '@type': 'ImageObject', url: 'https://example.com/logo.png', width: 600, height: 60 });
+    const org = (await render(C.OrganizationSchema, { name: 'ACME', logoUrl: 'https://example.com/logo.png', logoWidth: 600 })).scripts[0].data;
+    expect(org.logo).toEqual({ '@type': 'ImageObject', url: 'https://example.com/logo.png', width: 600 });
+  });
+
+  test('the defaults of defaultLocalBusiness supply them', async () => {
+    config.current.defaultLocalBusiness = { name: 'Shop', address, logoUrl: 'https://example.com/logo.png', logoWidth: 600, logoHeight: 60 };
+    const lb = (await render(C.LocalBusinessSchema, {})).scripts[0].data;
+    expect(lb.logo).toMatchObject({ width: 600, height: 60 });
+  });
+
+  test('a size must be a positive whole number', async () => {
+    await expect(render(C.LocalBusinessSchema, { name: 'Shop', address, logoUrl: '/l.png', logoWidth: 0 })).rejects.toThrow(/logoWidth/);
+  });
+});
+
 describe('AutoBreadcrumbSchema', () => {
   test('decodes segments for names and labels, keeps them encoded in URLs', async () => {
     const names = async (props: Record<string, unknown>) => {
@@ -724,5 +752,29 @@ describe('date-times', () => {
     ['a German date', { ...article, datePublished: '15.11.2026' }],
   ])('rejects %s', async (_label, props) => {
     await expect(render(C.ArticleSchema, props)).rejects.toThrow(/datePublished/);
+  });
+});
+
+describe('union errors name the branch', () => {
+  test('a service offer with a currency but no price says so at its path', async () => {
+    await expect(render(C.ServiceSchema, { name: 'S', offers: { priceCurrency: 'EUR' } })).rejects.toThrow(/Required when "priceCurrency" is set\s+→ at offers\.price/);
+  });
+
+  test('a list of offers reports the failing entry', async () => {
+    await expect(render(C.ServiceSchema, { name: 'S', offers: [{ price: 1 }, { priceCurrency: 'EUR' }] })).rejects.toThrow(/at offers\[1\]\.price/);
+  });
+});
+
+describe('context notes', () => {
+  const note = (feature: string) =>
+    nodeFindings({
+      index: 0, id: null, types: ['X'], vocab_issues: [],
+      assessments: [{ schema_type: 'X', feature, availability: 'context_dependent', missing_required: ['p'], missing_recommended: [] }],
+    } as any).required[0].message;
+
+  test('a list names the carousel, a product the merchant listing', () => {
+    expect(note('item_list')).toMatch(/applies if the list is shown as a carousel/);
+    expect(note('merchant_listing')).toMatch(/applies if the page is a merchant listing/);
+    expect(note('something_else')).toMatch(/applies if the page matches the feature/);
   });
 });

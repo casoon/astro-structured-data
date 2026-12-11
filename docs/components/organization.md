@@ -116,6 +116,7 @@ structuredData({
 | `id` | `string` | No | `defaultArticlePublisher.id`, unless `name` is set | Output as `@id`, e.g. `https://example.com/#organization`, so other items can reference this organization. |
 | `url` | `string` (absolute http(s) URL) | No | `siteUrl` | Website of the organization. |
 | `logoUrl` | `string` (absolute URL or `/path`) | No | `defaultArticlePublisher.logo.url`; omitted if neither is set | Logo, output as an `ImageObject`. |
+| `logoWidth`, `logoHeight` | `number` (positive integer) | No | – | Pixel size of the logo, output as `width` and `height` of the `ImageObject`. |
 | `foundingDate` | `string \| Date` (ISO 8601) | No | – | Founding date. |
 | `vatID` | `string` | No | – | VAT identification number. |
 | `taxID` | `string` | No | – | Tax number. |
