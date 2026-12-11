@@ -37,6 +37,9 @@ const {
   subOrganization,
   ratingValue,
   reviewCount,
+  ratingCount,
+  bestRating,
+  worstRating,
   reviews,
 } = parseProps('OrganizationSchema', organizationZodSchema, Astro.props, page);
 
@@ -77,6 +80,6 @@ Object.assign(orgSchema, {
 });
 applyReferences(orgSchema, { founder }, { founder: 'Person' });
 // Self-serving reviews make an organization ineligible for review snippets; see the docs.
-applyRatings(orgSchema, { ratingValue, reviewCount, reviews });
+applyRatings(orgSchema, { ratingValue, reviewCount, ratingCount, bestRating, worstRating, reviews });
 ---
 <Schema item={orgSchema} changefreq={changefreq} priority={priority} meta={meta} />

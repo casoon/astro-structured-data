@@ -164,7 +164,8 @@ Meta tags, the recommended-field report and the dev toolbar handle a subtype lik
 
 ## Rating and offer catalog
 
-`ratingValue` and `reviewCount` are output as an `AggregateRating` and only come together.
+`ratingValue` and `reviewCount` (or `ratingCount`) are output as an `AggregateRating` and only come together;
+`bestRating` and `worstRating` set another scale than 1–5.
 `offerCatalog` lists the services or products of the business as a `hasOfferCatalog`:
 
 ```js
@@ -288,8 +289,11 @@ Services, people and pages then refer to this `@id` as `provider`, `worksFor` or
 | `sameAs` | `string[]` (absolute URLs) | No (recommended) | `defaultLocalBusiness.sameAs` | Profiles of the business elsewhere (Google Business Profile, social media), at least one entry |
 | `areaServed` | `string`, `{ type?, name, id?, url? }` or an array of both | No | `defaultLocalBusiness.areaServed` | Area the business serves: a place name as text, or a place with `type` `'Place'` (default), `'AdministrativeArea'`, `'City'`, `'State'` or `'Country'` |
 | `founder` | `{ type?, id?, name?, headline?, url? }` or an array | No | `defaultLocalBusiness.founder` | Reference by `id` or `url`; `type` is free text, default `'Person'` |
-| `ratingValue` | `number` (0–5) | No | `defaultLocalBusiness.ratingValue` | Average rating, output with `reviewCount` as `aggregateRating` |
-| `reviewCount` | `number` (positive integer) | No | `defaultLocalBusiness.reviewCount` | Number of reviews; required together with `ratingValue` |
+| `ratingValue` | `number` (0 up to `bestRating`) or `string` | No | `defaultLocalBusiness.ratingValue` | Average rating: a number, a percentage (`"60%"`) or a fraction (`"6/10"`, `"6 / 10"`). Needs `reviewCount` or `ratingCount`; output as `aggregateRating` |
+| `reviewCount` | `number` (positive integer) | No | `defaultLocalBusiness.reviewCount` | Number of reviews; `reviewCount` or `ratingCount` is required with `ratingValue` |
+| `ratingCount` | `number` (positive integer) | No | `defaultLocalBusiness.ratingCount` | Number of ratings, alternative or addition to `reviewCount` |
+| `bestRating` | `number` (positive) | No | `defaultLocalBusiness.bestRating` | Highest value of the scale of a numeric `ratingValue`; 5 applies when not set. Only with `ratingValue` |
+| `worstRating` | `number` | No | `defaultLocalBusiness.worstRating` | Lowest value of the scale; below `bestRating`. Only with `ratingValue` |
 | `reviews` | `Review[]` | No | `defaultLocalBusiness.reviews` | Individual reviews (at least one), shaped as in [`ProductSchema`](../product/#reviews); output as `review`. See the note on self-serving reviews below |
 | `offerCatalog` | `{ name, items: { name, description?, url?, type?, offers? }[] }` | No | `defaultLocalBusiness.offerCatalog` | Services or products as `hasOfferCatalog`; `type` is `'Service'` (default) or `'Product'`, `offers` as on `ServiceSchema`, at least one item |
 | `parentOrganization` | `{ type?, id?, name?, headline?, url? }` | No | – | Reference by `id` or `url`; `type` is free text, default `'Organization'` |
@@ -314,7 +318,7 @@ Violations fail the build (see [Validation](../../guides/validation/)):
   are `HH:MM` with hours `00` to `24`.
 - `type` must be `LocalBusiness` or one of its subtypes in schema.org.
 - `ratingValue` and `reviewCount` only together, from the props or from the defaults.
-- Each review needs `authorName`, `reviewBody` and `ratingValue` (not above `bestRating`, default 5).
+- Each review needs `authorName` (under 100 characters), `reviewBody` and `ratingValue` (not above `bestRating`, default 5). A numeric aggregate `ratingValue` follows the same scale rules; a percentage or fraction excludes `bestRating` and `worstRating`.
 
 Google shows review stars for a local business only when the reviews come from real users and
 the business does not control them: ratings and reviews that the business collects or curates

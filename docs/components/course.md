@@ -97,8 +97,11 @@ The course pages themselves carry a `CourseSchema`. Google shows about 60 charac
 | `url` | `string` (URL or `/path`) | No | – | Page of the course |
 | `provider` | `{ type?, id?, name?, headline?, url? }` | No (recommended) | – | Organization that publishes the course (`type` falls back to `Organization`); needs `id` or `url` |
 | `inLanguage` | `string` | No | – | Language, e.g. `'en'` |
-| `ratingValue` | `number` (0–5) | No | – | Average rating, output with `reviewCount` as `aggregateRating` |
-| `reviewCount` | `number` (positive integer) | No | – | Number of ratings; required together with `ratingValue` |
+| `ratingValue` | `number` (0 up to `bestRating`) or `string` | No | – | Average rating: a number, a percentage (`"60%"`) or a fraction (`"6/10"`, `"6 / 10"`). Needs `reviewCount` or `ratingCount`; output as `aggregateRating` |
+| `reviewCount` | `number` (positive integer) | No | – | Number of reviews; `reviewCount` or `ratingCount` is required with `ratingValue` |
+| `ratingCount` | `number` (positive integer) | No | – | Number of ratings, alternative or addition to `reviewCount` |
+| `bestRating` | `number` (positive) | No | – | Highest value of the scale of a numeric `ratingValue`; 5 applies when not set. Only with `ratingValue` |
+| `worstRating` | `number` | No | – | Lowest value of the scale; below `bestRating`. Only with `ratingValue` |
 | `reviews` | `Review[]` | No | – | Individual reviews (at least one), shaped as in [`ProductSchema`](../product/#reviews); output as `review` |
 | `meta` | `boolean` | No | `true` | `false` keeps this schema out of `generateMeta`: it never drives title, description or image. The JSON-LD is unchanged. See [Meta tags](../../guides/meta-tags/). |
 | `changefreq`, `priority` | sitemap hints | No | – | See [Meta tags and sitemap hints](../../guides/meta-tags/) |
@@ -109,8 +112,11 @@ Violations fail the build (see [Validation](../../guides/validation/)):
 
 - `name` and `description` are required and must not be empty.
 - `provider` needs `id` or `url`.
-- `ratingValue` and `reviewCount` are set together or not at all. Each review needs
-  `authorName`, `reviewBody` and `ratingValue` (not above `bestRating`, default 5).
+- `ratingValue` comes with `reviewCount` or `ratingCount` (or neither). A numeric `ratingValue` is not above
+  `bestRating` (5 when not set) and not below `worstRating` (0 when not set, so a rating of 0 stays valid);
+  `worstRating` is below `bestRating`. A percentage or fraction (`"60%"`, `"6/10"`) carries its own scale and
+  excludes `bestRating` and `worstRating`.
+  Each review needs `authorName` (under 100 characters), `reviewBody` and `ratingValue` on the same scale rules.
 - The recommended field `provider` is reported after the build when missing, unless
   `warnOnMissingRecommended` is off.
 

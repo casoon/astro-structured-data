@@ -39,6 +39,9 @@ const {
   performer,
   ratingValue,
   reviewCount,
+  ratingCount,
+  bestRating,
+  worstRating,
   reviews,
 } = parseProps('EventSchema', eventZodSchema, Astro.props, page);
 
@@ -110,6 +113,6 @@ Object.assign(eventSchema, {
   ...(subEvent && { subEvent: subEvent.map((part) => buildReference(part, 'Event')) }),
 });
 applyReferences(eventSchema, { about }, { about: 'Thing' });
-applyRatings(eventSchema, { ratingValue, reviewCount, reviews });
+applyRatings(eventSchema, { ratingValue, reviewCount, ratingCount, bestRating, worstRating, reviews });
 ---
 <Schema item={eventSchema} changefreq={changefreq} priority={priority} meta={meta} />

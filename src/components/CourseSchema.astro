@@ -19,6 +19,9 @@ const {
   inLanguage,
   ratingValue,
   reviewCount,
+  ratingCount,
+  bestRating,
+  worstRating,
   reviews,
 } = parseProps('CourseSchema', courseZodSchema, Astro.props, Astro.url.pathname);
 
@@ -31,6 +34,6 @@ const courseSchema: Record<string, any> = {
   ...(provider && { provider: buildReference(provider, 'Organization') }),
   ...(inLanguage && { inLanguage }),
 };
-applyRatings(courseSchema, { ratingValue, reviewCount, reviews });
+applyRatings(courseSchema, { ratingValue, reviewCount, ratingCount, bestRating, worstRating, reviews });
 ---
 <Schema item={courseSchema} changefreq={changefreq} priority={priority} meta={meta} />

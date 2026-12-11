@@ -37,7 +37,16 @@ const priceValue = z.union([
 ]);
 const languageTag = z.string().regex(/^[a-zA-Z]{2,3}(-[a-zA-Z0-9]{2,8})*$/, 'Must be a BCP 47 language tag like "de" or "de-DE"');
 const imageMimeType = z.string().regex(/^image\/[a-z0-9.+-]+$/i, 'Must be an image MIME type like "image/jpeg"');
-const rating = z.number().min(0).max(5);
+// Google: "Number or Text" - a number, a percentage ("60%") or a fraction ("6/10", "6 / 10").
+const ratingText = z.string().regex(
+  /^(\d+(\.\d+)?\s*%|\d+(\.\d+)?\s*\/\s*\d+(\.\d+)?)$/,
+  'Must be a percentage like "60%" or a fraction like "6/10"'
+);
+const ratingValueInput = z.union([z.number().min(0), ratingText], {
+  error: 'Must be a number from 0, a percentage like "60%" or a fraction like "6/10"',
+});
+const bestRatingInput = z.number().positive();
+const worstRatingInput = z.number().min(0);
 const positiveInt = z.number().int().positive();
 const authorType = z.enum(['Person', 'Organization']);
 const availability = z.enum(['InStock', 'OutOfStock', 'PreOrder', 'OnlineOnly']);
@@ -446,16 +455,38 @@ export const faqZodSchema = z.object({
 
 // A review (Google "Review snippet"), shared by every component that takes `reviews`.
 const reviewShape = {
-  authorName: text,
+  // Google: an author name of 100 characters or more makes the review ineligible for author-based snippets.
+  authorName: text.max(99, 'Review author name must be shorter than 100 characters (Google: otherwise not eligible for review snippets)'),
   authorType: authorType.optional(),
   datePublished: dateOrStringSchema.optional(),
   reviewBody: text,
-  ratingValue: z.number().min(0),
-  bestRating: z.number().positive().optional(),
-  worstRating: z.number().min(0).optional(),
+  ratingValue: ratingValueInput,
+  bestRating: bestRatingInput.optional(),
+  worstRating: worstRatingInput.optional(),
 };
-/** The rating lies on the scale: not above bestRating (default 5), not below worstRating, which is below bestRating. */
-function checkRatingScale(data: { ratingValue: number; bestRating?: number; worstRating?: number }, ctx: z.RefinementCtx) {
+/**
+ * The rating lies on the scale: not above bestRating (default 5), not below worstRating (default 0, so
+ * ratings below Google's default minimum of 1 stay valid), and worstRating is below bestRating. A
+ * percentage or fraction carries its own scale and excludes bestRating/worstRating.
+ */
+function checkRatingScale(data: { ratingValue: number | string; bestRating?: number; worstRating?: number }, ctx: z.RefinementCtx) {
+  if (typeof data.ratingValue === 'string') {
+    if (!ratingText.safeParse(data.ratingValue).success) return;
+    for (const field of ['bestRating', 'worstRating'] as const) {
+      if (data[field] !== undefined) {
+        ctx.addIssue({ code: 'custom', path: [field], message: 'Not allowed with a percentage or fraction ratingValue' });
+      }
+    }
+    const isPercentage = data.ratingValue.includes('%');
+    const [value, scale] = data.ratingValue.split(isPercentage ? '%' : '/').map((part) => parseFloat(part));
+    if (isPercentage && value > 100) {
+      ctx.addIssue({ code: 'custom', path: ['ratingValue'], message: 'A percentage ratingValue must not exceed 100%' });
+    }
+    if (!isPercentage && !(scale > 0 && value <= scale)) {
+      ctx.addIssue({ code: 'custom', path: ['ratingValue'], message: 'A fraction ratingValue needs a positive denominator and must not exceed it' });
+    }
+    return;
+  }
   const best = data.bestRating ?? 5;
   if (data.ratingValue > best) {
     ctx.addIssue({ code: 'custom', path: ['ratingValue'], message: 'ratingValue must not exceed bestRating (default 5)' });
@@ -467,12 +498,32 @@ function checkRatingScale(data: { ratingValue: number; bestRating?: number; wors
     ctx.addIssue({ code: 'custom', path: ['worstRating'], message: 'worstRating must be below bestRating (default 5)' });
   }
 }
+/**
+ * Aggregate rating props: `ratingValue` needs `reviewCount` or `ratingCount` (Google: at least one) and the
+ * other way round; `bestRating`/`worstRating` only with `ratingValue`, which lies on their scale.
+ */
+function checkAggregateRating(data: Data, ctx: z.RefinementCtx) {
+  const counts = ['reviewCount', 'ratingCount'].filter((f) => data[f] !== undefined);
+  if (data.ratingValue !== undefined && counts.length === 0) {
+    ctx.addIssue({ code: 'custom', path: ['reviewCount'], message: 'Required when "ratingValue" is set ("ratingCount" works as well)' });
+  }
+  if (data.ratingValue === undefined && counts.length > 0) {
+    ctx.addIssue({ code: 'custom', path: ['ratingValue'], message: `Required when "${counts.join('", "')}" is set` });
+  }
+  requireWith(data, ctx, 'ratingValue', ['bestRating', 'worstRating']);
+  if (data.ratingValue !== undefined) {
+    checkRatingScale(data as Parameters<typeof checkRatingScale>[0], ctx);
+  }
+}
 const reviewSchema = z.strictObject(reviewShape).superRefine(checkRatingScale);
 const reviewsProp = z.array(reviewSchema).min(1).optional();
 // Rating and reviews for the types Google shows review snippets for (the rating props come as a pair).
 const ratingShape = {
-  ratingValue: rating.optional(),
+  ratingValue: ratingValueInput.optional(),
   reviewCount: positiveInt.optional(),
+  ratingCount: positiveInt.optional(),
+  bestRating: bestRatingInput.optional(),
+  worstRating: worstRatingInput.optional(),
   reviews: reviewsProp,
 };
 
@@ -502,8 +553,11 @@ export const productZodSchema = z.object({
   sku: recommended(text.optional(), 'sku'),
   gtin: z.string().regex(/^(\d{8}|\d{12,14})$/, 'Must be a GTIN-8, -12, -13 or -14').optional(),
   // Ratings & Reviews
-  ratingValue: recommended(rating.optional(), 'aggregateRating'),
+  ratingValue: recommended(ratingValueInput.optional(), 'aggregateRating'),
   reviewCount: recommended(positiveInt.optional(), 'aggregateRating'),
+  ratingCount: producesRecommended(positiveInt.optional(), 'aggregateRating'),
+  bestRating: bestRatingInput.optional(),
+  worstRating: worstRatingInput.optional(),
   reviews: reviewsProp,
   // Shipping & Return Policy
   shippingDetails: shippingDetailsSchema.optional(),
@@ -519,7 +573,7 @@ export const productZodSchema = z.object({
   atMostOne(data, ctx, ['offers', 'priceRange', 'price']);
   requireTogether(data, ctx, ['price', 'priceCurrency']);
   requireWith(data, ctx, 'price', ['availability']);
-  requireTogether(data, ctx, ['ratingValue', 'reviewCount']);
+  checkAggregateRating(data, ctx);
 });
 
 const openingHoursSpecificationEntry = z.strictObject({
@@ -628,7 +682,7 @@ export const localBusinessZodSchema = z.object({
   parentOrganization: reference.optional(),
   subOrganization: references,
 }).superRefine((data, ctx) => {
-  requireTogether(data, ctx, ['ratingValue', 'reviewCount']);
+  checkAggregateRating(data, ctx);
 });
 
 // 5. Event
@@ -666,7 +720,7 @@ export const eventZodSchema = z.object({
   about: references,
   ...ratingShape,
 }).superRefine((data, ctx) => {
-  requireTogether(data, ctx, ['ratingValue', 'reviewCount']);
+  checkAggregateRating(data, ctx);
   // Offline events need a Place, Online events a VirtualLocation, Mixed events both.
   const mode = data.attendanceMode ?? 'Offline';
   const hasVenue = mode !== 'Online';
@@ -708,7 +762,7 @@ export const organizationZodSchema = z.object({
   subOrganization: references,
   ...ratingShape,
 }).superRefine((data, ctx) => {
-  requireTogether(data, ctx, ['ratingValue', 'reviewCount']);
+  checkAggregateRating(data, ctx);
 });
 
 // 7. WebPage
@@ -849,8 +903,11 @@ export const softwareAppZodSchema = z.object({
   inLanguage: text.optional(),
   price: recommended(priceValue.optional(), 'offers'),
   priceCurrency: recommended(currency.optional(), 'offers'),
-  ratingValue: recommended(rating.optional(), 'aggregateRating'),
+  ratingValue: recommended(ratingValueInput.optional(), 'aggregateRating'),
   reviewCount: recommended(positiveInt.optional(), 'aggregateRating'),
+  ratingCount: producesRecommended(positiveInt.optional(), 'aggregateRating'),
+  bestRating: bestRatingInput.optional(),
+  worstRating: worstRatingInput.optional(),
   reviews: reviewsProp,
   isPartOf: references,
   hasPart: partReferences,
@@ -860,7 +917,7 @@ export const softwareAppZodSchema = z.object({
   publisher: reference.optional(),
 }).superRefine((data, ctx) => {
   requireTogether(data, ctx, ['price', 'priceCurrency']);
-  requireTogether(data, ctx, ['ratingValue', 'reviewCount']);
+  checkAggregateRating(data, ctx);
 });
 
 // 12. CollectionPage
@@ -945,8 +1002,11 @@ export const recipeZodSchema = z.object({
       })
     ).min(1, 'At least one instruction is required'),
   ]),
-  ratingValue: recommended(rating.optional(), 'aggregateRating'),
+  ratingValue: recommended(ratingValueInput.optional(), 'aggregateRating'),
   reviewCount: recommended(positiveInt.optional(), 'aggregateRating'),
+  ratingCount: producesRecommended(positiveInt.optional(), 'aggregateRating'),
+  bestRating: bestRatingInput.optional(),
+  worstRating: worstRatingInput.optional(),
   reviews: reviewsProp,
   datePublished: dateOrStringSchema.optional(),
   isPartOf: references,
@@ -955,7 +1015,7 @@ export const recipeZodSchema = z.object({
   creator: references,
   publisher: reference.optional(),
 }).superRefine((data, ctx) => {
-  requireTogether(data, ctx, ['ratingValue', 'reviewCount']);
+  checkAggregateRating(data, ctx);
   if (Array.isArray(data.authorName) && data.authorId !== undefined) {
     ctx.addIssue({ code: 'custom', path: ['authorId'], message: 'Not supported with multiple authors' });
   }
@@ -1063,7 +1123,7 @@ export const creativeWorkZodSchema = z.object({
   hasPart: partReferences,
   ...ratingShape,
 }).superRefine((data, ctx) => {
-  requireTogether(data, ctx, ['ratingValue', 'reviewCount']);
+  checkAggregateRating(data, ctx);
 });
 
 // 22. Image (ImageObject with license metadata)
@@ -1200,7 +1260,7 @@ export const courseZodSchema = z.object({
   inLanguage: text.optional(),
   ...ratingShape,
 }).superRefine((data, ctx) => {
-  requireTogether(data, ctx, ['ratingValue', 'reviewCount']);
+  checkAggregateRating(data, ctx);
 });
 
 // 26. EmployerAggregateRating (users rate an employer on your site)
@@ -1215,8 +1275,8 @@ export const employerAggregateRatingZodSchema = z.object({
   ratingValue: z.number().min(0),
   ratingCount: positiveInt.optional(),
   reviewCount: positiveInt.optional(),
-  bestRating: z.number().positive().optional(),
-  worstRating: z.number().min(0).optional(),
+  bestRating: bestRatingInput.optional(),
+  worstRating: worstRatingInput.optional(),
 }).superRefine((data, ctx) => {
   if (data.ratingCount === undefined && data.reviewCount === undefined) {
     ctx.addIssue({ code: 'custom', path: ['ratingCount'], message: 'Needs "ratingCount" or "reviewCount"' });

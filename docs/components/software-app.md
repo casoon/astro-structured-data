@@ -76,8 +76,11 @@ import { SoftwareAppSchema } from '@casoon/astro-structured-data/components';
 | `inLanguage` | `string` | No | – | Language of the application, e.g. `'de-DE'`. |
 | `price` | `number \| string` (e.g. `0`, `'19.99'`) | No (recommended) | – | Price. Use `0` for free apps. Requires `priceCurrency`. |
 | `priceCurrency` | `string` (ISO 4217, e.g. `EUR`) | No (recommended) | – | Currency of the price. Requires `price`. |
-| `ratingValue` | `number` (0–5) | No (recommended) | – | Average rating. Requires `reviewCount`. |
-| `reviewCount` | `number` (positive integer) | No (recommended) | – | Number of ratings. Requires `ratingValue`. |
+| `ratingValue` | `number` (0 up to `bestRating`) or `string` | No (recommended) | – | Average rating: a number, a percentage (`"60%"`) or a fraction (`"6/10"`, `"6 / 10"`). Needs `reviewCount` or `ratingCount`; output as `aggregateRating` |
+| `reviewCount` | `number` (positive integer) | No (recommended) | – | Number of reviews; `reviewCount` or `ratingCount` is required with `ratingValue` |
+| `ratingCount` | `number` (positive integer) | No | – | Number of ratings, alternative or addition to `reviewCount` |
+| `bestRating` | `number` (positive) | No | – | Highest value of the scale of a numeric `ratingValue`; 5 applies when not set. Only with `ratingValue` |
+| `worstRating` | `number` | No | – | Lowest value of the scale; below `bestRating`. Only with `ratingValue` |
 | `reviews` | `Review[]` | No | – | Individual reviews (at least one), shaped as in [`ProductSchema`](../product/#reviews); output as `review`. |
 | `isPartOf` | `{ type?, id?, name?, headline?, url? }` or an array | No | – | Reference by `id` or `url`; `type` is free text, default `'CreativeWork'` |
 | `hasPart` | `{ type?, id?, name?, headline?, url?, position? }[]` | No | – | Reference by `id` or `url`; `type` is free text, default `'CreativeWork'` |
@@ -96,7 +99,11 @@ import { SoftwareAppSchema } from '@casoon/astro-structured-data/components';
   to `ratingValue` and `reviewCount`.
 - `price` is a non-negative number or a numeric string such as `"19.99"`; `priceCurrency` is a
   three-letter ISO 4217 code in upper case.
-- `ratingValue` lies between 0 and 5; `reviewCount` is a positive integer.
+- `ratingValue` comes with `reviewCount` or `ratingCount` (or neither). A numeric `ratingValue` is not above
+  `bestRating` (5 when not set) and not below `worstRating` (0 when not set, so a rating of 0 stays valid);
+  `worstRating` is below `bestRating`. A percentage or fraction (`"60%"`, `"6/10"`) carries its own scale and
+  excludes `bestRating` and `worstRating`.
+  `reviewCount` and `ratingCount` are positive integers.
 - `url` must be an absolute `http(s)` URL.
 - Recommended fields: `description`, `url`, `operatingSystem`, `applicationCategory`,
   `offers` (from `price` and `priceCurrency`), `aggregateRating` (from `ratingValue` and
