@@ -98,7 +98,7 @@ message is logged once across all pages:
   `structuredData({ warnOnMissingRecommended: false })`:
 
 ```
-[structured-data] Organization is missing recommended field "sameAs" — add it for richer search results. Disable with warnOnMissingRecommended: false
+[structured-data] Organization is missing recommended field "sameAs" in index.html — add it for richer search results. Disable with warnOnMissingRecommended: false
 ```
 
 - **Vocabulary issues**: a property or type schema.org does not know, a property on the wrong

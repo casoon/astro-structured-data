@@ -54,8 +54,8 @@ wrote.
   usual types no page carries. Nested properties appear as dot paths:
 
 ```
-[structured-data] Organization is missing recommended field "sameAs" — add it for richer search results. Disable with warnOnMissingRecommended: false
-[structured-data] BlogPosting is missing recommended field "publisher.logo" — add it for richer search results. Disable with warnOnMissingRecommended: false
+[structured-data] Organization is missing recommended field "sameAs" in index.html — add it for richer search results. Disable with warnOnMissingRecommended: false
+[structured-data] BlogPosting is missing recommended field "publisher.logo" in blog/post/index.html — add it for richer search results. Disable with warnOnMissingRecommended: false
 ```
 
 Recommended fields are optional: leaving them out never fails the build. Fields that a
