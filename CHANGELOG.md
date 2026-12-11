@@ -6,6 +6,8 @@ reconstructed from the commit history.
 
 ## [Unreleased]
 
+## [2.12.0] - 2026-12-11
+
 ### Added
 
 - **Aggregate ratings:** `ratingCount` as an alternative or addition to `reviewCount`, and
