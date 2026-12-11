@@ -290,6 +290,7 @@ Services, people and pages then refer to this `@id` as `provider`, `worksFor` or
 | `founder` | `{ type?, id?, name?, headline?, url? }` or an array | No | `defaultLocalBusiness.founder` | Reference by `id` or `url`; `type` is free text, default `'Person'` |
 | `ratingValue` | `number` (0–5) | No | `defaultLocalBusiness.ratingValue` | Average rating, output with `reviewCount` as `aggregateRating` |
 | `reviewCount` | `number` (positive integer) | No | `defaultLocalBusiness.reviewCount` | Number of reviews; required together with `ratingValue` |
+| `reviews` | `Review[]` | No | `defaultLocalBusiness.reviews` | Individual reviews (at least one), shaped as in [`ProductSchema`](../product/#reviews); output as `review`. See the note on self-serving reviews below |
 | `offerCatalog` | `{ name, items: { name, description?, url?, type?, offers? }[] }` | No | `defaultLocalBusiness.offerCatalog` | Services or products as `hasOfferCatalog`; `type` is `'Service'` (default) or `'Product'`, `offers` as on `ServiceSchema`, at least one item |
 | `parentOrganization` | `{ type?, id?, name?, headline?, url? }` | No | – | Reference by `id` or `url`; `type` is free text, default `'Organization'` |
 | `subOrganization` | `{ type?, id?, name?, headline?, url? }` or an array | No | – | Reference by `id` or `url`; `type` is free text, default `'Organization'` |
@@ -313,6 +314,13 @@ Violations fail the build (see [Validation](../../guides/validation/)):
   are `HH:MM` with hours `00` to `24`.
 - `type` must be `LocalBusiness` or one of its subtypes in schema.org.
 - `ratingValue` and `reviewCount` only together, from the props or from the defaults.
+- Each review needs `authorName`, `reviewBody` and `ratingValue` (not above `bestRating`, default 5).
+
+Google shows review stars for a local business only when the reviews come from real users and
+the business does not control them: ratings and reviews that the business collects or curates
+about itself (also embedded Google Business or Facebook reviews through a widget) make the page
+ineligible. Mark up `reviews` and `ratingValue` only when users post them on your site. See
+[Google: Review snippet](https://developers.google.com/search/docs/appearance/structured-data/review-snippet).
 - `url` and `sameAs` entries must be absolute `http(s)` URLs; `email` must be a valid email
   address.
 - Text fields must not be empty.

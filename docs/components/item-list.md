@@ -60,6 +60,9 @@ import { ItemListSchema } from '@casoon/astro-structured-data/components';
 }
 ```
 
+A list of courses for Google's course list is a list of embedded `Course` items; see
+[`CourseSchema`](../course/#course-list).
+
 Each entry takes exactly one of three forms:
 
 | Entry | Output | Use |

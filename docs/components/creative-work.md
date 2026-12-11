@@ -95,6 +95,9 @@ A reference page for a customer project, with the application as its own node:
 | `creator` | `{ type?, id?, name?, headline?, url? }` or an array | No | – | Creator described elsewhere (`type` falls back to `Person`); needs `id` or `url` |
 | `mainEntityOfPage` | `{ type?, id?, name?, headline?, url? }` | No | – | Page that shows the work (`type` falls back to `WebPage`); needs `id` or `url` |
 | `hasPart` | `{ type?, id?, name?, headline?, url?, position? }[]` | No | – | Parts such as the articles of a series, by `id` or `url`; `type` is free text, default `'CreativeWork'` |
+| `ratingValue` | `number` (0–5) | No | – | Average rating, output with `reviewCount` as `aggregateRating` (review snippets for a `CreativeWorkSeries`) |
+| `reviewCount` | `number` (positive integer) | No | – | Number of ratings; required together with `ratingValue` |
+| `reviews` | `Review[]` | No | – | Individual reviews (at least one), shaped as in [`ProductSchema`](../product/#reviews); output as `review` |
 | `meta` | `boolean` | No | `true` | `false` keeps this schema out of `generateMeta`: it never drives title, description or image. The JSON-LD is unchanged. See [Meta tags](../../guides/meta-tags/). |
 | `changefreq`, `priority` | sitemap hints | No | – | See [Meta tags and sitemap hints](../../guides/meta-tags/) |
 
@@ -104,5 +107,7 @@ Violations fail the build (see [Validation](../../guides/validation/)):
 
 - `name` must not be empty; `type` is one of the two values.
 - Each reference needs `id` or `url`; `hasPart` needs at least one entry.
+- `ratingValue` and `reviewCount` are set together or not at all. Each review needs `authorName`,
+  `reviewBody` and `ratingValue` (not above `bestRating`, default 5).
 
 The component has no recommended fields.

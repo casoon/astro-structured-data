@@ -78,6 +78,7 @@ import { SoftwareAppSchema } from '@casoon/astro-structured-data/components';
 | `priceCurrency` | `string` (ISO 4217, e.g. `EUR`) | No (recommended) | – | Currency of the price. Requires `price`. |
 | `ratingValue` | `number` (0–5) | No (recommended) | – | Average rating. Requires `reviewCount`. |
 | `reviewCount` | `number` (positive integer) | No (recommended) | – | Number of ratings. Requires `ratingValue`. |
+| `reviews` | `Review[]` | No | – | Individual reviews (at least one), shaped as in [`ProductSchema`](../product/#reviews); output as `review`. |
 | `isPartOf` | `{ type?, id?, name?, headline?, url? }` or an array | No | – | Reference by `id` or `url`; `type` is free text, default `'CreativeWork'` |
 | `hasPart` | `{ type?, id?, name?, headline?, url?, position? }[]` | No | – | Reference by `id` or `url`; `type` is free text, default `'CreativeWork'` |
 | `about` | `{ type?, id?, name?, headline?, url? }` or an array | No | – | Topic of the application (`type` falls back to `Thing`); needs `id` or `url` |
