@@ -6,6 +6,11 @@ reconstructed from the commit history.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Dev Toolbar:** the Google preview of Product, Event, FAQ, Software, Recipe and other cards with a
+  description no longer overflows the call stack, which stopped the remaining cards from rendering.
+
 ## [2.12.0] - 2026-12-11
 
 ### Added
