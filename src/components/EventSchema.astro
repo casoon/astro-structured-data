@@ -7,6 +7,7 @@ import { eventZodSchema, type EventProps } from '../zod';
 import { parseProps } from '../utils/validate';
 import { applyReferences, buildReference, buildPostalAddress } from '../utils/reference';
 import { pageUrl } from '../utils/meta';
+import { applyRatings } from '../utils/review';
 
 type Props = EventProps;
 
@@ -36,6 +37,9 @@ const {
   validFrom,
   organizer,
   performer,
+  ratingValue,
+  reviewCount,
+  reviews,
 } = parseProps('EventSchema', eventZodSchema, Astro.props, page);
 
 const attendanceModeMap = {
@@ -106,5 +110,6 @@ Object.assign(eventSchema, {
   ...(subEvent && { subEvent: subEvent.map((part) => buildReference(part, 'Event')) }),
 });
 applyReferences(eventSchema, { about }, { about: 'Thing' });
+applyRatings(eventSchema, { ratingValue, reviewCount, reviews });
 ---
 <Schema item={eventSchema} changefreq={changefreq} priority={priority} meta={meta} />

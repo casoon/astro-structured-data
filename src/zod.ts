@@ -444,6 +444,38 @@ export const faqZodSchema = z.object({
   ).min(1, 'At least one question is required'),
 });
 
+// A review (Google "Review snippet"), shared by every component that takes `reviews`.
+const reviewShape = {
+  authorName: text,
+  authorType: authorType.optional(),
+  datePublished: dateOrStringSchema.optional(),
+  reviewBody: text,
+  ratingValue: z.number().min(0),
+  bestRating: z.number().positive().optional(),
+  worstRating: z.number().min(0).optional(),
+};
+/** The rating lies on the scale: not above bestRating (default 5), not below worstRating, which is below bestRating. */
+function checkRatingScale(data: { ratingValue: number; bestRating?: number; worstRating?: number }, ctx: z.RefinementCtx) {
+  const best = data.bestRating ?? 5;
+  if (data.ratingValue > best) {
+    ctx.addIssue({ code: 'custom', path: ['ratingValue'], message: 'ratingValue must not exceed bestRating (default 5)' });
+  }
+  if (data.worstRating !== undefined && data.ratingValue < data.worstRating) {
+    ctx.addIssue({ code: 'custom', path: ['ratingValue'], message: 'ratingValue must not be below worstRating' });
+  }
+  if (data.worstRating !== undefined && data.worstRating >= best) {
+    ctx.addIssue({ code: 'custom', path: ['worstRating'], message: 'worstRating must be below bestRating (default 5)' });
+  }
+}
+const reviewSchema = z.strictObject(reviewShape).superRefine(checkRatingScale);
+const reviewsProp = z.array(reviewSchema).min(1).optional();
+// Rating and reviews for the types Google shows review snippets for (the rating props come as a pair).
+const ratingShape = {
+  ratingValue: rating.optional(),
+  reviewCount: positiveInt.optional(),
+  reviews: reviewsProp,
+};
+
 // 3. Product
 export const productZodSchema = z.object({
   id: text.optional(),
@@ -472,19 +504,7 @@ export const productZodSchema = z.object({
   // Ratings & Reviews
   ratingValue: recommended(rating.optional(), 'aggregateRating'),
   reviewCount: recommended(positiveInt.optional(), 'aggregateRating'),
-  reviews: z.array(
-    z.strictObject({
-      authorName: text,
-      authorType: authorType.optional(),
-      datePublished: dateOrStringSchema.optional(),
-      reviewBody: text,
-      ratingValue: z.number().min(0),
-      bestRating: z.number().positive().optional(),
-    }).refine((review) => review.ratingValue <= (review.bestRating ?? 5), {
-      message: 'ratingValue must not exceed bestRating (default 5)',
-      path: ['ratingValue'],
-    })
-  ).min(1).optional(),
+  reviews: reviewsProp,
   // Shipping & Return Policy
   shippingDetails: shippingDetailsSchema.optional(),
   returnPolicy: returnPolicySchema.optional(),
@@ -594,8 +614,7 @@ export const localBusinessZodSchema = z.object({
   sameAs: recommended(z.array(httpUrl).min(1).optional(), 'sameAs'),
   areaServed: oneOrMore(servedArea).optional(),
   founder: references,
-  ratingValue: rating.optional(),
-  reviewCount: positiveInt.optional(),
+  ...ratingShape,
   offerCatalog: z.strictObject({
     name: text,
     items: z.array(z.strictObject({
@@ -645,7 +664,9 @@ export const eventZodSchema = z.object({
   superEvent: reference.optional(),
   subEvent: partReferences,
   about: references,
+  ...ratingShape,
 }).superRefine((data, ctx) => {
+  requireTogether(data, ctx, ['ratingValue', 'reviewCount']);
   // Offline events need a Place, Online events a VirtualLocation, Mixed events both.
   const mode = data.attendanceMode ?? 'Offline';
   const hasVenue = mode !== 'Online';
@@ -685,6 +706,9 @@ export const organizationZodSchema = z.object({
   founder: references,
   parentOrganization: reference.optional(),
   subOrganization: references,
+  ...ratingShape,
+}).superRefine((data, ctx) => {
+  requireTogether(data, ctx, ['ratingValue', 'reviewCount']);
 });
 
 // 7. WebPage
@@ -827,6 +851,7 @@ export const softwareAppZodSchema = z.object({
   priceCurrency: recommended(currency.optional(), 'offers'),
   ratingValue: recommended(rating.optional(), 'aggregateRating'),
   reviewCount: recommended(positiveInt.optional(), 'aggregateRating'),
+  reviews: reviewsProp,
   isPartOf: references,
   hasPart: partReferences,
   about: references,
@@ -922,6 +947,7 @@ export const recipeZodSchema = z.object({
   ]),
   ratingValue: recommended(rating.optional(), 'aggregateRating'),
   reviewCount: recommended(positiveInt.optional(), 'aggregateRating'),
+  reviews: reviewsProp,
   datePublished: dateOrStringSchema.optional(),
   isPartOf: references,
   hasPart: partReferences,
@@ -1035,6 +1061,9 @@ export const creativeWorkZodSchema = z.object({
   creator: references,
   mainEntityOfPage: reference.optional(),
   hasPart: partReferences,
+  ...ratingShape,
+}).superRefine((data, ctx) => {
+  requireTogether(data, ctx, ['ratingValue', 'reviewCount']);
 });
 
 // 22. Image (ImageObject with license metadata)
@@ -1054,6 +1083,163 @@ export const imageZodSchema = z.object({
     });
   }
 });
+
+// 23. Posts, comments and answers (DiscussionForumPosting, QAPage)
+const interactionStatistic = z.array(z.strictObject({
+  type: z.enum(['Like', 'Dislike', 'View', 'Comment', 'Reply', 'Share']),
+  count: z.number().int().nonnegative(),
+})).min(1).optional();
+// An author: a name, or an object with `name` (Google needs the name) and optional `url` and `id`.
+const postAuthor = z.union([text, z.strictObject({
+  name: text,
+  type: authorType.optional(),
+  url: link.optional(),
+  id: text.optional(),
+})]);
+const postDates = {
+  datePublished: dateOrStringSchema,
+  dateModified: dateOrStringSchema.optional(),
+};
+const postBody = {
+  text: text.optional(),
+  image: oneOrMore(imageInput).optional(),
+};
+const commentCount = z.number().int().nonnegative().optional();
+const commentObject = z.strictObject({
+  id: text.optional(),
+  author: postAuthor,
+  ...postDates,
+  ...postBody,
+  url: link.optional(),
+  creativeWorkStatus: z.literal('Deleted').optional(),
+  commentCount,
+  interactionStatistic,
+  // Replies nest to any depth; the recursion needs a type that does not name the schema itself.
+  get comment(): z.ZodOptional<z.ZodArray<z.ZodType<any>>> {
+    return z.array(commentObject).min(1).optional();
+  },
+});
+
+/** A post or comment has text or an image; the same goes for every reply nested in it. */
+function requireContent(node: { text?: string; image?: unknown; comment?: any[] }, ctx: z.RefinementCtx, path: Array<string | number> = []) {
+  if (node.text === undefined && node.image === undefined) {
+    ctx.addIssue({ code: 'custom', path: [...path, 'text'], message: 'Needs "text" or "image"' });
+  }
+  node.comment?.forEach((reply, index) => requireContent(reply, ctx, [...path, 'comment', index]));
+}
+
+export const discussionForumPostingZodSchema = z.object({
+  type: z.enum(['DiscussionForumPosting', 'SocialMediaPosting']).optional(),
+  id: text.optional(),
+  headline: recommended(text.optional(), 'headline'),
+  author: postAuthor,
+  ...postDates,
+  ...postBody,
+  url: recommended(link.optional(), 'url'),
+  creativeWorkStatus: z.literal('Deleted').optional(),
+  commentCount,
+  interactionStatistic,
+  isPartOf: reference.optional(),
+  comment: z.array(commentObject).min(1).optional(),
+}).superRefine((data, ctx) => {
+  requireContent(data, ctx);
+  notBefore(data, ctx, 'datePublished', 'dateModified');
+});
+
+// 24. QAPage (one question with user answers — not an FAQ)
+const answerObject = z.strictObject({
+  id: text.optional(),
+  text,
+  author: postAuthor.optional(),
+  datePublished: dateOrStringSchema.optional(),
+  dateModified: dateOrStringSchema.optional(),
+  upvoteCount: z.number().int().nonnegative().optional(),
+  url: link.optional(),
+  image: oneOrMore(imageInput).optional(),
+  commentCount,
+  comment: z.array(commentObject).min(1).optional(),
+});
+
+export const qaPageZodSchema = z.object({
+  id: text.optional(),
+  question: z.strictObject({
+    id: text.optional(),
+    name: text,
+    text: text.optional(),
+    author: postAuthor.optional(),
+    datePublished: dateOrStringSchema.optional(),
+    dateModified: dateOrStringSchema.optional(),
+    upvoteCount: z.number().int().nonnegative().optional(),
+    // Defaults to the number of accepted and suggested answers.
+    answerCount: z.number().int().nonnegative().optional(),
+    commentCount,
+    image: oneOrMore(imageInput).optional(),
+    comment: z.array(commentObject).min(1).optional(),
+    acceptedAnswer: oneOrMore(answerObject).optional(),
+    suggestedAnswer: oneOrMore(answerObject).optional(),
+  }),
+}).superRefine(({ question }, ctx) => {
+  const answers = [question.acceptedAnswer, question.suggestedAnswer].flat().filter((answer) => answer !== undefined).length;
+  if (question.answerCount !== undefined && question.answerCount < answers) {
+    ctx.addIssue({ code: 'custom', path: ['question', 'answerCount'], message: `Must be at least ${answers} (the number of answers given)` });
+  }
+  notBefore(question, ctx, 'datePublished', 'dateModified');
+  question.comment?.forEach((reply, index) => requireContent(reply, ctx, ['question', 'comment', index]));
+  for (const kind of ['acceptedAnswer', 'suggestedAnswer'] as const) {
+    [question[kind]].flat().forEach((answer, index) => answer?.comment?.forEach((reply, replyIndex) => requireContent(reply, ctx, ['question', kind, index, 'comment', replyIndex])));
+  }
+});
+
+// 25. Course (one course; in an ItemList it is a Google course list entry)
+export const courseZodSchema = z.object({
+  id: text.optional(),
+  name: text,
+  description: text,
+  url: link.optional(),
+  provider: recommended(reference.optional(), 'provider'),
+  inLanguage: text.optional(),
+  ...ratingShape,
+}).superRefine((data, ctx) => {
+  requireTogether(data, ctx, ['ratingValue', 'reviewCount']);
+});
+
+// 26. EmployerAggregateRating (users rate an employer on your site)
+export const employerAggregateRatingZodSchema = z.object({
+  id: text.optional(),
+  itemReviewed: z.strictObject({
+    type: text.optional(),
+    name: text,
+    id: text.optional(),
+    url: link.optional(),
+  }),
+  ratingValue: z.number().min(0),
+  ratingCount: positiveInt.optional(),
+  reviewCount: positiveInt.optional(),
+  bestRating: z.number().positive().optional(),
+  worstRating: z.number().min(0).optional(),
+}).superRefine((data, ctx) => {
+  if (data.ratingCount === undefined && data.reviewCount === undefined) {
+    ctx.addIssue({ code: 'custom', path: ['ratingCount'], message: 'Needs "ratingCount" or "reviewCount"' });
+  }
+  checkRatingScale(data, ctx);
+});
+
+// 27. Review (a single review of an item, for review snippets)
+export const REVIEWED_TYPES = [
+  'Book', 'Course', 'CreativeWorkSeason', 'CreativeWorkSeries', 'Episode', 'Event', 'Game', 'HowTo', 'LocalBusiness',
+  'MediaObject', 'Movie', 'MusicPlaylist', 'MusicRecording', 'Organization', 'Product', 'Recipe', 'SoftwareApplication',
+] as const;
+
+export const reviewZodSchema = z.object({
+  id: text.optional(),
+  itemReviewed: z.strictObject({
+    type: z.enum(REVIEWED_TYPES),
+    name: text,
+    id: text.optional(),
+    url: link.optional(),
+  }),
+  ...reviewShape,
+}).superRefine(checkRatingScale);
 
 // Component prop types (the components use these, so props and validation cannot drift apart).
 export type ArticleProps = z.input<typeof articleZodSchema> & SitemapProps;
@@ -1078,6 +1264,11 @@ export type ItemListProps = z.input<typeof itemListZodSchema> & SitemapProps;
 export type SoftwareSourceCodeProps = z.input<typeof softwareSourceCodeZodSchema> & SitemapProps;
 export type CreativeWorkProps = z.input<typeof creativeWorkZodSchema> & SitemapProps;
 export type ImageProps = z.input<typeof imageZodSchema> & SitemapProps;
+export type DiscussionForumPostingProps = z.input<typeof discussionForumPostingZodSchema> & SitemapProps;
+export type QAPageProps = z.input<typeof qaPageZodSchema> & SitemapProps;
+export type CourseProps = z.input<typeof courseZodSchema> & SitemapProps;
+export type EmployerAggregateRatingProps = z.input<typeof employerAggregateRatingZodSchema> & SitemapProps;
+export type ReviewProps = z.input<typeof reviewZodSchema> & SitemapProps;
 
 // ---------------------------------------------------------------------------
 // Integration options
@@ -1151,6 +1342,12 @@ const schemaMap = {
   CreativeWork: creativeWorkZodSchema,
   CreativeWorkSeries: creativeWorkZodSchema,
   ImageObject: imageZodSchema,
+  DiscussionForumPosting: discussionForumPostingZodSchema,
+  SocialMediaPosting: discussionForumPostingZodSchema,
+  QAPage: qaPageZodSchema,
+  Course: courseZodSchema,
+  EmployerAggregateRating: employerAggregateRatingZodSchema,
+  Review: reviewZodSchema,
 } as const;
 
 export type SchemaType = keyof typeof schemaMap;

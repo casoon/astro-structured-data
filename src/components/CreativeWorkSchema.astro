@@ -3,6 +3,7 @@ import Schema from './Schema.astro';
 import { creativeWorkZodSchema, type CreativeWorkProps } from '../zod';
 import { parseProps } from '../utils/validate';
 import { applyReferences, buildReference } from '../utils/reference';
+import { applyRatings } from '../utils/review';
 
 type Props = CreativeWorkProps;
 
@@ -20,6 +21,9 @@ const {
   creator,
   mainEntityOfPage,
   hasPart,
+  ratingValue,
+  reviewCount,
+  reviews,
 } = parseProps('CreativeWorkSchema', creativeWorkZodSchema, Astro.props, Astro.url.pathname);
 
 const workSchema: Record<string, any> = {
@@ -32,5 +36,6 @@ const workSchema: Record<string, any> = {
 };
 applyReferences(workSchema, { about, creator, mainEntityOfPage }, { about: 'Thing', creator: 'Person', mainEntityOfPage: 'WebPage' });
 if (hasPart) workSchema.hasPart = hasPart.map((part) => buildReference(part, 'CreativeWork'));
+applyRatings(workSchema, { ratingValue, reviewCount, reviews });
 ---
 <Schema item={workSchema} changefreq={changefreq} priority={priority} meta={meta} />

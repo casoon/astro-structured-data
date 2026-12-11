@@ -1,7 +1,8 @@
 import { z } from 'zod';
-import type { Product, AggregateOffer, Review } from 'schema-dts';
+import type { Product, AggregateOffer } from 'schema-dts';
 import { productZodSchema, structuredDataOptionsSchema } from '../zod.js';
 import { buildReference, buildReferences } from '../utils/reference.js';
+import { applyRatings } from '../utils/review.js';
 
 type Options = z.output<typeof structuredDataOptionsSchema>;
 
@@ -115,26 +116,7 @@ export function buildProduct(props: ProductData, { url: productUrl, config }: Pr
     }
   }
 
-  // 4. Resolve Reviews
-  let resolvedReviews: Review[] | undefined = undefined;
-  if (reviews) {
-    resolvedReviews = reviews.map(r => ({
-      '@type': 'Review',
-      author: {
-        '@type': r.authorType || 'Person',
-        name: r.authorName
-      },
-      ...(r.datePublished && { datePublished: r.datePublished }),
-      reviewBody: r.reviewBody,
-      reviewRating: {
-        '@type': 'Rating',
-        ratingValue: r.ratingValue,
-        bestRating: r.bestRating ?? 5
-      }
-    }) as Review);
-  }
-
-  // 5. Build Final Product Schema
+  // 4. Build Final Product Schema
   const productSchema: Product = {
     '@type': 'Product',
     ...(id && { '@id': id }),
@@ -145,15 +127,8 @@ export function buildProduct(props: ProductData, { url: productUrl, config }: Pr
     ...(resolvedBrand && { brand: resolvedBrand }),
     ...(sku && { sku }),
     ...(gtin && { gtin }),
-    ...(ratingValue !== undefined && reviewCount !== undefined && {
-      aggregateRating: {
-        '@type': 'AggregateRating',
-        ratingValue,
-        reviewCount,
-      }
-    }),
-    ...(resolvedReviews && { review: resolvedReviews })
   };
+  applyRatings(productSchema, { ratingValue, reviewCount, reviews });
   Object.assign(productSchema, {
     ...(isVariantOf && { isVariantOf: buildReference(isVariantOf, 'ProductGroup') }),
     ...(hasVariant && { hasVariant: hasVariant.map((part) => buildReference(part, 'Product')) }),

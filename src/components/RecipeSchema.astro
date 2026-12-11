@@ -3,6 +3,7 @@ import Schema from './Schema.astro';
 import { recipeZodSchema, type RecipeProps } from '../zod';
 import { parseProps } from '../utils/validate';
 import { applyReferences, buildReference, buildReferences } from '../utils/reference';
+import { buildReview } from '../utils/review';
 
 type Props = RecipeProps;
 
@@ -32,6 +33,7 @@ const {
   ingredients,
   instructions,
   ratingValue,
+  reviews,
   reviewCount,
   datePublished,
 } = parseProps('RecipeSchema', recipeZodSchema, Astro.props, Astro.url.pathname);
@@ -94,6 +96,7 @@ if (ratingValue !== undefined && reviewCount !== undefined) {
     reviewCount: reviewCount.toString(),
   };
 }
+if (reviews) recipeSchema.review = reviews.map(buildReview);
 Object.assign(recipeSchema, {
   ...(isPartOf && { isPartOf: buildReferences(isPartOf, 'CreativeWork') }),
   ...(hasPart && { hasPart: hasPart.map((part) => buildReference(part, 'CreativeWork')) }),

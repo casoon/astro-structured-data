@@ -1,0 +1,20 @@
+---
+import Schema from './Schema.astro';
+import { reviewZodSchema, type ReviewProps } from '../zod';
+import { parseProps } from '../utils/validate';
+import { buildReference } from '../utils/reference';
+import { buildReview } from '../utils/review';
+
+type Props = ReviewProps;
+
+const { changefreq, meta, priority, id, itemReviewed, ...review } = parseProps('ReviewSchema', reviewZodSchema, Astro.props, Astro.url.pathname);
+
+const { '@type': type, ...reviewFields } = buildReview(review);
+const reviewSchema: Record<string, any> = {
+  '@type': type,
+  ...(id && { '@id': id }),
+  itemReviewed: buildReference(itemReviewed, 'Thing'),
+  ...reviewFields,
+};
+---
+<Schema item={reviewSchema} changefreq={changefreq} priority={priority} meta={meta} />
