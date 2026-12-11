@@ -147,7 +147,7 @@ Zod schemas for every component, `validateRecommended` and `calculateReadingTime
 
 | Package version | Astro |
 |---|---|
-| **2.4.x – 2.13.x** | 5.x · 6.x · 7.x |
+| **2.4.x – 2.14.x** | 5.x · 6.x · 7.x |
 | 2.1.x – 2.3.x | 5.x · 6.x · 7.x |
 | 2.0.x | 5.x · 6.x · 7.x |
 | 1.5.x | 5.x · 6.x · 7.x |
