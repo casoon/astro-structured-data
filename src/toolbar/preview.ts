@@ -31,10 +31,30 @@ function appendSnippet(container: HTMLDivElement, text: string): void {
   appendSnippet(container, text);
 }
 
+/**
+ * A rating on Google's 5-star scale: numbers are mapped from their `worstRating`–`bestRating`
+ * scale (default 1–5), `"60%"` and `"6/10"` carry their own scale. 0 when there is none.
+ */
+export function toFiveStarScale(rating: any): number {
+  const raw = rating?.ratingValue;
+  if (typeof raw === 'string') {
+    const percent = raw.match(/^\s*(\d+(?:\.\d+)?)\s*%\s*$/);
+    if (percent) return (Number(percent[1]) / 100) * 5;
+    const fraction = raw.match(/^\s*(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)\s*$/);
+    if (fraction) return Number(fraction[2]) > 0 ? (Number(fraction[1]) / Number(fraction[2])) * 5 : 0;
+  }
+  const value = Number(raw) || 0;
+  const best = Number(rating?.bestRating);
+  if (!Number.isFinite(best) || best === 5 || rating?.bestRating === undefined) return value;
+  const worst = rating?.worstRating === undefined ? 1 : Number(rating.worstRating) || 0;
+  return best > worst ? 1 + ((value - worst) / (best - worst)) * 4 : 0;
+}
+
 function readAggregateRating(data: any): { ratingValue: number; reviewCount: number } {
+  const rating = data.aggregateRating;
   return {
-    ratingValue: Number(data.aggregateRating?.ratingValue) || 0,
-    reviewCount: Number(data.aggregateRating?.reviewCount) || 0,
+    ratingValue: Number(toFiveStarScale(rating).toFixed(1)),
+    reviewCount: Number(rating?.reviewCount ?? rating?.ratingCount) || 0,
   };
 }
 
@@ -149,14 +169,10 @@ function renderProduct(container: HTMLDivElement, ctx: PreviewContext): void {
   let ratingValue = 0;
   let reviewCount = 0;
   if (data.aggregateRating) {
-    ratingValue = Number(data.aggregateRating.ratingValue) || 0;
-    reviewCount = Number(data.aggregateRating.reviewCount) || 0;
+    ({ ratingValue, reviewCount } = readAggregateRating(data));
   } else if (data.review && Array.isArray(data.review)) {
     reviewCount = data.review.length;
-    const sum = data.review.reduce((acc: number, r: any) => {
-      const rating = r.reviewRating?.ratingValue;
-      return acc + (Number(rating) || 0);
-    }, 0);
+    const sum = data.review.reduce((acc: number, r: any) => acc + toFiveStarScale(r.reviewRating), 0);
     ratingValue = reviewCount > 0 ? Number((sum / reviewCount).toFixed(1)) : 0;
   }
 

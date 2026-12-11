@@ -91,6 +91,11 @@ reconstructed from the commit history.
 - **Pages:** the project site uses the current shared theme (0.27.0).
 - **Pages:** the footer links the matching CASOON service page.
 
+### Fixed
+
+- **Dev Toolbar:** The star preview maps ratings on other scales (`bestRating`/`worstRating`),
+  percentages and fractions to Google's five stars and counts `ratingCount` when `reviewCount`
+  is missing.
 
 ## [2.11.0] - 2026-12-10
 
