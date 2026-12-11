@@ -6,6 +6,8 @@ reconstructed from the commit history.
 
 ## [Unreleased]
 
+## [2.14.1] - 2026-12-11
+
 ### Changed
 
 - **Build:** a missing recommended field names the first page that has the gap, as the required-property warnings already do.
