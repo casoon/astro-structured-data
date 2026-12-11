@@ -28,7 +28,10 @@ function appendThumbnail(container: HTMLDivElement, imageUrl: string): void {
 }
 
 function appendSnippet(container: HTMLDivElement, text: string): void {
-  appendSnippet(container, text);
+  const snippet = document.createElement('p');
+  snippet.className = 'asd-google-snippet';
+  snippet.innerText = text;
+  container.appendChild(snippet);
 }
 
 /**
