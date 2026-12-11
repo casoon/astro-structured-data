@@ -6,6 +6,8 @@ reconstructed from the commit history.
 
 ## [Unreleased]
 
+## [2.13.0] - 2026-12-11
+
 ### Added
 
 - **Options:** `siteProfile` (`'company'`, `'local_business'`, `'blog'`, `'shop'`, `'software'`,
@@ -19,13 +21,13 @@ reconstructed from the commit history.
 
 ### Changed
 
+- **Breadcrumbs:** `BreadcrumbSchema` and `AutoBreadcrumbSchema` render nothing when the trail
+  has only one entry (for example `AutoBreadcrumbSchema` on the home page), since Google shows a
+  breadcrumb trail from two entries on.
 - **Build:** missing recommended properties now follow the web-checks rules instead of the
   `recommended()` markers in the Zod schemas, so the list differs for some types (for example
   `Organization` asks for `url`, `logo` and `address`). `validateRecommended` and
   `missingRecommended` in `/zod` are unchanged.
-- **Breadcrumbs:** `BreadcrumbSchema` and `AutoBreadcrumbSchema` render nothing when the trail
-  has only one entry (for example `AutoBreadcrumbSchema` on the home page), since Google shows a
-  breadcrumb trail from two entries on.
 - **Build:** a missing property Google requires reads as the consequence, for example
   `Event: Google shows no event rich result without "startDate"`. Product, LocalBusiness and
   SoftwareApp document which props a rich result needs, for example
