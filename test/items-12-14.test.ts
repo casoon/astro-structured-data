@@ -93,6 +93,7 @@ describe('image metadata in other components', () => {
 
   test('WebPageSchema image and CollectionPageSchema primaryImageOfPage', async () => {
     expect((await first(C.WebPageSchema, { title: 'P', image })).image).toEqual(output);
+    expect((await first(C.WebPageSchema, { title: 'P', schemaType: 'CollectionPage', primaryImageOfPage: image })).primaryImageOfPage).toEqual(output);
     const collection = await first(C.CollectionPageSchema, {
       name: 'C', description: 'D', products: [{ name: 'P', url: '/p/' }], primaryImageOfPage: image,
     });

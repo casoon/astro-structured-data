@@ -6,6 +6,12 @@ reconstructed from the commit history.
 
 ## [Unreleased]
 
+### Added
+
+- **Breadcrumbs:** `AutoBreadcrumbSchema` takes `id`, output as `@id`, so a `WebPageSchema` can reference the trail with `breadcrumb`.
+- **WebPage:** `primaryImageOfPage` (a URL or the image object form of `image`), which Google recommends on a `CollectionPage`.
+- **Organization, LocalBusiness:** `logoWidth` and `logoHeight` output the size of the logo; `defaultLocalBusiness` can carry them too.
+
 ## [2.13.0] - 2026-12-11
 
 ### Added

@@ -24,6 +24,8 @@ const description = props.description ?? defaults.description;
 const alternateName = props.alternateName ?? defaults.alternateName;
 const legalName = props.legalName ?? defaults.legalName;
 const logoUrl = props.logoUrl ?? defaults.logoUrl;
+const logoWidth = props.logoWidth ?? defaults.logoWidth;
+const logoHeight = props.logoHeight ?? defaults.logoHeight;
 const vatID = props.vatID ?? defaults.vatID;
 const taxID = props.taxID ?? defaults.taxID;
 const knowsAbout = props.knowsAbout ?? defaults.knowsAbout;
@@ -57,7 +59,7 @@ const localBusinessSchema = {
   ...(legalName && { legalName }),
   ...(url && { url }),
   ...(description && { description }),
-  ...(logoUrl && { logo: buildLogo(logoUrl) }),
+  ...(logoUrl && { logo: buildLogo(logoUrl, logoWidth, logoHeight) }),
   ...(imageUrl && { image: imageUrl }),
   ...(vatID && { vatID }),
   ...(taxID && { taxID }),

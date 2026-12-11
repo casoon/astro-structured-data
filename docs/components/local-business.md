@@ -274,6 +274,7 @@ Services, people and pages then refer to this `@id` as `provider`, `worksFor` or
 | `alternateName` | `string \| string[]` | No | `defaultLocalBusiness.alternateName` | Other names, e.g. a former name |
 | `legalName` | `string` | No | `defaultLocalBusiness.legalName` | Registered legal name |
 | `logoUrl` | `string` (URL or `/path`) | No | `defaultLocalBusiness.logoUrl` | Logo, output as `logo` (`ImageObject`) |
+| `logoWidth`, `logoHeight` | `number` (positive integer) | No | `defaultLocalBusiness.logoWidth`, `.logoHeight` | Pixel size of the logo, output as `width` and `height` of the `ImageObject` |
 | `vatID` | `string` | No | `defaultLocalBusiness.vatID` | VAT identification number |
 | `taxID` | `string` | No | `defaultLocalBusiness.taxID` | Tax number |
 | `knowsAbout` | `string \| string[]` | No | `defaultLocalBusiness.knowsAbout` | Topics the business is competent in |

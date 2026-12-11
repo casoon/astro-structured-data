@@ -362,6 +362,8 @@ const organizationIdentityShape = {
   alternateName: oneOrMore(text).optional(),
   legalName: text.optional(),
   logoUrl: link.optional(),
+  logoWidth: positiveInt.optional(),
+  logoHeight: positiveInt.optional(),
   vatID: text.optional(),
   taxID: text.optional(),
   knowsAbout: oneOrMore(text).optional(),
@@ -781,6 +783,7 @@ export const webPageZodSchema = z.object({
   imageHeight: positiveInt.optional(),
   imageFormat: imageMimeType.optional(),
   imageCaption: text.optional(),
+  primaryImageOfPage: imageInput.optional(),
   author: recommended(z.strictObject({
     name: text,
     url: link.optional(),
@@ -960,6 +963,7 @@ export const breadcrumbZodSchema = z.object({
 
 // 14. AutoBreadcrumb
 export const autoBreadcrumbZodSchema = z.object({
+  id: text.optional(),
   trailingSlash: z.enum(['always', 'never', 'ignore']).optional(),
   labels: z.record(z.string(), text).optional(),
   homeLabel: text.optional(),

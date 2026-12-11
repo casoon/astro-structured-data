@@ -80,8 +80,13 @@ export function buildContactPoints(value: ContactPointInput | ContactPointInput[
   return Array.isArray(value) ? value.map(buildContactPoint) : buildContactPoint(value);
 }
 
-export function buildLogo(url: string) {
-  return { '@type': 'ImageObject' as const, url };
+export function buildLogo(url: string, width?: number, height?: number) {
+  return {
+    '@type': 'ImageObject' as const,
+    url,
+    ...(width && { width }),
+    ...(height && { height }),
+  };
 }
 
 /**

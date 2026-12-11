@@ -9,6 +9,7 @@ import { parseProps } from '../utils/validate';
 type Props = AutoBreadcrumbProps;
 
 const {
+  id,
   trailingSlash: trailingSlashProp,
   changefreq,
   meta,
@@ -80,6 +81,7 @@ appendBreadcrumbs.forEach((item) => {
 
 const breadcrumbSchema: BreadcrumbList = {
   '@type': 'BreadcrumbList',
+  ...(id && { '@id': id }),
   itemListElement: breadcrumbItems.map((item, index) => ({
     '@type': 'ListItem',
     position: index + 1,

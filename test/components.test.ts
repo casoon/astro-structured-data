@@ -676,6 +676,33 @@ describe('breadcrumbs need two entries', () => {
   });
 });
 
+describe('AutoBreadcrumbSchema id', () => {
+  test('is output as @id so other nodes can reference the trail', async () => {
+    const withId = (await render(C.AutoBreadcrumbSchema, { id: 'https://example.com/blog/post/#breadcrumb' })).scripts[0].data;
+    expect(withId['@id']).toBe('https://example.com/blog/post/#breadcrumb');
+    expect((await render(C.AutoBreadcrumbSchema, {})).scripts[0].data).not.toHaveProperty('@id');
+  });
+});
+
+describe('logo dimensions', () => {
+  test('LocalBusiness and Organization output width and height with the logo', async () => {
+    const lb = (await render(C.LocalBusinessSchema, { name: 'Shop', address, logoUrl: 'https://example.com/logo.png', logoWidth: 600, logoHeight: 60 })).scripts[0].data;
+    expect(lb.logo).toEqual({ '@type': 'ImageObject', url: 'https://example.com/logo.png', width: 600, height: 60 });
+    const org = (await render(C.OrganizationSchema, { name: 'ACME', logoUrl: 'https://example.com/logo.png', logoWidth: 600 })).scripts[0].data;
+    expect(org.logo).toEqual({ '@type': 'ImageObject', url: 'https://example.com/logo.png', width: 600 });
+  });
+
+  test('the defaults of defaultLocalBusiness supply them', async () => {
+    config.current.defaultLocalBusiness = { name: 'Shop', address, logoUrl: 'https://example.com/logo.png', logoWidth: 600, logoHeight: 60 };
+    const lb = (await render(C.LocalBusinessSchema, {})).scripts[0].data;
+    expect(lb.logo).toMatchObject({ width: 600, height: 60 });
+  });
+
+  test('a size must be a positive whole number', async () => {
+    await expect(render(C.LocalBusinessSchema, { name: 'Shop', address, logoUrl: '/l.png', logoWidth: 0 })).rejects.toThrow(/logoWidth/);
+  });
+});
+
 describe('AutoBreadcrumbSchema', () => {
   test('decodes segments for names and labels, keeps them encoded in URLs', async () => {
     const names = async (props: Record<string, unknown>) => {
