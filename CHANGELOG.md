@@ -6,6 +6,8 @@ reconstructed from the commit history.
 
 ## [Unreleased]
 
+## [2.14.0] - 2026-12-11
+
 ### Added
 
 - **Breadcrumbs:** `AutoBreadcrumbSchema` takes `id`, output as `@id`, so a `WebPageSchema` can reference the trail with `breadcrumb`.
@@ -14,10 +16,13 @@ reconstructed from the commit history.
 
 ### Changed
 
+- **Build:** the hint to add `bestRating` and `worstRating` no longer appears for a `ratingValue` from 1 to 5, the scale Google assumes; percentages, fractions and other scales keep it.
 - **Build:** the note on features that depend on the page names the actual condition (a carousel for item lists, a merchant listing for products) instead of always saying merchant listing.
 
 ### Fixed
 
+- **Build:** a reference to a node of the same page (`mainEntity: { "@id": … }` pointing at a `Person` in the same `@graph`) is read as that node, so its fields no longer count as missing.
+- **Build:** an `ItemList` entry whose URL sits in its embedded `item` no longer reports a missing `url`.
 - **Components:** an invalid prop inside a union (for example `offers` of `ServiceSchema`) is reported with the real problem and its path (`Required when "priceCurrency" is set` at `offers.price`) instead of `Invalid input at offers`.
 
 ## [2.13.0] - 2026-12-11

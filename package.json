@@ -1,6 +1,6 @@
 {
   "name": "@casoon/astro-structured-data",
-  "version": "2.13.0",
+  "version": "2.14.0",
   "description": "An Astro integration to automatically generate structured data (JSON-LD) for articles, FAQs, products, recipes, videos, breadcrumbs, local businesses, events, and more.",
   "homepage": "https://casoon.github.io/astro-structured-data/",
   "type": "module",
@@ -65,7 +65,7 @@
     "astro": "^5.0.0 || ^6.0.0 || ^7.0.0"
   },
   "dependencies": {
-    "@casoon/structured-data-wasm": "^0.1.0",
+    "@casoon/structured-data-wasm": "^0.2.0",
     "schema-dts": "^2.0.0",
     "zod": "^4.4.3"
   },

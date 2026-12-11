@@ -114,6 +114,40 @@ test('warns about missing required properties once across pages, with the first 
   expect(required.join('\n')).toMatch(/Event: Google shows no event rich result without "startDate" in a\.html/);
 });
 
+test('a reference to a node of the same @graph counts as that node', async () => {
+  const graph = (mainEntity: object) => jsonLd({
+    '@context': 'https://schema.org',
+    '@graph': [
+      { '@type': 'ProfilePage', name: 'Ada', mainEntity },
+      { '@type': 'Person', '@id': 'https://example.com/#person', name: 'Ada' },
+    ],
+  } as any);
+  const required = (warnings: string[]) => warnings.filter((w) => /rich result without/.test(w)).join('\n');
+  expect(required(await buildDone(graph({ '@id': 'https://example.com/#person' }), { warnOnMissingRecommended: false }))).toBe('');
+  expect(required(await buildDone(graph({ '@id': 'https://example.com/#nobody' }), { warnOnMissingRecommended: false })))
+    .toMatch(/profile page rich result without "mainEntity.name"/);
+});
+
+test('an item list entry may carry its URL in the embedded item', async () => {
+  const list = (entry: object) => jsonLd({
+    '@type': 'ItemList',
+    name: 'Code',
+    itemListElement: [{ '@type': 'ListItem', position: 1, ...entry }],
+  });
+  const warnings = (html: string) => buildDone(html, { warnOnMissingRecommended: false });
+  expect((await warnings(list({ item: { '@type': 'SoftwareSourceCode', name: 'A', url: 'https://example.com/a' } }))).join('\n')).not.toMatch(/itemListElement\[0\]/);
+  expect((await warnings(list({ name: 'no url' }))).join('\n')).toMatch(/itemListElement\[0\]\.url/);
+});
+
+test('ratings on the default 1-5 scale get no bestRating or worstRating hint', async () => {
+  const product = (ratingValue: number | string) => jsonLd({
+    '@type': 'Product', name: 'Gadget',
+    aggregateRating: { '@type': 'AggregateRating', ratingValue, reviewCount: 9 },
+  });
+  expect((await buildDone(product(4.4))).join('\n')).not.toMatch(/bestRating|worstRating/);
+  expect((await buildDone(product('60%'))).join('\n')).toMatch(/bestRating/);
+});
+
 test('reports vocabulary issues and duplicate types', async () => {
   const org = { '@context': 'https://schema.org', '@type': 'Organization', name: 'ACME', foo: 1 };
   const html = `<script type="application/ld+json">${JSON.stringify(org)}</script><script type="application/ld+json">${JSON.stringify(org)}</script>`;
