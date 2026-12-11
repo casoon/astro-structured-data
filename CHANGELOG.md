@@ -12,6 +12,14 @@ reconstructed from the commit history.
 - **WebPage:** `primaryImageOfPage` (a URL or the image object form of `image`), which Google recommends on a `CollectionPage`.
 - **Organization, LocalBusiness:** `logoWidth` and `logoHeight` output the size of the logo; `defaultLocalBusiness` can carry them too.
 
+### Changed
+
+- **Build:** the note on features that depend on the page names the actual condition (a carousel for item lists, a merchant listing for products) instead of always saying merchant listing.
+
+### Fixed
+
+- **Components:** an invalid prop inside a union (for example `offers` of `ServiceSchema`) is reported with the real problem and its path (`Required when "priceCurrency" is set` at `offers.price`) instead of `Invalid input at offers`.
+
 ## [2.13.0] - 2026-12-11
 
 ### Added

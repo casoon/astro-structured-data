@@ -35,9 +35,18 @@ export function vocabMessage(issue: TypedVocabIssue): string {
   }
 }
 
-/** Features whose requirements depend on the page (merchant listings): say so in the message. */
+/** What a context-dependent feature depends on; the default says only that the page decides. */
+const CONTEXT: Record<string, string> = {
+  merchant_listing: 'the page is a merchant listing',
+  item_list: 'the list is shown as a carousel',
+  course_list: 'the list is shown as a carousel',
+};
+
+/** Features whose requirements depend on the page: say what they depend on in the message. */
 const contextNote = (assessment: SchemaRuleAssessment) =>
-  assessment.availability === 'context_dependent' ? ' (applies if the page is a merchant listing)' : '';
+  assessment.availability === 'context_dependent'
+    ? ` (applies if ${CONTEXT[assessment.feature] ?? 'the page matches the feature'})`
+    : '';
 
 /** `"a"`, or `one of "a", "b"` for alternatives written as `a | b`. */
 const requiredSubject = (path: string) => {
