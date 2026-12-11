@@ -38,6 +38,9 @@ export function buildProduct(props: ProductData, { url: productUrl, config }: Pr
     gtin,
     ratingValue,
     reviewCount,
+    ratingCount,
+    bestRating,
+    worstRating,
     reviews,
     shippingDetails,
     returnPolicy
@@ -128,7 +131,7 @@ export function buildProduct(props: ProductData, { url: productUrl, config }: Pr
     ...(sku && { sku }),
     ...(gtin && { gtin }),
   };
-  applyRatings(productSchema, { ratingValue, reviewCount, reviews });
+  applyRatings(productSchema, { ratingValue, reviewCount, ratingCount, bestRating, worstRating, reviews });
   Object.assign(productSchema, {
     ...(isVariantOf && { isVariantOf: buildReference(isVariantOf, 'ProductGroup') }),
     ...(hasVariant && { hasVariant: hasVariant.map((part) => buildReference(part, 'Product')) }),

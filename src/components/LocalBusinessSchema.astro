@@ -38,7 +38,7 @@ const openingHours = props.openingHours ?? defaults.openingHours;
 const openingHoursSpecification = props.openingHoursSpecification ?? defaults.openingHoursSpecification;
 const sameAs = props.sameAs ?? defaults.sameAs;
 const areaServed = props.areaServed ?? defaults.areaServed;
-// Rating value and count come as a pair, from the props or from the defaults.
+// Rating value, count and scale come as a group, from the props or from the defaults.
 const rating = props.ratingValue !== undefined ? props : defaults;
 const offerCatalog: LocalBusinessProps['offerCatalog'] = props.offerCatalog ?? defaults.offerCatalog;
 const founder = props.founder ?? defaults.founder;
@@ -112,6 +112,6 @@ Object.assign(localBusinessSchema, {
   ...(subOrganization && { subOrganization: buildReferences(subOrganization, 'Organization') }),
 });
 // Self-serving reviews make a business ineligible for review snippets; see the docs.
-applyRatings(localBusinessSchema, { ratingValue: rating.ratingValue, reviewCount: rating.reviewCount, reviews: props.reviews ?? defaults.reviews });
+applyRatings(localBusinessSchema, { ratingValue: rating.ratingValue, reviewCount: rating.reviewCount, ratingCount: rating.ratingCount, bestRating: rating.bestRating, worstRating: rating.worstRating, reviews: props.reviews ?? defaults.reviews });
 ---
 <Schema item={localBusinessSchema} changefreq={props.changefreq} priority={props.priority} meta={props.meta} />

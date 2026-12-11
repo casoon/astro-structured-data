@@ -23,6 +23,9 @@ const {
   hasPart,
   ratingValue,
   reviewCount,
+  ratingCount,
+  bestRating,
+  worstRating,
   reviews,
 } = parseProps('CreativeWorkSchema', creativeWorkZodSchema, Astro.props, Astro.url.pathname);
 
@@ -36,6 +39,6 @@ const workSchema: Record<string, any> = {
 };
 applyReferences(workSchema, { about, creator, mainEntityOfPage }, { about: 'Thing', creator: 'Person', mainEntityOfPage: 'WebPage' });
 if (hasPart) workSchema.hasPart = hasPart.map((part) => buildReference(part, 'CreativeWork'));
-applyRatings(workSchema, { ratingValue, reviewCount, reviews });
+applyRatings(workSchema, { ratingValue, reviewCount, ratingCount, bestRating, worstRating, reviews });
 ---
 <Schema item={workSchema} changefreq={changefreq} priority={priority} meta={meta} />

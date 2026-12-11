@@ -465,8 +465,11 @@ string.
 | `brand` | `string \| Brand` | No (recommended) | `defaultBrand` | Brand name, or `{ name, logo?, url? }` |
 | `sku` | `string` | No (recommended) | – | Stock keeping unit |
 | `gtin` | `string` | No | – | GTIN-8, -12, -13 or -14 (digits only) |
-| `ratingValue` | `number` (0–5) | No (recommended) | – | Average rating, output as `AggregateRating` |
-| `reviewCount` | `number` (positive integer) | No (recommended) | – | Number of ratings |
+| `ratingValue` | `number` (0 up to `bestRating`) or `string` | No (recommended) | – | Average rating: a number, a percentage (`"60%"`) or a fraction (`"6/10"`, `"6 / 10"`). Needs `reviewCount` or `ratingCount`; output as `aggregateRating` |
+| `reviewCount` | `number` (positive integer) | No (recommended) | – | Number of reviews; `reviewCount` or `ratingCount` is required with `ratingValue` |
+| `ratingCount` | `number` (positive integer) | No | – | Number of ratings, alternative or addition to `reviewCount` |
+| `bestRating` | `number` (positive) | No | – | Highest value of the scale of a numeric `ratingValue`; 5 applies when not set. Only with `ratingValue` |
+| `worstRating` | `number` | No | – | Lowest value of the scale; below `bestRating`. Only with `ratingValue` |
 | `reviews` | `Review[]` | No | – | Individual reviews (at least one entry), see below |
 | `shippingDetails` | `OfferShippingDetails` | No | `defaultShippingDetails` | Shipping details added to every offer |
 | `returnPolicy` | `MerchantReturnPolicy` | No | `defaultReturnPolicy` | Return policy added to every offer, output as `hasMerchantReturnPolicy` |
@@ -533,11 +536,11 @@ A string is output as `{ "@type": "Brand", "name": … }`. As an object:
 
 | Property | Type | Description |
 | --- | --- | --- |
-| `authorName` | `string` | Required |
+| `authorName` | `string` | Required; shorter than 100 characters (Google: otherwise not eligible for review snippets) |
 | `authorType` | `'Person' \| 'Organization'` | Default `'Person'` |
 | `datePublished` | `string \| Date` | Optional |
 | `reviewBody` | `string` | Required |
-| `ratingValue` | `number` | Required; between 0 and `bestRating` |
+| `ratingValue` | `number` or `string` | Required; between `worstRating` (0 when not set) and `bestRating`, or a percentage (`"60%"`) or fraction (`"6/10"`) without `bestRating`/`worstRating` |
 | `bestRating` | `number` (positive) | Default 5 |
 | `worstRating` | `number` | Optional; not above `ratingValue`, below `bestRating`; output when set |
 
@@ -584,7 +587,10 @@ Violations fail the build (see [Validation](../../guides/validation/)):
 
 - At most one of `price`, `offers` and `priceRange`.
 - `price` and `priceCurrency` are set together or not at all. `availability` needs `price`.
-- `ratingValue` and `reviewCount` are set together or not at all.
+- `ratingValue` comes with `reviewCount` or `ratingCount` (or neither). A numeric `ratingValue` is not above
+  `bestRating` (5 when not set) and not below `worstRating` (0 when not set, so a rating of 0 stays valid);
+  `worstRating` is below `bestRating`. A percentage or fraction (`"60%"`, `"6/10"`) carries its own scale and
+  excludes `bestRating` and `worstRating`.
 - An `Offer` needs `price` and `priceCurrency`, or a `priceSpecification` (which itself needs
   both).
 - `lowPrice` must not exceed `highPrice` (in `priceRange` and in an `AggregateOffer`).

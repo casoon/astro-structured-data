@@ -30,6 +30,9 @@ const {
   priceCurrency,
   ratingValue,
   reviewCount,
+  ratingCount,
+  bestRating,
+  worstRating,
   reviews,
 } = parseProps('SoftwareAppSchema', softwareAppZodSchema, Astro.props, Astro.url.pathname);
 
@@ -50,7 +53,7 @@ const appSchema: SoftwareApplication = {
     }
   }),
 } as SoftwareApplication;
-applyRatings(appSchema, { ratingValue, reviewCount, reviews });
+applyRatings(appSchema, { ratingValue, reviewCount, ratingCount, bestRating, worstRating, reviews });
 Object.assign(appSchema, {
   ...(isPartOf && { isPartOf: buildReferences(isPartOf, 'CreativeWork') }),
   ...(hasPart && { hasPart: hasPart.map((part) => buildReference(part, 'CreativeWork')) }),

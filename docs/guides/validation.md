@@ -17,8 +17,8 @@ with a message naming the component, the page and the offending fields.
   objects, completed to a full date-time where Google expects one (see
   [Dates and time zones](#dates-and-time-zones)); impossible days such as `2026-02-30` fail; durations are ISO 8601 (`PT1H30M`); currencies are ISO 4217 (`EUR`); URLs are
   absolute `http(s)` URLs or root-relative paths (`/img.jpg`); text fields must not be empty.
-- **Cross-field rules**, e.g. `price` and `priceCurrency` only together, `ratingValue` and
-  `reviewCount` only together, image dimensions only with an image, an end date not before
+- **Cross-field rules**, e.g. `price` and `priceCurrency` only together, `ratingValue` and a
+  count (`reviewCount` or `ratingCount`) only together, image dimensions only with an image, an end date not before
   its start date, at most one of `offers`, `priceRange` and `price`.
 - **schema.org objects** passed to `ProductSchema` (`offers`, `brand`, `shippingDetails`,
   `returnPolicy`) and the options `defaultBrand`, `defaultShippingDetails` and

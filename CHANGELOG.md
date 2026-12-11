@@ -8,6 +8,14 @@ reconstructed from the commit history.
 
 ### Added
 
+- **Aggregate ratings:** `ratingCount` as an alternative or addition to `reviewCount`, and
+  `bestRating` and `worstRating` for a rating on another scale, on `ProductSchema`,
+  `LocalBusinessSchema` (also in `defaultLocalBusiness`), `SoftwareAppSchema`,
+  `OrganizationSchema`, `EventSchema`, `CreativeWorkSchema`, `CourseSchema` and `RecipeSchema`;
+  `ratingValue` needs one of the two counts.
+- **Ratings:** `ratingValue` of an aggregate rating and of a review also takes a percentage
+  (`"60%"`) or a fraction (`"6/10"`, `"6 / 10"`), as Google's review snippet guidelines allow.
+
 - **ServiceSchema:** new component for a `Service` with `provider`, `areaServed`, `audience`,
   `offers` (also as price range via `priceSpecification`) and `mainEntityOfPage`.
 - **PersonSchema:** new component for a `Person` as a node of its own with a fixed `id`
@@ -68,6 +76,8 @@ reconstructed from the commit history.
 
 ### Changed
 
+- **Reviews:** an `authorName` of 100 characters or more is rejected, because Google does not
+  use such a review for review snippets.
 - **FAQSchema, WebSiteSchema:** the docs and the Dev Toolbar state that Google no longer shows
   FAQ rich results (since 7 May 2026) or the sitelinks search box (`searchQueryInput`, since
   November 2024); the Dev Toolbar marks both as "No rich result anymore". The markup stays
@@ -81,6 +91,11 @@ reconstructed from the commit history.
 - **Pages:** the project site uses the current shared theme (0.27.0).
 - **Pages:** the footer links the matching CASOON service page.
 
+### Fixed
+
+- **Dev Toolbar:** The star preview maps ratings on other scales (`bestRating`/`worstRating`),
+  percentages and fractions to Google's five stars and counts `ratingCount` when `reviewCount`
+  is missing.
 
 ## [2.11.0] - 2026-12-10
 

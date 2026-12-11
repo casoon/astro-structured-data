@@ -129,8 +129,11 @@ structuredData({
 | `founder` | `{ type?, id?, name?, headline?, url? }` or an array | No | – | Founder, usually a `PersonSchema` node (`type` falls back to `Person`); needs `id` or `url` |
 | `parentOrganization` | `{ type?, id?, name?, headline?, url? }` | No | – | Reference by `id` or `url`; `type` is free text, default `'Organization'` |
 | `subOrganization` | `{ type?, id?, name?, headline?, url? }` or an array | No | – | Reference by `id` or `url`; `type` is free text, default `'Organization'` |
-| `ratingValue` | `number` (0–5) | No | – | Average rating, output with `reviewCount` as `aggregateRating` |
-| `reviewCount` | `number` (positive integer) | No | – | Number of reviews; required together with `ratingValue` |
+| `ratingValue` | `number` (0 up to `bestRating`) or `string` | No | – | Average rating: a number, a percentage (`"60%"`) or a fraction (`"6/10"`, `"6 / 10"`). Needs `reviewCount` or `ratingCount`; output as `aggregateRating` |
+| `reviewCount` | `number` (positive integer) | No | – | Number of reviews; `reviewCount` or `ratingCount` is required with `ratingValue` |
+| `ratingCount` | `number` (positive integer) | No | – | Number of ratings, alternative or addition to `reviewCount` |
+| `bestRating` | `number` (positive) | No | – | Highest value of the scale of a numeric `ratingValue`; 5 applies when not set. Only with `ratingValue` |
+| `worstRating` | `number` | No | – | Lowest value of the scale; below `bestRating`. Only with `ratingValue` |
 | `reviews` | `Review[]` | No | – | Individual reviews (at least one), shaped as in [`ProductSchema`](../product/#reviews); output as `review`. See the note on self-serving reviews below |
 | `meta` | `boolean` | No | `true` | `false` keeps this schema out of `generateMeta`: it never drives title, description or image. The JSON-LD is unchanged. See [Meta tags](../../guides/meta-tags/). |
 | `changefreq` | `'always' \| 'hourly' \| 'daily' \| 'weekly' \| 'monthly' \| 'yearly' \| 'never'` | No | – | Sitemap hint, see [Sitemap hints](../../guides/meta-tags/#sitemap-hints). |
@@ -148,8 +151,11 @@ structuredData({
   `addressRegion` is optional. Other keys are rejected.
 - Recommended fields: `sameAs`, `telephone`, `email`, `address`. Each missing one produces a
   warning after the build (see [Validation](../../guides/validation/)).
-- `ratingValue` and `reviewCount` are set together or not at all. Each review needs `authorName`,
-  `reviewBody` and `ratingValue` (not above `bestRating`, default 5).
+- `ratingValue` comes with `reviewCount` or `ratingCount` (or neither). A numeric `ratingValue` is not above
+  `bestRating` (5 when not set) and not below `worstRating` (0 when not set, so a rating of 0 stays valid);
+  `worstRating` is below `bestRating`. A percentage or fraction (`"60%"`, `"6/10"`) carries its own scale and
+  excludes `bestRating` and `worstRating`.
+  Each review needs `authorName` (under 100 characters), `reviewBody` and `ratingValue` on the same scale rules.
 
 **Self-serving reviews:** an organization that marks up reviews about itself, which it controls
 or curates (also embedded reviews from third-party widgets), makes the page ineligible for

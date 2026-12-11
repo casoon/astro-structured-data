@@ -153,7 +153,7 @@ On `/recipes/chocolate-chip-cookies/`:
 - Every instruction becomes a `HowToStep`; `imageUrl` of a step is output as `image`.
 - `recipeYield` is output as a string.
 - `calories` becomes `NutritionInformation` with the unit `calories` appended.
-- `ratingValue` and `reviewCount` are output as strings in the `AggregateRating`.
+- `ratingValue`, `reviewCount`, `ratingCount`, `bestRating` and `worstRating` are output as strings in the `AggregateRating`.
 - `imageUrl` is always output as an array. Google recommends images in 16:9, 4:3 and 1:1.
   Root-relative paths are written as given.
 
@@ -237,8 +237,11 @@ gets ` calories` appended (`220` → `"220 calories"`).
 | `calories` | `number \| string` | No (recommended) | – | Calories per serving, output as `nutrition.calories`; a number must not be negative |
 | `ingredients` | `string[]` | Yes | – | Ingredients, at least one; output as `recipeIngredient` |
 | `instructions` | `string[] \| Step[]` | Yes | – | Steps, at least one; output as `recipeInstructions` |
-| `ratingValue` | `number` (0–5) | No (recommended) | – | Average rating |
-| `reviewCount` | `number` (positive integer) | No (recommended) | – | Number of ratings |
+| `ratingValue` | `number` (0 up to `bestRating`) or `string` | No (recommended) | – | Average rating: a number, a percentage (`"60%"`) or a fraction (`"6/10"`, `"6 / 10"`). Needs `reviewCount` or `ratingCount`; output as `aggregateRating` |
+| `reviewCount` | `number` (positive integer) | No (recommended) | – | Number of reviews; `reviewCount` or `ratingCount` is required with `ratingValue` |
+| `ratingCount` | `number` (positive integer) | No | – | Number of ratings, alternative or addition to `reviewCount` |
+| `bestRating` | `number` (positive) | No | – | Highest value of the scale of a numeric `ratingValue`; 5 applies when not set. Only with `ratingValue` |
+| `worstRating` | `number` | No | – | Lowest value of the scale; below `bestRating`. Only with `ratingValue` |
 | `reviews` | `Review[]` | No | – | Individual reviews (at least one), shaped as in [`ProductSchema`](../product/#reviews); output as `review` |
 | `isPartOf` | `{ type?, id?, name?, headline?, url? }` or an array | No | – | Reference by `id` or `url`; `type` is free text, default `'CreativeWork'` |
 | `hasPart` | `{ type?, id?, name?, headline?, url?, position? }[]` | No | – | Reference by `id` or `url`; `type` is free text, default `'CreativeWork'` |
@@ -266,7 +269,10 @@ Violations fail the build (see [Validation](../../guides/validation/)):
 
 - `ingredients` and `instructions` need at least one entry each. `instructions` is either a
   list of strings or a list of step objects, not a mix of both.
-- `ratingValue` and `reviewCount` are set together or not at all.
+- `ratingValue` comes with `reviewCount` or `ratingCount` (or neither). A numeric `ratingValue` is not above
+  `bestRating` (5 when not set) and not below `worstRating` (0 when not set, so a rating of 0 stays valid);
+  `worstRating` is below `bestRating`. A percentage or fraction (`"60%"`, `"6/10"`) carries its own scale and
+  excludes `bestRating` and `worstRating`.
 - Durations are ISO 8601 (`PT15M`, `PT1H30M`).
 - Text fields and list entries must not be empty.
 

@@ -35,6 +35,9 @@ const {
   ratingValue,
   reviews,
   reviewCount,
+  ratingCount,
+  bestRating,
+  worstRating,
   datePublished,
 } = parseProps('RecipeSchema', recipeZodSchema, Astro.props, Astro.url.pathname);
 
@@ -88,12 +91,15 @@ if (calories !== undefined) {
   };
 }
 
-// The schema guarantees ratingValue and reviewCount are set together.
-if (ratingValue !== undefined && reviewCount !== undefined) {
+// The schema guarantees ratingValue comes with reviewCount or ratingCount.
+if (ratingValue !== undefined) {
   recipeSchema.aggregateRating = {
     '@type': 'AggregateRating',
     ratingValue: ratingValue.toString(),
-    reviewCount: reviewCount.toString(),
+    ...(ratingCount !== undefined && { ratingCount: ratingCount.toString() }),
+    ...(reviewCount !== undefined && { reviewCount: reviewCount.toString() }),
+    ...(bestRating !== undefined && { bestRating: bestRating.toString() }),
+    ...(worstRating !== undefined && { worstRating: worstRating.toString() }),
   };
 }
 if (reviews) recipeSchema.review = reviews.map(buildReview);
