@@ -6,6 +6,11 @@ reconstructed from the commit history.
 
 ## [Unreleased]
 
+### Changed
+
+- **Pages:** the project site uses the current shared theme (0.30.2).
+
+
 ## [2.14.1] - 2026-12-11
 
 ### Changed
