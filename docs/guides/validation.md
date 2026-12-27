@@ -66,6 +66,9 @@ structuredData({ timeZone: 'Europe/Berlin' })
 
 From 3.0, `timeZone` is required.
 
+Where one date must not be before another (`dateModified`, `endDate`, …), a value with an offset
+and one without are only rejected when their order is wrong in every time zone.
+
 ## No invented values
 
 Components never fill in placeholder data. Where schema.org needs a value, such as the name of

@@ -51,7 +51,7 @@ import { OrganizationSchema } from '@casoon/astro-structured-data/components';
   "url": "https://example.com",
   "logo": {
     "@type": "ImageObject",
-    "url": "/logo.png"
+    "url": "https://example.com/logo.png"
   },
   "sameAs": [
     "https://github.com/example",
@@ -69,7 +69,7 @@ import { OrganizationSchema } from '@casoon/astro-structured-data/components';
 }
 ```
 
-The logo URL is output as given; a root-relative path stays relative in the JSON-LD.
+A root-relative logo path is completed with `siteUrl`.
 
 ## Using the configured publisher
 
@@ -97,7 +97,7 @@ structuredData({
   "url": "https://example.com",
   "logo": {
     "@type": "ImageObject",
-    "url": "/logo.png"
+    "url": "https://example.com/logo.png"
   },
   "sameAs": [
     "https://github.com/example"

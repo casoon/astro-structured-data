@@ -134,3 +134,11 @@ test('video:duration and reading time understand days and weeks', () => {
   expect(generateMetaTags({ ...video, duration: 'P1M' }, context).openGraph).not.toHaveProperty('video:duration');
   expect(generateMetaTags({ '@type': 'Article', headline: 'H', timeRequired: 'P1DT30M' }, context).readingTime).toBe('1470 min');
 });
+
+test('a SearchResultsPage counts as a page schema, so its robots apply', () => {
+  const page = { '@type': 'SearchResultsPage', name: 'Search', url: 'https://example.com/search/', robots: 'noindex' };
+  const items = [{ '@type': 'WebSite', name: 'Site' }, page];
+  expect(findPrimaryItem(items)).toBe(page);
+  expect(findPageItems(items)).toEqual([page]);
+  expect(generateMetaTags(page, context, [page])).toMatchObject({ robots: 'noindex', canonical: 'https://example.com/search/' });
+});

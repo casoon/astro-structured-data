@@ -99,3 +99,16 @@ test('an invalid date names the expected format', () => {
   expect(result.success).toBe(false);
   expect(result.error?.issues[0].message).toMatch(/ISO 8601 date/);
 });
+
+test('date order does not depend on the time zone of the machine', () => {
+  const valid = (datePublished: string, dateModified: string) => articleZodSchema.safeParse({ ...article, datePublished, dateModified }).success;
+  // One value without an offset: only rejected when it is out of order in every time zone.
+  expect(valid('2026-10-01T12:00', '2026-10-01T02:00:00Z')).toBe(true);
+  expect(valid('2026-10-01T12:00:00Z', '2026-10-01T02:00')).toBe(true);
+  expect(valid('2026-10-01T12:00', '2026-09-30T12:00:00Z')).toBe(false);
+  expect(valid('2026-10-01T12:00:00Z', '2026-09-30')).toBe(false);
+  // Both without, or both with an offset.
+  expect(valid('2026-10-01T12:00', '2026-10-01T11:59')).toBe(false);
+  expect(valid('2026-10-01T12:00:00+02:00', '2026-10-01T10:30:00Z')).toBe(true);
+  expect(valid('2026-10-01T12:00:00+02:00', '2026-10-01T09:30:00Z')).toBe(false);
+});

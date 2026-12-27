@@ -28,7 +28,7 @@ const PRIMARY_META_TYPES = [
   'SoftwareApplication', 'WebApplication', 'MobileApplication',
   'ProfilePage',
   'FAQPage',
-  'ItemPage', 'AboutPage', 'ContactPage', 'CollectionPage',
+  'ItemPage', 'AboutPage', 'ContactPage', 'CollectionPage', 'SearchResultsPage',
   'WebPage',
   'LocalBusiness',
   'WebSite',
@@ -55,7 +55,7 @@ export function findPrimaryItem(items: Record<string, any>[]): Record<string, an
 
 // Types whose `url` is the URL of the page itself. For other types (Event, LocalBusiness,
 // Product, ...) `url` points at the described thing, which may live on another site.
-const PAGE_TYPES = ['WebPage', 'ItemPage', 'AboutPage', 'ContactPage', 'CollectionPage', 'ProfilePage', 'FAQPage'];
+const PAGE_TYPES = ['WebPage', 'ItemPage', 'AboutPage', 'ContactPage', 'CollectionPage', 'SearchResultsPage', 'ProfilePage', 'FAQPage'];
 
 /**
  * The schemas describing the page itself (WebPage, FAQPage, …) — the source of page-level tags
@@ -183,7 +183,7 @@ const DURATION_RE = /^P(?:(\d+(?:\.\d+)?)W)?(?:(\d+(?:\.\d+)?)D)?(?:T(?:(\d+(?:\
  * Seconds of an ISO 8601 duration with weeks, days and time parts (`PT1H30M`, `P1DT1H`).
  * Years and months have no fixed length, so durations using them give `undefined`.
  */
-function durationSeconds(duration: string): number | undefined {
+export function durationSeconds(duration: string): number | undefined {
   const match = duration.match(DURATION_RE);
   if (!match) return undefined;
   const [weeks, days, hours, minutes, seconds] = match.slice(1).map((part) => Number(part ?? 0));

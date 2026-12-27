@@ -56,7 +56,7 @@ import { LocalBusinessSchema } from '@casoon/astro-structured-data/components';
   "@type": "LocalBusiness",
   "name": "Example Bakery",
   "url": "https://example.com",
-  "image": "/images/storefront.jpg",
+  "image": "https://example.com/images/storefront.jpg",
   "telephone": "+49 30 1234567",
   "priceRange": "€€",
   "address": {
@@ -82,7 +82,7 @@ import { LocalBusinessSchema } from '@casoon/astro-structured-data/components';
 ```
 
 Fields that are neither passed nor configured are left out. `imageUrl` is output as `image`;
-a root-relative path is written as given.
+a root-relative path is completed with `siteUrl`.
 
 ## Branch pages
 
@@ -115,7 +115,7 @@ phone number, coordinates and opening hours):
   "@type": "LocalBusiness",
   "name": "Example Bakery Potsdam",
   "url": "https://example.com",
-  "image": "/images/storefront.jpg",
+  "image": "https://example.com/images/storefront.jpg",
   "telephone": "+49 331 987654",
   "priceRange": "€€",
   "address": {
@@ -193,8 +193,8 @@ example a price range via `priceSpecification`; they are output on the offered s
   "@type": "OfferCatalog",
   "name": "Services",
   "itemListElement": [
-    { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Bread and rolls", "url": "/range/bread/" } },
-    { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Wedding cakes", "description": "Made to order", "url": "/range/cakes/" } }
+    { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Bread and rolls", "url": "https://example.com/range/bread/" } },
+    { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Wedding cakes", "description": "Made to order", "url": "https://example.com/range/cakes/" } }
   ]
 }
 ```

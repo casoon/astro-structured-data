@@ -46,26 +46,26 @@ import { BreadcrumbSchema } from '@casoon/astro-structured-data/components';
       "@type": "ListItem",
       "position": 1,
       "name": "Home",
-      "item": "/"
+      "item": "https://example.com/"
     },
     {
       "@type": "ListItem",
       "position": 2,
       "name": "Blog",
-      "item": "/blog/"
+      "item": "https://example.com/blog/"
     },
     {
       "@type": "ListItem",
       "position": 3,
       "name": "Astro tips",
-      "item": "/blog/astro-tips/"
+      "item": "https://example.com/blog/astro-tips/"
     }
   ]
 }
 ```
 
-Positions are numbered from 1 in the order of `items`. The URLs are output exactly as given:
-root-relative paths stay relative. Pass absolute URLs if you want them absolute in the JSON-LD.
+Positions are numbered from 1 in the order of `items`. Root-relative
+paths are completed with `siteUrl`; the rest of each URL stays as given.
 
 ### Props
 
@@ -215,6 +215,10 @@ if it should appear.
 Percent-encoded segments are decoded for names, `labels` and `ignoreSegments`: on
 `/%C3%BCber-uns/` the generated name is "Über Uns", and
 `labels={{ 'über-uns': 'Über uns' }}` matches the segment. The URLs keep the encoded path.
+
+With `build.format: 'file'` the path ends in `.html`. Names leave the extension out, and
+`labels` and `ignoreSegments` match with or without it (`hello-astro` or
+`hello-astro.html`). The URLs keep it. A trailing `index.html` gets no entry.
 
 ### Trailing slash
 

@@ -10,6 +10,17 @@ reconstructed from the commit history.
 
 - **Pages:** the project site uses the current shared theme (0.30.4).
 
+### Fixed
+
+- **Breadcrumbs:** with `build.format: 'file'`, `AutoBreadcrumbSchema` no longer shows `.html` in the name of the last entry or adds one for `index.html`; `labels` and `ignoreSegments` match with or without it. A path segment such as `constructor` gets its name.
+- **Dev Toolbar:** the panel loads when the project path contains a space; before, no toolbar app loaded at all.
+- **Dev Toolbar:** the previews show the job title and salary unit, the length of videos from one hour on, and stock only for products with an offer. An `employmentType` list, numeric calories or a rating above 5 without `bestRating` no longer break the panel.
+- **Docs:** the component pages say that root-relative URLs are completed with `siteUrl` and show them that way.
+- **JobPosting, WebPage:** a hiring organization or publisher with another name than `defaultArticlePublisher` no longer gets the configured logo and the site's URL. Pass `hiringOrganizationUrl` and `hiringOrganizationLogo`, or `url` and `logo` of `publisher`. Details: [JobPosting](https://casoon.github.io/astro-structured-data/docs/components/job-posting/#rules).
+- **Meta tags:** `WebPageSchema` with `schemaType="SearchResultsPage"` gets its meta tags, including `robots`; a `noindex` was dropped before.
+- **Recipe:** `calories` with another unit (`"250 kcal"`) is output unchanged instead of as `250 kcal calories`.
+- **Schema:** a `Date` in hand-written JSON-LD is output as an ISO string instead of `{}`.
+- **Validation:** the order of two dates no longer depends on the time zone of the machine that builds the site when only one of them has an offset.
 
 ## [2.14.1] - 2026-12-11
 

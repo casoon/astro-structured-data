@@ -52,8 +52,9 @@ import { Schema } from '@casoon/astro-structured-data/components';
 }
 ```
 
-The object is output as given, with `"@context": "https://schema.org"` added in front. Only
-`@type` is checked. Whether the rest is valid schema.org, and whether Google's requirements
+The object is output as given, with `"@context": "https://schema.org"` added in front;
+root-relative paths in URL fields such as `url` and `image` are completed with `siteUrl`, and
+`Date` objects become ISO strings. Only `@type` is checked. Whether the rest is valid schema.org, and whether Google's requirements
 for the type are met, is up to you.
 
 ### Props
@@ -193,7 +194,7 @@ import { Schema } from '@casoon/astro-structured-data/components';
       "url": "https://example.com",
       "logo": {
         "@type": "ImageObject",
-        "url": "/logo.png"
+        "url": "https://example.com/logo.png"
       }
     }
   ]

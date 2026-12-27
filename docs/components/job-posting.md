@@ -140,7 +140,7 @@ structuredData({
     "@type": "Organization",
     "name": "ACME GmbH",
     "url": "https://example.com",
-    "logo": "/logo.png"
+    "logo": "https://example.com/logo.png"
   },
   "baseSalary": {
     "@type": "MonetaryAmount",
@@ -183,8 +183,8 @@ and `applicantLocationRequirements` together.
 | `validThrough` | `string \| Date` | No (recommended) | – | Date the posting expires; not before `datePosted` |
 | `employmentType` | `'FULL_TIME' \| 'PART_TIME' \| 'CONTRACTOR' \| 'TEMPORARY' \| 'INTERN' \| 'VOLUNTEER' \| 'OTHER'` | No (recommended) | – | Omitted when not set |
 | `hiringOrganizationName` | `string` | Yes, unless configured | `defaultArticlePublisher.name` | Hiring company |
-| `hiringOrganizationUrl` | `string` (absolute URL) | No | `siteUrl` | Hiring company website |
-| `hiringOrganizationLogo` | `string` (URL or `/path`) | No | `defaultArticlePublisher.logo.url` | Hiring company logo |
+| `hiringOrganizationUrl` | `string` (absolute URL) | No | `siteUrl`, only for the configured organization | Hiring company website |
+| `hiringOrganizationLogo` | `string` (URL or `/path`) | No | `defaultArticlePublisher.logo.url`, only for the configured organization | Hiring company logo |
 | `hiringOrganizationId` | `string` | No | `defaultArticlePublisher.id`, unless `hiringOrganizationName` is set | Hiring company `@id` |
 | `jobLocation` | `PostalAddress` | Unless remote | – | `{ streetAddress, addressLocality, addressRegion?, postalCode, addressCountry }`, output as `Place` |
 | `baseSalary` | `{ value: number \| string; currency: string; unit: 'HOUR' \| 'DAY' \| 'WEEK' \| 'MONTH' \| 'YEAR' }` | No (recommended) | – | Salary; `value` positive, a string must be numeric like `'50000'`; `currency` ISO 4217 |
@@ -219,7 +219,10 @@ Violations fail the build (see [Validation](../../guides/validation/)):
 
 The hiring organization falls back to the integration option `defaultArticlePublisher`: its
 `name` when `hiringOrganizationName` is not set and its `logo.url` when
-`hiringOrganizationLogo` is not set. The organization URL falls back to `siteUrl`. See
+`hiringOrganizationLogo` is not set. The organization URL falls back to `siteUrl`. Both the
+logo and the URL only apply to the configured organization: when `hiringOrganizationName`
+differs from `defaultArticlePublisher.name` (a job board, for example), they are left out unless
+you pass `hiringOrganizationUrl` and `hiringOrganizationLogo`. See
 [Integration options](../../reference/options/).
 
 Recommended fields (`validThrough`, `employmentType`, `baseSalary`, `identifier`,

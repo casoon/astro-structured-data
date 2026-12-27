@@ -63,7 +63,7 @@ structuredData({
   "dateModified": "2026-09-15T00:00:00Z",
   "image": {
     "@type": "ImageObject",
-    "url": "/images/team.jpg",
+    "url": "https://example.com/images/team.jpg",
     "width": 1200,
     "height": 630,
     "encodingFormat": "image/jpeg",
@@ -72,7 +72,7 @@ structuredData({
   "author": {
     "@type": "Person",
     "name": "Ada Lovelace",
-    "url": "/team/ada-lovelace/"
+    "url": "https://example.com/team/ada-lovelace/"
   },
   "publisher": {
     "@type": "Organization",
@@ -80,7 +80,7 @@ structuredData({
     "url": "https://example.com",
     "logo": {
       "@type": "ImageObject",
-      "url": "/logo.png"
+      "url": "https://example.com/logo.png"
     }
   }
 }
@@ -88,7 +88,7 @@ structuredData({
 
 `url` is the page URL built from `siteUrl` and the path, and doubles as `@id`. `publisher` comes from
 `defaultArticlePublisher`; without that option and without the `publisher` prop it is left
-out. Image and author URLs are output as given.
+out. Root-relative image and author URLs are completed with `siteUrl`.
 
 With `generateMeta: true` the same component produces these tags:
 
@@ -258,7 +258,7 @@ hints](../../guides/meta-tags/#robots-and-alternates).
 | `imageCaption` | `string` | No | – | Output as `caption`; also `og:image:alt`. |
 | `primaryImageOfPage` | `string \| ImageObject` (URL or `/path`) | No | – | Main image of the page, output as an `ImageObject`; takes the same object form as `image`, see [`ImageSchema`](../image/). Google recommends it on a `CollectionPage`. |
 | `author` | `{ name: string; url?: string; id?: string; type?: 'Person' \| 'Organization' }` | No (recommended) | `type`: `'Person'` | Author of the page. `url` may be absolute or root-relative; `id` becomes `@id`. |
-| `publisher` | `{ name: string; url?: string; logo?: string; id?: string }` | No | `defaultArticlePublisher` for name, logo and id, `siteUrl` for `url` | Publisher, output as an `Organization`. `url` must be absolute; `logo` may be root-relative; `id` is output as `@id`. The configured id is only used without the `publisher` prop. |
+| `publisher` | `{ name: string; url?: string; logo?: string; id?: string }` | No | `defaultArticlePublisher` for name, logo and id, `siteUrl` for `url`; logo and `url` not for a publisher with another name | Publisher, output as an `Organization`. `url` must be absolute; `logo` may be root-relative; `id` is output as `@id`. The configured id is only used without the `publisher` prop. |
 | `breadcrumb` | `{ type?, id?, name?, headline?, url? }` | No | – | Reference to the page's breadcrumb trail by `id` or `url`; `type` is free text, default `'BreadcrumbList'`. |
 | `robots` | `string` (e.g. `'noindex, nofollow'`) | No | – | Robots directives for `<meta name="robots">`. Not part of the JSON-LD. |
 | `alternates` | `{ href: string; hreflang: string }[]` | No | – | Language versions for `<link rel="alternate" hreflang>`. Not part of the JSON-LD. |
@@ -285,6 +285,7 @@ hints](../../guides/meta-tags/#robots-and-alternates).
 - `url` and `publisher.url` must be absolute `http(s)` URLs.
 - The publisher is only output when a name is available, from `publisher.name` or
   `defaultArticlePublisher.name`. Its `url` falls back to `siteUrl`, its logo to
-  `defaultArticlePublisher.logo.url`.
+  `defaultArticlePublisher.logo.url`. A publisher whose name differs from the configured one gets
+  neither: pass its own `url` and `logo`.
 - Recommended fields: `description`, `datePublished`, `dateModified`, `image`, `author`. Each
   missing one produces a warning after the build (see [Validation](../../guides/validation/)).
