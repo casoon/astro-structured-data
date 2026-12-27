@@ -45,7 +45,7 @@ built from your site URL:
   "author": { "@type": "Person", "name": "Ada Lovelace" },
   "isAccessibleForFree": true,
   "publisher": { "@type": "Organization", "name": "Example Blog" },
-  "image": { "@type": "ImageObject", "url": "/img/hello.jpg" }
+  "image": { "@type": "ImageObject", "url": "https://example.com/img/hello.jpg" }
 }
 ```
 

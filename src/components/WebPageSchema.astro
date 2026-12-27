@@ -92,8 +92,10 @@ if (author) {
 }
 
 const publisherName = publisher?.name ?? globalConfig.defaultArticlePublisher?.name;
-const publisherUrl = publisher?.url ?? globalConfig.siteUrl;
-const publisherLogo = publisher?.logo ?? globalConfig.defaultArticlePublisher?.logo?.url;
+// The configured logo and the site's URL belong to the default publisher, not to another one.
+const isDefaultPublisher = publisherName === globalConfig.defaultArticlePublisher?.name;
+const publisherUrl = publisher?.url ?? (isDefaultPublisher ? globalConfig.siteUrl : undefined);
+const publisherLogo = publisher?.logo ?? (isDefaultPublisher ? globalConfig.defaultArticlePublisher?.logo?.url : undefined);
 // The default @id only belongs to the default publisher, not to one passed via props.
 const publisherId = publisher ? publisher.id : globalConfig.defaultArticlePublisher?.id;
 
@@ -102,7 +104,7 @@ if (publisherName) {
     '@type': 'Organization',
     name: publisherName,
     ...(publisherId ? { '@id': publisherId } : {}),
-    url: publisherUrl,
+    ...(publisherUrl ? { url: publisherUrl } : {}),
     ...(publisherLogo ? { logo: { '@type': 'ImageObject', url: publisherLogo } } : {}),
   };
 }

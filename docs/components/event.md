@@ -80,7 +80,7 @@ On `/events/astro-meetup-berlin/`:
   "endDate": "2026-11-19T22:00:00+01:00",
   "description": "Talks on content collections and structured data, followed by drinks.",
   "image": [
-    "/images/events/meetup.jpg"
+    "https://example.com/images/events/meetup.jpg"
   ],
   "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
   "eventStatus": "https://schema.org/EventScheduled",
@@ -117,7 +117,7 @@ On `/events/astro-meetup-berlin/`:
 - `attendanceMode` defaults to `Offline` and `status` to `Scheduled`; both are output as
   schema.org URLs.
 - The ticket offer links to `url` when set, otherwise to the current page.
-- `imageUrl` is always output as an array; root-relative paths are written as given.
+- `imageUrl` is always output as an array; root-relative paths are completed with `siteUrl`.
 
 ## Online event
 

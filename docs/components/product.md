@@ -87,8 +87,8 @@ On `/products/super-gadget/`, with `images: ['/images/gadget.jpg', '/images/gadg
   "name": "Super Gadget",
   "description": "The best gadget ever",
   "image": [
-    "/images/gadget.jpg",
-    "/images/gadget-side.jpg"
+    "https://example.com/images/gadget.jpg",
+    "https://example.com/images/gadget-side.jpg"
   ],
   "offers": {
     "@type": "Offer",
@@ -150,7 +150,7 @@ On `/products/super-gadget/`, with `images: ['/images/gadget.jpg', '/images/gadg
 - Brand, shipping details and return policy come from the integration defaults. Nested
   schema.org types (`MonetaryAmount`, `DefinedRegion`, `ShippingDeliveryTime`,
   `QuantitativeValue`) are added where the input leaves them out.
-- `imageUrl` is always output as an array. Root-relative URLs are written as given.
+- `imageUrl` is always output as an array. Root-relative URLs are completed with `siteUrl`.
 
 ## Variants and related products
 
@@ -227,7 +227,7 @@ With the same integration options as above:
   "name": "Super Gadget",
   "description": "The best gadget ever",
   "image": [
-    "/images/gadget.jpg"
+    "https://example.com/images/gadget.jpg"
   ],
   "offers": [
     {
@@ -308,7 +308,7 @@ With the same integration options as above:
       "priceCurrency": "EUR",
       "availability": "LimitedAvailability",
       "itemCondition": "RefurbishedCondition",
-      "url": "/products/super-gadget/refurbished/"
+      "url": "https://example.com/products/super-gadget/refurbished/"
     }
   ],
   "brand": {
@@ -353,7 +353,7 @@ Without shop defaults configured:
   "name": "Basic Tee",
   "description": "Organic cotton T-shirt in six colours.",
   "image": [
-    "/images/tee.jpg"
+    "https://example.com/images/tee.jpg"
   ],
   "offers": {
     "@type": "AggregateOffer",
@@ -401,7 +401,7 @@ default 5):
   "name": "Super Gadget",
   "description": "The best gadget ever",
   "image": [
-    "/images/gadget.jpg"
+    "https://example.com/images/gadget.jpg"
   ],
   "offers": {
     "@type": "Offer",

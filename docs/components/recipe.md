@@ -97,9 +97,9 @@ On `/recipes/chocolate-chip-cookies/`:
   "name": "Classic Chocolate Chip Cookies",
   "description": "Crispy edges, chewy and soft in the center.",
   "image": [
-    "/images/recipes/cookies-1x1.jpg",
-    "/images/recipes/cookies-4x3.jpg",
-    "/images/recipes/cookies-16x9.jpg"
+    "https://example.com/images/recipes/cookies-1x1.jpg",
+    "https://example.com/images/recipes/cookies-4x3.jpg",
+    "https://example.com/images/recipes/cookies-16x9.jpg"
   ],
   "author": {
     "@type": "Person",
@@ -127,8 +127,8 @@ On `/recipes/chocolate-chip-cookies/`:
       "@type": "HowToStep",
       "text": "Place balls of dough on a tray and bake for 10 minutes.",
       "name": "Bake",
-      "image": "/images/recipes/cookies-bake.jpg",
-      "url": "/recipes/chocolate-chip-cookies/#bake"
+      "image": "https://example.com/images/recipes/cookies-bake.jpg",
+      "url": "https://example.com/recipes/chocolate-chip-cookies/#bake"
     }
   ],
   "prepTime": "PT15M",
@@ -152,10 +152,10 @@ On `/recipes/chocolate-chip-cookies/`:
 
 - Every instruction becomes a `HowToStep`; `imageUrl` of a step is output as `image`.
 - `recipeYield` is output as a string.
-- `calories` becomes `NutritionInformation` with the unit `calories` appended.
+- `calories` becomes `NutritionInformation` with the unit `calories` appended to a plain number.
 - `ratingValue`, `reviewCount`, `ratingCount`, `bestRating` and `worstRating` are output as strings in the `AggregateRating`.
 - `imageUrl` is always output as an array. Google recommends images in 16:9, 4:3 and 1:1.
-  Root-relative paths are written as given.
+  Root-relative paths are completed with `siteUrl`.
 
 ## Simple instructions
 
@@ -183,7 +183,7 @@ a yield with a unit:
   "name": "Basic vinaigrette",
   "description": "A dressing for green salads.",
   "image": [
-    "/images/recipes/vinaigrette.jpg"
+    "https://example.com/images/recipes/vinaigrette.jpg"
   ],
   "author": {
     "@type": "Organization",
@@ -213,8 +213,8 @@ a yield with a unit:
 }
 ```
 
-A `calories` string that already contains `calories` is output unchanged; any other value
-gets ` calories` appended (`220` → `"220 calories"`).
+A `calories` string that already ends in a unit (`"90 calories"`, `"250 kcal"`) is output
+unchanged; any other value gets ` calories` appended (`220` → `"220 calories"`).
 
 ## Props
 

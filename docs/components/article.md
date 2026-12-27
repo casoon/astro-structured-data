@@ -103,7 +103,7 @@ On `/blog/structured-data-in-astro/`:
   },
   "image": {
     "@type": "ImageObject",
-    "url": "/images/blog/structured-data.jpg",
+    "url": "https://example.com/images/blog/structured-data.jpg",
     "width": 1200,
     "height": 630
   },
@@ -118,8 +118,8 @@ On `/blog/structured-data-in-astro/`:
 - `publisher` comes from `defaultArticlePublisher` because no `publisherName` was passed.
 - `keywords` is joined into one comma-separated string; `readingTimeMinutes` becomes
   `timeRequired` as an ISO 8601 duration.
-- Root-relative URLs such as `imageUrl="/images/…"` are written as given, not resolved
-  against `siteUrl`. Pass absolute URLs if you want absolute URLs in the JSON-LD.
+- Root-relative URLs such as `imageUrl="/images/…"` are completed with
+  `siteUrl`.
 
 ## NewsArticle with several authors
 
@@ -287,7 +287,7 @@ optionally its position:
   "isPartOf": {
     "@type": "BlogPosting",
     "headline": "Astro SEO",
-    "url": "/blog/astro-seo/"
+    "url": "https://example.com/blog/astro-seo/"
   },
   "position": 2
 }

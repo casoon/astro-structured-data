@@ -42,7 +42,8 @@ prependBreadcrumbs.forEach((item) => {
 });
 
 // 3. Add auto-generated breadcrumbs (filtering ignored segments)
-const pathname = Astro.url.pathname;
+// "/index.html" (`build.format: 'file'`) is the page of its folder, not a level of its own.
+const pathname = Astro.url.pathname.replace(/\/index\.html$/, '/');
 const segments = pathname.split('/').filter(Boolean);
 const ignoreSet = new Set(ignoreSegments.map((s) => s.toLowerCase()));
 
@@ -59,14 +60,17 @@ let currentPath = '';
 segments.forEach((segment) => {
   currentPath += `/${segment}`;
   const decoded = decode(segment);
-  if (ignoreSet.has(decoded.toLowerCase())) {
+  // With `build.format: 'file'` the path ends in ".html", which is not part of the name.
+  const baseName = decoded.replace(/\.html$/, '');
+  if (ignoreSet.has(decoded.toLowerCase()) || ignoreSet.has(baseName.toLowerCase())) {
     return;
   }
 
-  let name = labels[decoded] ?? labels[segment];
+  const labelKey = [decoded, segment, baseName].find((key) => Object.hasOwn(labels, key));
+  let name = labelKey === undefined ? undefined : labels[labelKey];
   if (!name) {
     // Format kebab-case/snake_case segment to readable title
-    name = decoded
+    name = baseName
       .replace(/[-_]+/g, ' ')
       .replace(/(^|\s)(\p{L})/gu, (_, space: string, char: string) => space + char.toUpperCase());
   }

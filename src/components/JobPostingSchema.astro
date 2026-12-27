@@ -37,7 +37,10 @@ const organizationName = hiringOrganizationName ?? globalConfig.defaultArticlePu
 if (!organizationName) {
   fail('JobPostingSchema', page, 'Missing hiring organization: set "hiringOrganizationName" or defaultArticlePublisher.name');
 }
-const organizationLogo = hiringOrganizationLogo ?? globalConfig.defaultArticlePublisher?.logo?.url;
+// The configured logo and the site's URL belong to the default publisher, not to another employer.
+const isOwnOrganization = organizationName === globalConfig.defaultArticlePublisher?.name;
+const organizationUrl = hiringOrganizationUrl ?? (isOwnOrganization ? globalConfig.siteUrl : undefined);
+const organizationLogo = hiringOrganizationLogo ?? (isOwnOrganization ? globalConfig.defaultArticlePublisher?.logo?.url : undefined);
 const organizationId = hiringOrganizationId ?? (hiringOrganizationName ? undefined : globalConfig.defaultArticlePublisher?.id);
 
 const jobSchema: JobPosting = {
@@ -52,7 +55,7 @@ const jobSchema: JobPosting = {
     '@type': 'Organization',
     name: organizationName,
     ...(organizationId && { '@id': organizationId }),
-    url: hiringOrganizationUrl ?? globalConfig.siteUrl,
+    ...(organizationUrl && { url: organizationUrl }),
     ...(organizationLogo && { logo: organizationLogo }),
   },
   ...(jobLocation && {

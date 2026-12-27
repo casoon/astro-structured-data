@@ -1,5 +1,6 @@
 import { textEl } from './dom.js';
 import { primaryType } from './checks.js';
+import { durationSeconds } from '../utils/meta.js';
 
 function labeledRow(label: string, value: string): HTMLDivElement {
   const row = document.createElement('div');
@@ -64,8 +65,10 @@ function readAggregateRating(data: any): { ratingValue: number; reviewCount: num
 /** Stars plus a rating caption, followed by a separator; nothing when there is no rating. */
 function appendStars(metaRow: HTMLDivElement, ratingValue: number, caption: string, halfStars = true): void {
   if (ratingValue <= 0) return;
-  const fullStars = Math.floor(ratingValue);
-  const half = halfStars && ratingValue % 1 >= 0.5;
+  // A rating without `bestRating` may lie above 5 in foreign markup.
+  const stars = Math.min(ratingValue, 5);
+  const fullStars = Math.floor(stars);
+  const half = halfStars && stars % 1 >= 0.5;
   metaRow.append(
     textEl('span', 'asd-google-stars', '★'.repeat(fullStars) + (half ? '½' : '') + '☆'.repeat(5 - fullStars - (half ? 1 : 0))),
     textEl('span', '', caption),
@@ -133,7 +136,7 @@ function renderProduct(container: HTMLDivElement, ctx: PreviewContext): void {
   const { data, description, imageUrl } = ctx;
   // Determine stock status and pricing from offers
   let priceText = '';
-  let inStock = true;
+  let inStock: boolean | undefined; // unknown without an offer
   let currency = '$';
 
   if (data.offers) {
@@ -161,6 +164,7 @@ function renderProduct(container: HTMLDivElement, ctx: PreviewContext): void {
       } else if (low !== undefined) {
         priceText = `${low}`;
       }
+      inStock = getAvailability(data.offers);
     } else {
       priceText = data.offers.price !== undefined ? `${data.offers.price}` : '';
       currency = data.offers.priceCurrency || '$';
@@ -193,10 +197,12 @@ function renderProduct(container: HTMLDivElement, ctx: PreviewContext): void {
     metaRow.appendChild(document.createTextNode(' · '));
   }
 
-  const stockBadge = document.createElement('span');
-  stockBadge.className = inStock ? 'asd-google-badge-stock' : 'asd-google-badge-out';
-  stockBadge.innerText = inStock ? 'In stock' : 'Out of stock';
-  metaRow.appendChild(stockBadge);
+  if (inStock !== undefined) {
+    const stockBadge = document.createElement('span');
+    stockBadge.className = inStock ? 'asd-google-badge-stock' : 'asd-google-badge-out';
+    stockBadge.innerText = inStock ? 'In stock' : 'Out of stock';
+    metaRow.appendChild(stockBadge);
+  }
 
   container.appendChild(metaRow);
 
@@ -335,7 +341,7 @@ function renderJobPosting(container: HTMLDivElement, ctx: PreviewContext): void 
   if (data.employmentType) {
     const empBadge = document.createElement('span');
     empBadge.className = 'asd-google-job-badge';
-    empBadge.innerText = `💼 ${data.employmentType.replace('_', ' ')}`;
+    empBadge.innerText = `💼 ${[data.employmentType].flat().map((type) => String(type).replace('_', ' ')).join(', ')}`;
     jMetaRow.appendChild(empBadge);
   }
 
@@ -343,7 +349,7 @@ function renderJobPosting(container: HTMLDivElement, ctx: PreviewContext): void 
     const salVal = data.baseSalary.value;
     const amount = typeof salVal === 'object' ? (salVal.value || '') : salVal;
     const currency = data.baseSalary.currency || '';
-    const unit = data.baseSalary.unitText || data.baseSalary.unit || 'YEAR';
+    const unit = salVal.unitText || data.baseSalary.unitText || data.baseSalary.unit || 'YEAR';
     
     const salBadge = document.createElement('span');
     salBadge.className = 'asd-google-job-badge';
@@ -445,7 +451,8 @@ function renderRecipe(container: HTMLDivElement, ctx: PreviewContext): void {
 
   if (data.nutrition?.calories) {
     const calSpan = document.createElement('span');
-    calSpan.innerText = `${data.nutrition.calories.replace(' calories', '')} cal`;
+    const calories = String(data.nutrition.calories).replace(' calories', '');
+    calSpan.innerText = /\p{L}$/u.test(calories) ? calories : `${calories} cal`;
     metaRow.appendChild(calSpan);
   }
 
@@ -519,7 +526,8 @@ function renderVideo(container: HTMLDivElement, ctx: PreviewContext): void {
   playIcon.innerHTML = `<svg viewBox="0 0 24 24" fill="white" style="width:14px; height:14px; margin-left:2px;"><path d="M8 5v14l11-7z"/></svg>`;
   thumbWrapper.appendChild(playIcon);
 
-  if (data.duration) {
+  const duration = durationSeconds(String(data.duration ?? ''));
+  if (duration !== undefined) {
     const durBadge = document.createElement('span');
     durBadge.style.position = 'absolute';
     durBadge.style.bottom = '4px';
@@ -531,10 +539,10 @@ function renderVideo(container: HTMLDivElement, ctx: PreviewContext): void {
     durBadge.style.fontSize = '10px';
     durBadge.style.fontWeight = 'bold';
 
-    const match = data.duration.match(/PT(?:(\d+)M)?(?:(\d+)S)?/i);
-    const mins = match?.[1] || '0';
-    const secs = match?.[2] || '00';
-    durBadge.innerText = `${mins}:${secs.padStart(2, '0')}`;
+    const hours = Math.floor(duration / 3600);
+    const minutes = String(Math.floor(duration / 60) % 60);
+    const clock = hours > 0 ? `${hours}:${minutes.padStart(2, '0')}` : minutes;
+    durBadge.innerText = `${clock}:${String(duration % 60).padStart(2, '0')}`;
     thumbWrapper.appendChild(durBadge);
   }
   videoCard.appendChild(thumbWrapper);
@@ -611,7 +619,7 @@ export function renderGooglePreview(data: any): HTMLDivElement | null {
   container.className = 'asd-google-preview';
 
   // Extract common metadata
-  const headline = data.headline || data.name || 'Untitled Document';
+  const headline = data.headline || data.name || (type === 'JobPosting' && data.title) || 'Untitled Document';
   const description = data.description || '';
   
   // Try to find image url

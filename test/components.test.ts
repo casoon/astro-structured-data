@@ -274,6 +274,27 @@ describe('no fabricated or dropped data', () => {
     expect((await render(C.OrganizationSchema, { name: 'Other', id: '#other' })).scripts[0].data['@id']).toBe('#other');
   });
 
+  test('the default logo and the site URL are never given to another organization', async () => {
+    config.current.defaultArticlePublisher = { name: 'Pub', logo: { url: '/logo.png' } };
+    const logo = 'https://example.com/logo.png';
+    const org = async (name: string) => (await render(C.JobPostingSchema, { ...job, hiringOrganizationName: name })).scripts[0].data.hiringOrganization;
+    const publisher = async (props: object) => (await render(C.WebPageSchema, { title: 'Page', ...props })).scripts[0].data.publisher;
+
+    expect(await org('Other')).toEqual({ '@type': 'Organization', name: 'Other' });
+    expect(await org('Pub')).toMatchObject({ url: 'https://example.com', logo });
+    expect(await publisher({ publisher: { name: 'Other' } })).toEqual({ '@type': 'Organization', name: 'Other' });
+    expect(await publisher({ publisher: { name: 'Pub' } })).toMatchObject({ url: 'https://example.com', logo: { url: logo } });
+    expect(await publisher({})).toMatchObject({ name: 'Pub', url: 'https://example.com', logo: { url: logo } });
+  });
+
+  test('Recipe calories get the unit only when the text has none', async () => {
+    const calories = async (value: unknown) => (await render(C.RecipeSchema, { ...recipe, calories: value })).scripts[0].data.nutrition.calories;
+    expect(await calories(220)).toBe('220 calories');
+    expect(await calories('220')).toBe('220 calories');
+    expect(await calories('90 calories')).toBe('90 calories');
+    expect(await calories('250 kcal')).toBe('250 kcal');
+  });
+
   test('WebPage @id matches the mainEntityOfPage of an Article on the same page', async () => {
     const page = (await render(C.WebPageSchema, { title: 'Page' })).scripts[0].data;
     const art = (await render(C.ArticleSchema, article)).scripts[0].data;
@@ -705,6 +726,25 @@ describe('logo dimensions', () => {
 });
 
 describe('AutoBreadcrumbSchema', () => {
+  test('leaves ".html" out of names, labels and ignored segments, not out of URLs', async () => {
+    const last = async (props = {}) => (await render(C.AutoBreadcrumbSchema, props, {}, '/blog/hello-astro.html')).scripts[0].data.itemListElement.at(-1);
+    expect(await last()).toMatchObject({ name: 'Hello Astro', item: 'https://example.com/blog/hello-astro.html' });
+    expect((await last({ labels: { 'hello-astro': 'Hi' } })).name).toBe('Hi');
+    expect((await last({ labels: { 'hello-astro.html': 'Hi' } })).name).toBe('Hi');
+    expect((await last({ ignoreSegments: ['hello-astro'] })).name).toBe('Blog');
+  });
+
+  test('"index.html" adds no entry', async () => {
+    expect((await render(C.AutoBreadcrumbSchema, {}, {}, '/index.html')).scripts).toHaveLength(0);
+    const { scripts } = await render(C.AutoBreadcrumbSchema, {}, {}, '/blog/index.html');
+    expect(scripts[0].data.itemListElement.map((entry: any) => entry.name)).toEqual(['Home', 'Blog']);
+  });
+
+  test('names segments that are also Object.prototype properties', async () => {
+    const { scripts } = await render(C.AutoBreadcrumbSchema, {}, {}, '/docs/constructor/');
+    expect(scripts[0].data.itemListElement.map((entry: any) => entry.name)).toEqual(['Home', 'Docs', 'Constructor']);
+  });
+
   test('decodes segments for names and labels, keeps them encoded in URLs', async () => {
     const names = async (props: Record<string, unknown>) => {
       const { scripts } = await render(C.AutoBreadcrumbSchema, props, {}, '/%C3%BCber-uns/team/');
@@ -740,6 +780,13 @@ describe('date-times', () => {
   test('keeps an all-day event as a date', async () => {
     const { scripts } = await render(C.EventSchema, { ...event, startDate: '2026-12-24' });
     expect(scripts[0].data.startDate).toBe('2026-12-24');
+  });
+
+  test('a Date in hand-written JSON-LD is output as an ISO string, also in nested nodes', async () => {
+    const date = new Date('2026-11-15T10:00:00Z');
+    const { scripts } = await render(C.Schema, { item: { '@type': 'Event', name: 'X', startDate: date, offers: { '@type': 'Offer', validFrom: date } } });
+    expect(scripts[0].data.startDate).toBe('2026-11-15T10:00:00.000Z');
+    expect(scripts[0].data.offers.validFrom).toBe('2026-11-15T10:00:00.000Z');
   });
 
   test('completes hand-written JSON-LD too', async () => {

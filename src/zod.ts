@@ -245,11 +245,29 @@ function atMostOne(data: Data, ctx: z.RefinementCtx, fields: string[]) {
   }
 }
 
+const HAS_OFFSET_RE = /T.*(Z|[+-]\d{2}:\d{2})$/;
+const HOUR = 3_600_000;
+
+/** Milliseconds of an ISO date or date-time; without an offset its wall-clock time read as UTC, never in the machine's zone. */
+const wallTime = (value: string) => Date.parse(value.includes('T') && !HAS_OFFSET_RE.test(value) ? `${value}Z` : value);
+
+/**
+ * Whether `b` is before `a`. Two values without an offset share a zone and compare directly. Next
+ * to a value with an offset, one without could lie in any zone (UTC-12 to UTC+14), so it only
+ * counts as before when it is in all of them.
+ */
+function isBefore(b: string, a: string): boolean {
+  const zoned = { a: HAS_OFFSET_RE.test(a), b: HAS_OFFSET_RE.test(b) };
+  const latestB = wallTime(b) + (!zoned.b && zoned.a ? 12 * HOUR : 0);
+  const earliestA = wallTime(a) - (!zoned.a && zoned.b ? 14 * HOUR : 0);
+  return latestB < earliestA;
+}
+
 /** `later` must not be before `earlier` (both ISO strings after parsing). */
 function notBefore(data: Data, ctx: z.RefinementCtx, earlier: string, later: string) {
   const a = data[earlier];
   const b = data[later];
-  if (typeof a === 'string' && typeof b === 'string' && Date.parse(b) < Date.parse(a)) {
+  if (typeof a === 'string' && typeof b === 'string' && isBefore(b, a)) {
     ctx.addIssue({ code: 'custom', path: [later], message: `Must not be before "${earlier}"` });
   }
 }

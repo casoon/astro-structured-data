@@ -105,18 +105,17 @@ the video is no longer available:
   "name": "Launch event recap",
   "description": "Highlights from the launch event.",
   "thumbnailUrl": [
-    "/videos/launch-recap-16x9.jpg",
-    "/videos/launch-recap-4x3.jpg"
+    "https://example.com/videos/launch-recap-16x9.jpg",
+    "https://example.com/videos/launch-recap-4x3.jpg"
   ],
   "uploadDate": "2026-09-15T00:00:00Z",
   "duration": "PT2M30S",
-  "contentUrl": "/videos/launch-recap.mp4",
+  "contentUrl": "https://example.com/videos/launch-recap.mp4",
   "expires": "2027-09-15T00:00:00Z"
 }
 ```
 
-Root-relative URLs are written as given, not resolved against `siteUrl`. Pass absolute URLs
-if you want absolute URLs in the JSON-LD.
+Root-relative URLs are completed with `siteUrl`.
 
 ## Props
 

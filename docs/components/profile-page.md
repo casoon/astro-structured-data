@@ -52,11 +52,11 @@ profile links:
 {
   "@context": "https://schema.org",
   "@type": "ProfilePage",
-  "publishingPrinciples": "/editorial-guidelines/",
+  "publishingPrinciples": "https://example.com/editorial-guidelines/",
   "mainEntity": {
     "@type": "Person",
     "name": "Ada Lovelace",
-    "image": "/images/team/ada.jpg",
+    "image": "https://example.com/images/team/ada.jpg",
     "description": "Writes about compilers and the history of computing.",
     "sameAs": [
       "https://github.com/ada",
@@ -68,7 +68,7 @@ profile links:
 
 `dateCreated`, `dateModified` and `publishingPrinciples` describe the profile page and are
 output on the ProfilePage; all other props describe the person and end up on `mainEntity`.
-URLs are output as given.
+Root-relative URLs are completed with `siteUrl`.
 
 `ProfilePageSchema` describes the person inside the page. A person that other nodes refer to
 as author or founder is better output once with [`PersonSchema`](../person/) and its fixed `id`.

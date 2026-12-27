@@ -41,7 +41,7 @@ export function resolveSchemaUrls<T>(value: T, siteUrl?: string, inUrlField = fa
   if (Array.isArray(value)) {
     return value.map((entry) => resolveSchemaUrls(entry, siteUrl, inUrlField)) as T;
   }
-  if (typeof value === 'object') {
+  if (typeof value === 'object' && !(value instanceof Date)) {
     const out: Record<string, any> = {};
     for (const [key, val] of Object.entries(value as Record<string, any>)) {
       out[key] = resolveSchemaUrls(val, siteUrl, ABSOLUTE_URL_KEYS.has(key));

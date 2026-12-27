@@ -87,7 +87,8 @@ if (datePublished) recipeSchema.datePublished = datePublished;
 if (calories !== undefined) {
   recipeSchema.nutrition = {
     '@type': 'NutritionInformation',
-    calories: calories.toString().includes('calories') ? calories.toString() : `${calories} calories`,
+    // Text that already ends in a unit ("250 kcal") stays as it is.
+    calories: /\p{L}$/u.test(calories.toString()) ? calories.toString() : `${calories} calories`,
   };
 }
 

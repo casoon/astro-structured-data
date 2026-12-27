@@ -67,8 +67,8 @@ On `/shop/lamps/`, for three products of which the last has no image and no pric
         "item": {
           "@type": "Product",
           "name": "Arc Floor Lamp",
-          "url": "/products/arc-floor-lamp/",
-          "image": "/images/arc.jpg",
+          "url": "https://example.com/products/arc-floor-lamp/",
+          "image": "https://example.com/images/arc.jpg",
           "offers": {
             "@type": "Offer",
             "price": 189,
@@ -82,8 +82,8 @@ On `/shop/lamps/`, for three products of which the last has no image and no pric
         "item": {
           "@type": "Product",
           "name": "Pixel Desk Lamp",
-          "url": "/products/pixel-desk-lamp/",
-          "image": "/images/pixel.jpg",
+          "url": "https://example.com/products/pixel-desk-lamp/",
+          "image": "https://example.com/images/pixel.jpg",
           "offers": {
             "@type": "Offer",
             "price": "49.90",
@@ -97,7 +97,7 @@ On `/shop/lamps/`, for three products of which the last has no image and no pric
         "item": {
           "@type": "Product",
           "name": "Globe Pendant",
-          "url": "/products/globe-pendant/"
+          "url": "https://example.com/products/globe-pendant/"
         }
       }
     ]
@@ -107,8 +107,7 @@ On `/shop/lamps/`, for three products of which the last has no image and no pric
 
 - `url` is the current page, built from `siteUrl` and the page path.
 - `numberOfItems` and the `position` of each entry follow the order of `products`.
-- Product URLs and images are written as given; root-relative paths are not resolved against
-  `siteUrl`.
+- Root-relative product URLs and images are completed with `siteUrl`.
 - A product with `price` gets an `Offer` with `price` and `priceCurrency`; no availability is
   added.
 

@@ -2,11 +2,12 @@ import { afterAll, describe, expect, test } from 'vitest';
 import { build, preview } from 'astro';
 import node from '@astrojs/node';
 import { spawn } from 'node:child_process';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { cp, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 // Built package (see global-setup.ts), exactly as consumers load it.
 import structuredData from '../dist/index.js';
 
@@ -208,3 +209,18 @@ test('production SSR without graph and meta tags streams the page', async () => 
     await server.stop();
   }
 }, 60_000);
+
+test('the Dev Toolbar app is found when the project path contains a space', async () => {
+  const dist = join(await freshOutDir(), 'with space', 'dist');
+  await cp(fileURLToPath(new URL('../dist/', import.meta.url)), dist, { recursive: true });
+  const { default: integration } = await import(/* @vite-ignore */ pathToFileURL(join(dist, 'index.js')).href);
+
+  let entrypoint = '';
+  integration().hooks['astro:config:setup']({
+    config: { site: 'https://example.com' },
+    addDevToolbarApp: (app: { entrypoint: string }) => { entrypoint = app.entrypoint; },
+    addMiddleware() {},
+    updateConfig() {},
+  });
+  expect(existsSync(entrypoint), entrypoint).toBe(true);
+});
