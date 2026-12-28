@@ -7,8 +7,8 @@ sidebarLabel: Schema and SchemaGraph
 
 `Schema` is the generic component that every other component renders through. Use it directly
 for schema.org types that have no dedicated component, such as
-[`Course`](https://schema.org/Course), [`Book`](https://schema.org/Book) or
-[`Dataset`](https://schema.org/Dataset). `SchemaGraph` marks where the combined `@graph` block
+[`Book`](https://schema.org/Book), [`Movie`](https://schema.org/Movie) or
+[`PodcastSeries`](https://schema.org/PodcastSeries). `SchemaGraph` marks where the combined `@graph` block
 of a page goes when [graph mode](../../guides/graph-mode/) is on.
 
 ## Schema
@@ -54,14 +54,43 @@ import { Schema } from '@casoon/astro-structured-data/components';
 
 The object is output as given, with `"@context": "https://schema.org"` added in front;
 root-relative paths in URL fields such as `url` and `image` are completed with `siteUrl`, and
-`Date` objects become ISO strings. Only `@type` is checked. Whether the rest is valid schema.org, and whether Google's requirements
-for the type are met, is up to you.
+`Date` objects become ISO strings. The build only checks `@type`; the editor and `astro check`
+also check the properties (see [Types](#types)). Whether Google's requirements for the type are
+met is up to you.
+
+### Types
+
+`item` is typed with [schema-dts](https://github.com/google/schema-dts): the editor suggests the
+properties of the given `@type`, and `astro check` reports misspelled types and properties, also
+in nested objects.
+
+```astro
+<Schema item={{ '@type': 'Book', isbn: '978-3-16-148410-0' }} />
+<Schema item={{ '@type': 'Book', isnb: '978-3-16-148410-0' }} /> <!-- error: 'isnb' does not exist -->
+```
+
+An object in a variable is only checked when the variable has a type. `satisfies` adds one:
+
+```ts
+import type { SchemaItem } from '@casoon/astro-structured-data';
+
+const book = { '@type': 'Book', isbn: '978-3-16-148410-0' } satisfies SchemaItem;
+```
+
+These are not checked, so other vocabularies stay possible:
+
+- properties with a prefix, such as `'ex:internalId'`, next to checked schema.org properties;
+- objects whose `@type` has a prefix or is a URL (`'ex:Station'`), or is a list of types;
+- values typed `Record<string, any>`, for own terms without a prefix.
+
+The types accept `Date` objects for the date properties of the item itself. In nested objects
+write `date.toISOString()`; the output is the same.
 
 ### Props
 
 | Prop | Type | Required | Default/fallback | Description |
 | --- | --- | --- | --- | --- |
-| `item` | `{ '@type': string \| string[]; [key: string]: unknown }` | Yes | – | The schema.org object. |
+| `item` | `SchemaItem` | Yes | – | The schema.org object, see [Types](#types). |
 | `meta` | `boolean` | No | `true` | `false` keeps this schema out of `generateMeta`: it never drives title, description or image. The JSON-LD is unchanged. See [Meta tags](../../guides/meta-tags/). |
 | `changefreq` | `'always' \| 'hourly' \| 'daily' \| 'weekly' \| 'monthly' \| 'yearly' \| 'never'` | No | – | Sitemap hint, see [Sitemap hints](../../guides/meta-tags/#sitemap-hints). |
 | `priority` | `number` (0–1) | No | – | Sitemap hint. |
@@ -69,7 +98,7 @@ for the type are met, is up to you.
 ### Rules
 
 - `item['@type']` is required: a non-empty string or a non-empty list of non-empty strings,
-  such as `['Book', 'Product']`. Other keys of `item` are not checked.
+  such as `['Book', 'Product']`. The build does not check other keys of `item`.
 - Unknown props next to `item`, `meta`, `changefreq` and `priority` are rejected.
 - Keys that only carry page-level hints are removed from the JSON-LD output: `changefreq`,
   `priority`, `robots`, `noindex`, `nofollow`, `alternates` and `readingTime`. The sitemap

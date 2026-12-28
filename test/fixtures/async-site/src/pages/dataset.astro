@@ -1,0 +1,22 @@
+---
+import { DatasetSchema, SchemaGraph } from '../../../../../dist/components.js';
+const description = 'Annual fossil CO₂ emissions by country from 1850 to 2024.';
+---
+<html lang="en">
+  <head><title>Emissions</title></head>
+  <body>
+    <DatasetSchema
+      name="Fossil CO₂ emissions"
+      description={description}
+      url="/dataset/"
+      license="https://creativecommons.org/licenses/by/4.0/"
+      temporalCoverage="1850/2024"
+      distribution={[
+        { contentUrl: '/data/emissions.csv', encodingFormat: 'text/csv' },
+        { contentUrl: '/data/emissions.json', encodingFormat: 'application/json' },
+      ]}
+    />
+    <DatasetSchema name="Other data" description={description} />
+    <SchemaGraph />
+  </body>
+</html>

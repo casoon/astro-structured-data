@@ -7,5 +7,6 @@ import { buildItemList } from '../utils/reference';
 type Props = ItemListProps;
 
 const { changefreq, meta, priority, ...list } = parseProps('ItemListSchema', itemListZodSchema, Astro.props, Astro.url.pathname);
+const itemList: Record<string, any> = buildItemList(list);
 ---
-<Schema item={buildItemList(list)} changefreq={changefreq} priority={priority} meta={meta} />
+<Schema item={itemList} changefreq={changefreq} priority={priority} meta={meta} />

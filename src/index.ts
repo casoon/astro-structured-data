@@ -10,6 +10,7 @@ import { webChecks } from './utils/web-checks.js';
 import { structuredDataOptionsSchema, type StructuredDataOptions } from './zod.js';
 
 export type { StructuredDataOptions };
+export type { SchemaItem } from './schema-item.js';
 
 /** Contents of the real JSON-LD blocks — not those in comments or inside other scripts. */
 function* jsonLdBlocks(html: string): Generator<string> {

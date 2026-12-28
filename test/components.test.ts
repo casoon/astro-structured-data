@@ -107,6 +107,15 @@ const cases: Case[] = [
     full: { name: 'lib', description: 'A library', codeRepository: 'https://github.com/example/lib', programmingLanguage: 'TypeScript', license: 'MIT' },
   },
   {
+    name: 'DatasetSchema', component: C.DatasetSchema, type: 'Dataset',
+    minimal: { name: 'Emissions', description: 'Annual fossil CO₂ emissions by country from 1850 to 2024.' },
+    full: {
+      name: 'Emissions', description: 'Annual fossil CO₂ emissions by country from 1850 to 2024.',
+      creator: { type: 'Organization', name: 'ACME', url: 'https://acme.example/' }, license: 'https://creativecommons.org/licenses/by/4.0/',
+      distribution: [{ contentUrl: '/emissions.csv', encodingFormat: 'text/csv' }],
+    },
+  },
+  {
     name: 'CreativeWorkSchema', component: C.CreativeWorkSchema, type: 'CreativeWork', minimal: { name: 'Project' },
     full: { name: 'Project', description: 'A project', url: '/project/', inLanguage: 'de-DE' },
   },

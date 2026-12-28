@@ -1323,6 +1323,35 @@ export const reviewZodSchema = z.object({
   ...reviewShape,
 }).superRefine(checkRatingScale);
 
+// 28. Dataset (one DataDownload per download format)
+const periodPoint = String.raw`\d{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01])(T\d{2}:\d{2}(:\d{2})?(Z|[+-]\d{2}:\d{2})?)?)?)?`;
+const temporalCoverage = z.string().regex(
+  new RegExp(`^(${periodPoint}(/(${periodPoint}|\\.\\.))?|\\.\\./${periodPoint})$`),
+  'Must be an ISO 8601 date or period like "2008", "1850/2024" or "2013-12-19/.."'
+).refine((value) => {
+  const [start, end] = value.split('/').map((point) => point.slice(0, 10));
+  if (end === undefined || start === '..' || end === '..') return true;
+  // Compare what both state: "2024" includes "2024-05".
+  const length = Math.min(start.length, end.length);
+  return start.slice(0, length) <= end.slice(0, length);
+}, 'The end of the period must not be before its start');
+
+export const datasetZodSchema = z.object({
+  id: text.optional(),
+  name: text,
+  description: text.min(50, 'Google requires 50 to 5000 characters').max(5000, 'Google requires 50 to 5000 characters'),
+  url: link.optional(),
+  creator: recommended(references, 'creator'),
+  isBasedOn: references,
+  license: recommended(httpUrl.optional(), 'license'),
+  spatialCoverage: oneOrMore(servedArea).optional(),
+  temporalCoverage: temporalCoverage.optional(),
+  distribution: recommended(z.array(z.strictObject({
+    contentUrl: link,
+    encodingFormat: z.string().regex(/^[a-z]+\/[a-z0-9.+-]+$/i, 'Must be a MIME type like "text/csv"'),
+  })).min(1).optional(), 'distribution'),
+});
+
 // Component prop types (the components use these, so props and validation cannot drift apart).
 export type ArticleProps = z.input<typeof articleZodSchema> & SitemapProps;
 export type FAQProps = z.input<typeof faqZodSchema> & SitemapProps;
@@ -1351,6 +1380,7 @@ export type QAPageProps = z.input<typeof qaPageZodSchema> & SitemapProps;
 export type CourseProps = z.input<typeof courseZodSchema> & SitemapProps;
 export type EmployerAggregateRatingProps = z.input<typeof employerAggregateRatingZodSchema> & SitemapProps;
 export type ReviewProps = z.input<typeof reviewZodSchema> & SitemapProps;
+export type DatasetProps = z.input<typeof datasetZodSchema> & SitemapProps;
 
 // ---------------------------------------------------------------------------
 // Integration options
@@ -1435,6 +1465,7 @@ const schemaMap = {
   Course: courseZodSchema,
   EmployerAggregateRating: employerAggregateRatingZodSchema,
   Review: reviewZodSchema,
+  Dataset: datasetZodSchema,
 } as const;
 
 export type SchemaType = keyof typeof schemaMap;
