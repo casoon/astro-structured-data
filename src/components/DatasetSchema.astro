@@ -1,0 +1,40 @@
+---
+import Schema from './Schema.astro';
+import { datasetZodSchema, type DatasetProps } from '../zod';
+import { parseProps } from '../utils/validate';
+import { applyReferences, buildServedAreas } from '../utils/reference';
+
+type Props = DatasetProps;
+
+const {
+  changefreq,
+  meta,
+  priority,
+  id,
+  name,
+  description,
+  url,
+  creator,
+  isBasedOn,
+  license,
+  spatialCoverage,
+  temporalCoverage,
+  distribution,
+} = parseProps('DatasetSchema', datasetZodSchema, Astro.props, Astro.url.pathname);
+
+const datasetSchema: Record<string, any> = {
+  '@type': 'Dataset',
+  ...(id && { '@id': id }),
+  name,
+  description,
+  ...(url && { url }),
+  ...(license && { license }),
+  ...(spatialCoverage && { spatialCoverage: buildServedAreas(spatialCoverage) }),
+  ...(temporalCoverage && { temporalCoverage }),
+  ...(distribution && {
+    distribution: distribution.map(({ contentUrl, encodingFormat }) => ({ '@type': 'DataDownload', contentUrl, encodingFormat })),
+  }),
+};
+applyReferences(datasetSchema, { creator, isBasedOn }, { creator: 'Person', isBasedOn: 'CreativeWork' });
+---
+<Schema item={datasetSchema} changefreq={changefreq} priority={priority} meta={meta} />

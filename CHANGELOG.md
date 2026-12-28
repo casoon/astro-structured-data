@@ -6,9 +6,15 @@ reconstructed from the commit history.
 
 ## [Unreleased]
 
+### Added
+
+- **Dataset:** `DatasetSchema` describes a dataset with creator, source, license and coverage, and one `DataDownload` per download format. `validateRecommended('Dataset', …)` lists missing recommended props. Details: [DatasetSchema](https://casoon.github.io/astro-structured-data/docs/components/dataset/).
+- **Schema:** the `item` of `Schema` is typed by its `@type`: the editor suggests its properties, and `astro check` reports misspelled ones. Other vocabularies stay possible, and `SchemaItem` types an object in a variable. Details: [Types](https://casoon.github.io/astro-structured-data/docs/components/schema/#types).
+
 ### Changed
 
 - **Pages:** the project site uses the current shared theme (0.30.4).
+- **Schema:** `astro check` can now report errors in an existing `item`, such as a property schema.org does not define for the type. The build and the output are unchanged.
 
 ### Fixed
 

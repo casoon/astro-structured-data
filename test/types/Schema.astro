@@ -1,0 +1,39 @@
+---
+// Type tests for the `item` prop of <Schema>, checked by `npm run check` (never rendered): an
+// `@ts-expect-error` without an error below it fails the check.
+import type { Book, WithContext } from 'schema-dts';
+import { Schema } from '../../src/components';
+import type { SchemaItem } from '../../src/schema-item';
+
+const record: Record<string, any> = { '@type': 'Book', anything: 1 };
+const untyped = { '@type': 'Course', name: 'Astro Basics' };
+const typed: WithContext<Book> = { '@context': 'https://schema.org', '@type': 'Book', isbn: '978-3-16-148410-0' };
+const checked = { '@type': 'Book', isbn: '978-3-16-148410-0' } satisfies SchemaItem;
+// @ts-expect-error misspelled property
+const misspelled = { '@type': 'Book', isnb: '978-3-16-148410-0' } satisfies SchemaItem;
+---
+<Schema item={{ '@type': 'Book', isbn: '978-3-16-148410-0', author: { '@type': 'Person', name: 'Ada' } }} />
+<Schema item={{ '@type': 'WebPage', '@id': '#page', mainEntity: { '@id': '#book' }, noindex: true }} changefreq="weekly" meta={false} />
+<Schema item={{ '@type': 'Event', name: 'Meetup', startDate: new Date(), offers: [{ '@type': 'Offer', price: 1, validFrom: '2026-05-01' }] }} />
+
+<!-- Own vocabularies and values without a type of their own -->
+<Schema item={{ '@context': ['https://schema.org', { ex: 'https://example.com/vocab#' }], '@type': 'Dataset', name: 'x', 'ex:id': 1 }} />
+<Schema item={{ '@type': 'ex:Station', height: 1, anything: true }} />
+<Schema item={{ '@type': ['Book', 'Product'], isbn: '978-3-16-148410-0', sku: 'B-1' }} />
+<Schema item={record} />
+<Schema item={untyped} />
+<Schema item={typed} />
+<Schema item={checked} />
+
+{/* @ts-expect-error misspelled property */}
+<Schema item={{ '@type': 'Book', isnb: '978-3-16-148410-0' }} />
+{/* @ts-expect-error misspelled type */}
+<Schema item={{ '@type': 'Bok', isbn: '978-3-16-148410-0' }} />
+{/* @ts-expect-error wrong kind of value */}
+<Schema item={{ '@type': 'Book', numberOfPages: true }} />
+{/* @ts-expect-error misspelled property of a nested object */}
+<Schema item={{ '@type': 'Book', author: { '@type': 'Person', nmae: 'Ada' } }} />
+{/* @ts-expect-error misspelled property next to a term of another vocabulary */}
+<Schema item={{ '@context': {}, '@type': 'Dataset', nmae: 'x', 'ex:id': 1 }} />
+{/* @ts-expect-error unknown prop */}
+<Schema item={checked} itme={checked} />

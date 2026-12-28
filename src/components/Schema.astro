@@ -3,12 +3,15 @@ import { z } from 'zod';
 // @ts-ignore
 import { getGlobalConfig } from 'virtual:astro-structured-data/config';
 import type { SitemapProps } from '../zod';
+import type { SchemaItem, UntypedItem } from '../schema-item';
 import { registerSchema } from '../utils/graph';
 import { collectSitemapHints, resolveSchemaUrls, serializeSchemaItem, sitemapAttributes } from '../utils/json-ld';
 import { parseProps } from '../utils/validate';
 import { completeDateTimes, warnUnsetTimeZone } from '../utils/datetime';
 
-type Props = { item: Record<string, any> } & SitemapProps;
+// `Name` makes TypeScript infer the `@type` of an object literal as a literal, not as `string`.
+type Props<Name extends string, Item extends { '@type'?: Name | readonly string[] }> =
+  { item: SchemaItem | (Item & UntypedItem<Item>) } & SitemapProps;
 
 const propsSchema = z.object({
   item: z.looseObject({

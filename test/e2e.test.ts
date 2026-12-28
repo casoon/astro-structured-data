@@ -126,6 +126,22 @@ function expectCanonicalPage(html: string) {
   expect(head).toContain(`<link rel="canonical" href="${preferred}">`);
 }
 
+/** `/dataset/`: a dataset with a license and two download formats next to one without. */
+function expectDatasetPage(html: string) {
+  const nodes = [...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)]
+    .flatMap(([, json]) => JSON.parse(json)['@graph'] ?? [JSON.parse(json)]);
+
+  expect(nodes.map((node: any) => [node['@type'], node.license])).toEqual([
+    ['Dataset', 'https://creativecommons.org/licenses/by/4.0/'],
+    ['Dataset', undefined],
+  ]);
+  expect(nodes[0].url).toBe('https://example.com/dataset/');
+  expect(nodes[0].distribution).toEqual([
+    { '@type': 'DataDownload', contentUrl: 'https://example.com/data/emissions.csv', encodingFormat: 'text/csv' },
+    { '@type': 'DataDownload', contentUrl: 'https://example.com/data/emissions.json', encodingFormat: 'application/json' },
+  ]);
+}
+
 describe.each([{ graph: true }, { graph: false }])('useGraph: $graph', ({ graph }) => {
   const options: Options = { useGraph: graph, generateMeta: true };
 
@@ -137,6 +153,7 @@ describe.each([{ graph: true }, { graph: false }])('useGraph: $graph', ({ graph 
       expectRewrittenPage(await readFile(join(outDir, alias, 'index.html'), 'utf-8'), graph);
     }
     expectCanonicalPage(await readFile(join(outDir, 'canonical', 'index.html'), 'utf-8'));
+    expectDatasetPage(await readFile(join(outDir, 'dataset', 'index.html'), 'utf-8'));
   }, 60_000);
 
   test('dev server (streaming render)', async () => {

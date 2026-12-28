@@ -127,10 +127,11 @@ Imported from `@casoon/astro-structured-data/components`. Each page has an examp
 | [`DiscussionForumPostingSchema`](https://casoon.github.io/astro-structured-data/docs/components/discussion-forum/) | A forum thread or social post with replies and interaction counts |
 | [`QAPageSchema`](https://casoon.github.io/astro-structured-data/docs/components/qapage/) | One question with accepted and suggested answers (not an FAQ) |
 | [`CourseSchema`](https://casoon.github.io/astro-structured-data/docs/components/course/) | A course with provider, also as entry of a course list |
+| [`DatasetSchema`](https://casoon.github.io/astro-structured-data/docs/components/dataset/) | A dataset with license, coverage and one download per format |
 | [`EmployerAggregateRatingSchema`](https://casoon.github.io/astro-structured-data/docs/components/employer-aggregate-rating/) | The average rating users gave an employer |
 | [`ReviewSchema`](https://casoon.github.io/astro-structured-data/docs/components/review/) | One review of an item; `reviews` is also a prop of the components Google shows review snippets for |
 | [`BreadcrumbSchema`, `AutoBreadcrumbSchema`](https://casoon.github.io/astro-structured-data/docs/components/breadcrumbs/) | Breadcrumb trails, given or built from the URL path |
-| [`Schema`, `SchemaGraph`](https://casoon.github.io/astro-structured-data/docs/components/schema/) | Any other schema.org type; the position of the page's `@graph` block |
+| [`Schema`, `SchemaGraph`](https://casoon.github.io/astro-structured-data/docs/components/schema/) | Any other schema.org type, with typed properties; the position of the page's `@graph` block |
 
 Zod schemas for every component, `validateRecommended` and `calculateReadingTime`: [Zod schemas and content](https://casoon.github.io/astro-structured-data/docs/guides/content-collections/) · [Package exports](https://casoon.github.io/astro-structured-data/docs/reference/api/).
 

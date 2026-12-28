@@ -37,6 +37,7 @@ import { ArticleSchema, FAQSchema } from '@casoon/astro-structured-data/componen
 | [`CourseSchema`](../../components/course/) | `Course` | `name`, `description` |
 | [`EmployerAggregateRatingSchema`](../../components/employer-aggregate-rating/) | `EmployerAggregateRating` | `itemReviewed` (with `name`), `ratingValue`, `ratingCount` or `reviewCount` |
 | [`ReviewSchema`](../../components/review/) | `Review` | `itemReviewed` (with `type`, `name`), `authorName`, `reviewBody`, `ratingValue` |
+| [`DatasetSchema`](../../components/dataset/) | `Dataset` | `name`, `description` |
 | [`BreadcrumbSchema`](../../components/breadcrumbs/) | `BreadcrumbList` | `items` |
 | [`AutoBreadcrumbSchema`](../../components/breadcrumbs/) | `BreadcrumbList` from the URL path | – |
 | [`Schema`](../../components/schema/) | any, from `item['@type']` | `item` |
@@ -52,10 +53,10 @@ documentation.
 ## Generic schema
 
 For schema.org types without a dedicated component, `<Schema>` outputs the object as given.
-Only `@type` is required, and checking the content is up to you:
+Only `@type` is required; the editor and `astro check` know the properties of each type:
 
 ```astro
-<Schema item={{ '@type': 'Course', name: 'Astro Basics', provider: { '@type': 'Organization', name: 'ACME' } }} />
+<Schema item={{ '@type': 'Book', name: 'Astro Basics', author: { '@type': 'Person', name: 'Ada' } }} />
 ```
 
 ## Examples

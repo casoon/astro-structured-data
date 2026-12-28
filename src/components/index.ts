@@ -27,3 +27,4 @@ export { default as QAPageSchema } from './QAPageSchema.astro';
 export { default as CourseSchema } from './CourseSchema.astro';
 export { default as EmployerAggregateRatingSchema } from './EmployerAggregateRatingSchema.astro';
 export { default as ReviewSchema } from './ReviewSchema.astro';
+export { default as DatasetSchema } from './DatasetSchema.astro';
