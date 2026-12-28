@@ -6,6 +6,8 @@ reconstructed from the commit history.
 
 ## [Unreleased]
 
+## [2.15.0] - 2026-12-28
+
 ### Added
 
 - **Dataset:** `DatasetSchema` describes a dataset with creator, source, license and coverage, and one `DataDownload` per download format. `validateRecommended('Dataset', …)` lists missing recommended props. Details: [DatasetSchema](https://casoon.github.io/astro-structured-data/docs/components/dataset/).
